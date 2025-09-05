@@ -40,7 +40,7 @@ namespace sfg_rerun_bridge::message_visualizers::plugins
             }
         }
         set_timestamp(msg->header.stamp.sec, msg->header.stamp.nanosec);
-        m_recording_stream.log(m_topic_names[0].c_str(), rerun::Points3D(points));
+        m_recording_stream.log(m_topic_names[0].c_str(), rerun::Points3D(std::move(points)));
     }
 
     void PointCloud2Visualizer::clear(bool recursive)

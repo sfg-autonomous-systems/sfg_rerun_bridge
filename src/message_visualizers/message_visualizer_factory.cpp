@@ -8,47 +8,42 @@ namespace sfg_rerun_bridge::message_visualizers
         return instance;
     }
 
-    void MessageVisualizerFactory::enroll(const std::vector<std::string> &msg_types, const std::string &name, FactoryFunction factory)
+    void MessageVisualizerFactory::enroll(const std::string &name, const std::vector<std::string> &msg_types, FactoryFunction factory)
     {
-        auto key = compute_key(msg_types);
-
-        if (m_message_visualizers.find(key) != m_message_visualizers.end())
+        if (m_message_visualizers.find(name) != m_message_visualizers.end())
         {
-            throw std::runtime_error("Message visualizer for message types '" + key + "' is already registered.");
+            throw std::runtime_error("Message visualizer '" + name + "' is already registered.");
         }
 
-        if (m_name_to_key.find(name) != m_name_to_key.end())
-        {
-            throw std::runtime_error("Message visualizer with name '" + name + "' is already registered.");
-        }
-
-        m_message_visualizers[key] = m_message_visualizers[name] = {name, msg_types, factory};
-        m_name_to_key[name] = key;
+        m_message_visualizers[name] = {name, msg_types, factory};
+        m_msg_types_to_names[std::set<std::string>(msg_types.begin(), msg_types.end())].push_back(name);
     }
 
-    std::unique_ptr<MessageVisualizerBase> MessageVisualizerFactory::create(
+    std::unique_ptr<MessageVisualizerHandle> MessageVisualizerFactory::create(
+        const std::string &name,
         rerun::RecordingStream &stream,
         rclcpp::Node &node,
-        const std::vector<TopicInfo> &topics,
+        tf2_ros::Buffer *tf_buffer,
+        const std::vector<std::string> &topic_names,
         const rclcpp::QoS &qos) const
     {
-        std::vector<std::string> topic_names;
-        std::vector<std::string> msg_types;
-
-        for (const auto &topic : topics)
-        {
-            topic_names.push_back(topic.topic_name);
-            msg_types.push_back(topic.msg_type);
-        }
-
-        auto key = compute_key(msg_types);
-        auto iterator = m_message_visualizers.find(key);
+        auto iterator = m_message_visualizers.find(name);
 
         if (iterator == m_message_visualizers.end())
         {
-            throw std::runtime_error("Unsupported message types '" + key + "'.");
+            throw std::runtime_error("Message visualizer '" + name + "' is not registered.");
         }
-        return iterator->second.factory(stream, node, topic_names, qos);
+
+        if (topic_names.size() != iterator->second.msg_types.size())
+        {
+            throw std::runtime_error(
+                "Message visualizer '" + name + "' expects " +
+                std::to_string(iterator->second.msg_types.size()) +
+                " topics, but " + std::to_string(topic_names.size()) + " were provided.");
+        }
+
+        auto implementation = iterator->second.factory(stream, node, tf_buffer, topic_names, qos);
+        return std::unique_ptr<MessageVisualizerHandle>(new MessageVisualizerHandle(std::move(implementation)));
     }
 
     std::vector<MessageVisualizerFactory::MessageVisualizerInfo> MessageVisualizerFactory::get_infos() const
@@ -56,27 +51,38 @@ namespace sfg_rerun_bridge::message_visualizers
         std::vector<MessageVisualizerInfo> infos;
         infos.reserve(m_message_visualizers.size());
 
-        for (const auto &[key, info] : m_message_visualizers)
+        for (const auto &[name, info] : m_message_visualizers)
         {
             infos.push_back(info);
         }
         return infos;
     }
 
-    std::string MessageVisualizerFactory::compute_key(std::vector<std::string> msg_types) const
+    std::vector<MessageVisualizerFactory::MessageVisualizerInfo> MessageVisualizerFactory::get_infos(const std::set<std::string> &msg_types) const
     {
-        std::string key;
-        std::sort(msg_types.begin(), msg_types.end());
+        std::vector<MessageVisualizerInfo> infos;
 
-        for (const auto &msg_type : msg_types)
+        if (auto iterator = m_msg_types_to_names.find(msg_types); iterator != m_msg_types_to_names.end())
         {
-            key += msg_type + ", ";
+            for (const auto &name : iterator->second)
+            {
+                infos.push_back(m_message_visualizers.at(name));
+            }
         }
+        return infos;
+    }
 
-        if (!key.empty())
+    std::vector<MessageVisualizerFactory::MessageVisualizerInfo> MessageVisualizerFactory::get_infos(const std::string &prefix) const
+    {
+        std::vector<MessageVisualizerInfo> infos;
+
+        for (const auto &[name, info] : m_message_visualizers)
         {
-            key.erase(key.size() - 2);
+            if (name.rfind(prefix, 0) == 0)
+            {
+                infos.push_back(info);
+            }
         }
-        return key;
+        return infos;
     }
 }

@@ -6,14 +6,8 @@
 
 namespace sfg_rerun_bridge::message_visualizers
 {
-    MessageVisualizerHandle::MessageVisualizerHandle(
-        rerun::RecordingStream &recording_stream,
-        rclcpp::Node &node,
-        const std::vector<TopicInfo> &topics,
-        const rclcpp::QoS &qos) : m_implementation(MessageVisualizerFactory::instance().create(recording_stream,
-                                                                                               node,
-                                                                                               topics,
-                                                                                               qos))
+    MessageVisualizerHandle::MessageVisualizerHandle(std::unique_ptr<MessageVisualizerBase> implementation)
+        : m_implementation(std::move(implementation))
     {
     }
 

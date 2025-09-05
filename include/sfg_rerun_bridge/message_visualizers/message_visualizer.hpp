@@ -19,6 +19,7 @@ namespace sfg_rerun_bridge::message_visualizers
         MessageVisualizer(
             rerun::RecordingStream &recording_stream,
             rclcpp::Node &node,
+            tf2_ros::Buffer *tf_buffer,
             const std::vector<std::string> &topic_names,
             const rclcpp::QoS &qos);
 
@@ -51,6 +52,7 @@ namespace sfg_rerun_bridge::message_visualizers
         MessageVisualizer(
             rerun::RecordingStream &stream,
             rclcpp::Node &node,
+            tf2_ros::Buffer *tf_buffer,
             const std::vector<std::string> &topic_names,
             const rclcpp::QoS &qos);
 

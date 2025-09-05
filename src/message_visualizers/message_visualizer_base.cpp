@@ -4,7 +4,8 @@ namespace sfg_rerun_bridge::message_visualizers
 {
     MessageVisualizerBase::MessageVisualizerBase(
         rerun::RecordingStream &recording_stream,
-        const std::vector<std::string> &topic_names) : m_recording_stream(recording_stream), m_topic_names(topic_names)
+        tf2_ros::Buffer *tf_buffer,
+        const std::vector<std::string> &topic_names) : m_recording_stream(recording_stream), m_tf_buffer(tf_buffer), m_topic_names(topic_names)
     {
     }
 
