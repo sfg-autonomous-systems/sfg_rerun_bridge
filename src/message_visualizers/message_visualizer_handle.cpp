@@ -9,6 +9,8 @@ namespace sfg_rerun_bridge::message_visualizers
     MessageVisualizerHandle::MessageVisualizerHandle(std::unique_ptr<MessageVisualizerBase> implementation)
         : m_implementation(std::move(implementation))
     {
+        m_implementation->declare_parameters();
+        m_implementation->initialize_subscribers();
     }
 
     MessageVisualizerHandle::~MessageVisualizerHandle()
@@ -20,10 +22,5 @@ namespace sfg_rerun_bridge::message_visualizers
     void MessageVisualizerHandle::clear(bool recursive)
     {
         m_implementation->clear(recursive);
-    }
-
-    void MessageVisualizerHandle::set_parameters(const std::vector<rclcpp::Parameter> &parameters)
-    {
-        m_implementation->set_parameters(parameters);
     }
 }

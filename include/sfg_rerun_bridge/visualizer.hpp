@@ -15,6 +15,6 @@ namespace sfg_rerun_bridge
     private:
         rerun::RecordingStream m_recording_stream;
 
-        std::map<std::string, std::vector<std::shared_ptr<message_visualizers::MessageVisualizerHandle>>> m_message_visualizers;
+        std::map<std::string, std::unique_ptr<message_visualizers::MessageVisualizerHandle>> m_message_visualizers;
     };
 }

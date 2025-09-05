@@ -24,8 +24,7 @@ namespace sfg_rerun_bridge::message_visualizers
         rerun::RecordingStream &stream,
         rclcpp::Node &node,
         tf2_ros::Buffer *tf_buffer,
-        const std::vector<std::string> &topic_names,
-        const rclcpp::QoS &qos) const
+        const std::string &ns) const
     {
         auto iterator = m_message_visualizers.find(name);
 
@@ -34,15 +33,7 @@ namespace sfg_rerun_bridge::message_visualizers
             throw std::runtime_error("Message visualizer '" + name + "' is not registered.");
         }
 
-        if (topic_names.size() != iterator->second.msg_types.size())
-        {
-            throw std::runtime_error(
-                "Message visualizer '" + name + "' expects " +
-                std::to_string(iterator->second.msg_types.size()) +
-                " topics, but " + std::to_string(topic_names.size()) + " were provided.");
-        }
-
-        auto implementation = iterator->second.factory(stream, node, tf_buffer, topic_names, qos);
+        auto implementation = iterator->second.factory(stream, node, tf_buffer, ns);
         return std::unique_ptr<MessageVisualizerHandle>(new MessageVisualizerHandle(std::move(implementation)));
     }
 

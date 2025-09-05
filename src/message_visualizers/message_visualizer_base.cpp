@@ -4,14 +4,19 @@ namespace sfg_rerun_bridge::message_visualizers
 {
     MessageVisualizerBase::MessageVisualizerBase(
         rerun::RecordingStream &recording_stream,
+        rclcpp::Node &node,
         tf2_ros::Buffer *tf_buffer,
-        const std::vector<std::string> &topic_names) : m_recording_stream(recording_stream), m_tf_buffer(tf_buffer), m_topic_names(topic_names)
+        const std::string &ns) : m_recording_stream(recording_stream),
+                                 m_node(node),
+                                 m_tf_buffer(tf_buffer),
+                                 m_namespace(ns),
+                                 m_parameter_event_handler(std::make_unique<rclcpp::ParameterEventHandler>(&m_node))
     {
     }
 
-    void MessageVisualizerBase::set_parameters(const std::vector<rclcpp::Parameter> &parameters)
+    void MessageVisualizerBase::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
-        (void)parameters;
+        (void)parameter;
     }
 
     void MessageVisualizerBase::declare_parameters() {}
@@ -20,6 +25,6 @@ namespace sfg_rerun_bridge::message_visualizers
 
     void MessageVisualizerBase::set_timestamp(std::int32_t seconds, std::uint32_t nanosecs)
     {
-        m_recording_stream.set_time_timestamp_secs_since_epoch("timestamp", seconds + nanosecs * 1e-9);
+        m_recording_stream.set_time_timestamp("timestamp", std::chrono::time_point<std::chrono::nanoseconds>(std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanosecs)));
     }
 }

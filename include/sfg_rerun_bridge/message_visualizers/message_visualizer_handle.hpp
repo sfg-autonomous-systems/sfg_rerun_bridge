@@ -4,7 +4,6 @@
 #include <rerun.hpp>
 
 #include "sfg_rerun_bridge/message_visualizers/message_visualizer_base.hpp"
-#include "sfg_rerun_bridge/message_visualizers/topic_info.hpp"
 
 namespace sfg_rerun_bridge::message_visualizers
 {
@@ -17,7 +16,6 @@ namespace sfg_rerun_bridge::message_visualizers
     public:
         ~MessageVisualizerHandle();
         void clear(bool recursive = true);
-        void set_parameters(const std::vector<rclcpp::Parameter> &parameters);
 
     private:
         MessageVisualizerHandle(std::unique_ptr<MessageVisualizerBase> implementation);

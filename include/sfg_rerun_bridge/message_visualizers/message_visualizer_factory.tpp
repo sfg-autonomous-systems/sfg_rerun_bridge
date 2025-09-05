@@ -9,15 +9,13 @@ namespace sfg_rerun_bridge::message_visualizers
         rerun::RecordingStream &stream,
         rclcpp::Node &node,
         tf2_ros::Buffer *tf_buffer,
-        const std::vector<std::string> &topic_names,
-        const rclcpp::QoS &qos) const
+        const std::string &ns) const
     {
         return create(
             sfg_utils::get_type_name<MessageVisualizerType>(),
             stream,
             node,
             tf_buffer,
-            topic_names,
-            qos);
+            ns);
     }
 }

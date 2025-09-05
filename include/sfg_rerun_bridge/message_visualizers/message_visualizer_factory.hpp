@@ -8,33 +8,33 @@
 #include <memory>
 #include <string>
 
-#define SFG_RERUN_BRIDGE__REGISTER_MESSAGE_VISUALIZER(MessageVisualizer)                                                                                                \
-    namespace                                                                                                                                                           \
-    {                                                                                                                                                                   \
-        template <typename Tuple, std::size_t... Is>                                                                                                                    \
-        std::vector<std::string> get_msg_types_impl(std::index_sequence<Is...>)                                                                                         \
-        {                                                                                                                                                               \
-            return {rosidl_generator_traits::name<typename std::tuple_element<Is, Tuple>::type>()...};                                                                  \
-        }                                                                                                                                                               \
-                                                                                                                                                                        \
-        template <typename Tuple>                                                                                                                                       \
-        std::vector<std::string> get_msg_types()                                                                                                                        \
-        {                                                                                                                                                               \
-            return get_msg_types_impl<Tuple>(std::make_index_sequence<std::tuple_size<Tuple>::value>{});                                                                \
-        }                                                                                                                                                               \
-                                                                                                                                                                        \
-        const bool enrolled = []()                                                                                                                                      \
-        {                                                                                                                                                               \
-            sfg_rerun_bridge::message_visualizers::MessageVisualizerFactory::instance().enroll(                                                                         \
-                sfg_utils::get_type_name<MessageVisualizer>(),                                                                                                          \
-                get_msg_types<typename MessageVisualizer::MsgTypesTuple>(),                                                                                             \
-                [](rerun::RecordingStream &stream, rclcpp::Node &node, tf2_ros::Buffer *tf_buffer, const std::vector<std::string> &topic_names, const rclcpp::QoS &qos) \
-                {                                                                                                                                                       \
-                    return std::make_unique<MessageVisualizer>(stream, node, tf_buffer, topic_names, qos);                                                              \
-                });                                                                                                                                                     \
-                                                                                                                                                                        \
-            return true;                                                                                                                                                \
-        }();                                                                                                                                                            \
+#define SFG_RERUN_BRIDGE__REGISTER_MESSAGE_VISUALIZER(MessageVisualizer)                                                  \
+    namespace                                                                                                             \
+    {                                                                                                                     \
+        template <typename Tuple, std::size_t... Is>                                                                      \
+        std::vector<std::string> get_msg_types_impl(std::index_sequence<Is...>)                                           \
+        {                                                                                                                 \
+            return {rosidl_generator_traits::name<typename std::tuple_element<Is, Tuple>::type>()...};                    \
+        }                                                                                                                 \
+                                                                                                                          \
+        template <typename Tuple>                                                                                         \
+        std::vector<std::string> get_msg_types()                                                                          \
+        {                                                                                                                 \
+            return get_msg_types_impl<Tuple>(std::make_index_sequence<std::tuple_size<Tuple>::value>{});                  \
+        }                                                                                                                 \
+                                                                                                                          \
+        const bool enrolled = []()                                                                                        \
+        {                                                                                                                 \
+            sfg_rerun_bridge::message_visualizers::MessageVisualizerFactory::instance().enroll(                           \
+                sfg_utils::get_type_name<MessageVisualizer>(),                                                            \
+                get_msg_types<typename MessageVisualizer::MsgTypesTuple>(),                                               \
+                [](rerun::RecordingStream &stream, rclcpp::Node &node, tf2_ros::Buffer *tf_buffer, const std::string &ns) \
+                {                                                                                                         \
+                    return std::make_unique<MessageVisualizer>(stream, node, tf_buffer, ns);                              \
+                });                                                                                                       \
+                                                                                                                          \
+            return true;                                                                                                  \
+        }();                                                                                                              \
     }
 
 namespace sfg_rerun_bridge::message_visualizers
@@ -45,10 +45,8 @@ namespace sfg_rerun_bridge::message_visualizers
         using FactoryFunction = std::function<std::unique_ptr<MessageVisualizerBase>(
             rerun::RecordingStream &,
             rclcpp::Node &,
-            tf2_ros::Buffer *tf_buffer,
-            const std::vector<std::string> &,
-            const rclcpp::QoS &qos)>;
-
+            tf2_ros::Buffer *,
+            const std::string &)>;
         struct MessageVisualizerInfo
         {
             std::string name;
@@ -68,16 +66,14 @@ namespace sfg_rerun_bridge::message_visualizers
             rerun::RecordingStream &stream,
             rclcpp::Node &node,
             tf2_ros::Buffer *tf_buffer,
-            const std::vector<std::string> &topic_names,
-            const rclcpp::QoS &qos) const;
+            const std::string &ns) const;
 
         std::unique_ptr<MessageVisualizerHandle> create(
             const std::string &name,
             rerun::RecordingStream &stream,
             rclcpp::Node &node,
             tf2_ros::Buffer *tf_buffer,
-            const std::vector<std::string> &topic_names,
-            const rclcpp::QoS &qos) const;
+            const std::string &ns) const;
 
         std::vector<MessageVisualizerInfo> get_infos() const;
         std::vector<MessageVisualizerInfo> get_infos(const std::set<std::string> &msg_types) const;

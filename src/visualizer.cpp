@@ -19,20 +19,17 @@ namespace sfg_rerun_bridge
         auto tf_buffer = std::make_shared<tf2_ros::Buffer>(this->get_clock());
         auto tf_listener = std::make_shared<tf2_ros::TransformListener>(*tf_buffer);
 
-        // Just for forcing the compiler to generate the template code.
-        auto point_cloud_visualizer = message_visualizers::MessageVisualizerFactory::instance().create<message_visualizers::plugins::PointCloud2Visualizer>(
+        m_message_visualizers["a"] = message_visualizers::MessageVisualizerFactory::instance().create<message_visualizers::plugins::PointCloud2Visualizer>(
             m_recording_stream,
             *this,
             tf_buffer.get(),
-            {"/point_cloud"},
-            rclcpp::SensorDataQoS());
+            "a");
 
-        auto camera_visualizer = message_visualizers::MessageVisualizerFactory::instance().create(
+        m_message_visualizers["b"] = message_visualizers::MessageVisualizerFactory::instance().create(
             "sfg_rerun_bridge::message_visualizers::plugins::CameraVisualizer",
             m_recording_stream,
             *this,
             tf_buffer.get(),
-            {"/camera_info", "/image"},
-            rclcpp::SensorDataQoS());
+            "b");
     }
 }
