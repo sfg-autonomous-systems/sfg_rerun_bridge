@@ -11,9 +11,23 @@ namespace sfg_rerun_bridge
                                                                    m_tf_listener(m_tf_buffer)
     {
         // Declare and retrieve ROS parameters.
-        if (declare_parameter("spawn_viewer", true))
+        auto spawn_viewer = declare_parameter(
+            "spawn_viewer",
+            true,
+            rcl_interfaces::msg::ParameterDescriptor()
+                .set__description("Whether to spawn a Rerun viewer automatically."));
+
+        auto rerun_port = declare_parameter(
+            "rerun_port",
+            0,
+            rcl_interfaces::msg::ParameterDescriptor()
+                .set__description("The listening port used by the Rerun viewer."));
+
+        if (spawn_viewer)
         {
-            m_recording_stream.spawn().exit_on_failure();
+            rerun::SpawnOptions spawn_options;
+            spawn_options.port = rerun_port > 0 ? rerun_port : spawn_options.port;
+            m_recording_stream.spawn(spawn_options).exit_on_failure();
         }
 
         m_message_visualizers["a"] = sfg_rerun_bridge_core::MessageVisualizerFactory::instance().create(

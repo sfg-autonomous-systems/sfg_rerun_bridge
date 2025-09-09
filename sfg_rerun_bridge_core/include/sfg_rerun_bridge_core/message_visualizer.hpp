@@ -25,7 +25,7 @@ namespace sfg_rerun_bridge_core
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             tf2_ros::Buffer *tf_buffer,
-            const std::string &name);
+            const std::string &identifier);
 
         pluginlib::UniquePtr<MessageVisualizerPluginBase> m_implementation;
     };

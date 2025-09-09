@@ -1,11 +1,10 @@
-<library path="sfgf_rerun_bridge_plugins">
+<library path="sfg_rerun_bridge_plugins">
     <class type="sfg_rerun_bridge_plugins::PointCloud2Visualizer"
-        base_class_type="sfg_rerun_bridge_core::message_visualizers::MessageVisualizerPluginBase">
+        base_class_type="sfg_rerun_bridge_core::MessageVisualizerPluginBase">
         <description></description>
     </class>
     <class type="sfg_rerun_bridge_plugins::CameraVisualizer"
-        base_class_type="sfg_rerun_bridge_core::message_visualizers::MessageVisualizerPluginBase"
-        name="awesome_triangle">
+        base_class_type="sfg_rerun_bridge_core::MessageVisualizerPluginBase">
         <description></description>
     </class>
 </library>

@@ -19,7 +19,7 @@ namespace sfg_rerun_bridge_core
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             tf2_ros::Buffer *tf_buffer,
-            const std::string &name) const;
+            const std::string &identifier) const;
 
         std::unique_ptr<MessageVisualizer> create(
             const std::string &plugin_name,
@@ -27,7 +27,7 @@ namespace sfg_rerun_bridge_core
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             tf2_ros::Buffer *tf_buffer,
-            const std::string &name) const;
+            const std::string &identifier) const;
 
     private:
         std::unique_ptr<pluginlib::ClassLoader<MessageVisualizerPluginBase>> m_plugin_loader;

@@ -23,7 +23,7 @@ namespace sfg_rerun_bridge_core
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         tf2_ros::Buffer *tf_buffer,
-        const std::string &name) const
+        const std::string &identifier) const
     {
         auto plugin = m_plugin_loader->createUniqueInstance(plugin_name);
 
@@ -38,6 +38,6 @@ namespace sfg_rerun_bridge_core
             node,
             parameter_event_handler,
             tf_buffer,
-            name));
+            identifier));
     }
 }

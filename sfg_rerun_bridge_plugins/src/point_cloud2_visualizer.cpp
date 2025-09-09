@@ -7,6 +7,8 @@ namespace sfg_rerun_bridge_plugins
 {
     void PointCloud2Visualizer::callback(const sensor_msgs::msg::PointCloud2::ConstSharedPtr &msg)
     {
+        RCLCPP_DEBUG(m_node->get_logger(), "Received PointCloud2 message");
+
         try
         {
             std::vector<rerun::Position3D> points;
@@ -24,21 +26,23 @@ namespace sfg_rerun_bridge_plugins
                 ++iter_z;
             }
 
-            set_timestamp(msg->header.stamp.sec, msg->header.stamp.nanosec);
-            m_recording_stream->log("", rerun::Points3D(std::move(points)));
+            log_timestamp(msg->header.stamp.sec, msg->header.stamp.nanosec);
+            log_transform(msg->header.stamp.sec, msg->header.stamp.nanosec, msg->header.frame_id);
+
+            m_recording_stream->log(get_entity_path(), rerun::Points3D(std::move(points)));
         }
-        catch (const std::exception &e)
+        catch (const std::exception &exception)
         {
-            RCLCPP_WARN(m_node->get_logger(), "Error processing PointCloud2: %s", e.what());
+            RCLCPP_WARN(m_node->get_logger(), "Error processing PointCloud2: %s", exception.what());
         }
     }
 
     void PointCloud2Visualizer::clear(bool recursive)
     {
-        m_recording_stream->log("", rerun::archetypes::Clear(recursive));
+        m_recording_stream->log(get_entity_path(), rerun::archetypes::Clear(recursive));
     }
 }
 
 #include <pluginlib/class_list_macros.hpp>
 
-// PLUGINLIB_EXPORT_CLASS(sfg_rerun_bridge_plugins::PointCloud2Visualizer, sfg_rerun_bridge_core::message_visualizers::MessageVisualizer)
+PLUGINLIB_EXPORT_CLASS(sfg_rerun_bridge_plugins::PointCloud2Visualizer, sfg_rerun_bridge_core::MessageVisualizerPluginBase)

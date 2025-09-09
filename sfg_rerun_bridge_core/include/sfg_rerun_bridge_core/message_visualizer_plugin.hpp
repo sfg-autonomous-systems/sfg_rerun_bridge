@@ -16,15 +16,16 @@ namespace sfg_rerun_bridge_core
     public:
         using MsgTypesTuple = std::tuple<MsgTypes...>;
 
-        MessageVisualizerPlugin(
-            rerun::RecordingStream &recording_stream,
-            rclcpp::Node &node,
-            tf2_ros::Buffer *tf_buffer,
-            const std::string &name);
-
     protected:
         using SyncPolicy = message_filters::sync_policies::ApproximateTime<MsgTypes...>;
         using Synchronizer = message_filters::Synchronizer<SyncPolicy>;
+
+        void initialize(
+            rerun::RecordingStream *recording_stream,
+            rclcpp::Node *node,
+            rclcpp::ParameterEventHandler *parameter_event_handler,
+            tf2_ros::Buffer *tf_buffer,
+            const std::string &identifier) override;
 
         void parameter_changed_callback(const rclcpp::Parameter &parameter) override;
         void declare_parameters() override;
@@ -36,10 +37,11 @@ namespace sfg_rerun_bridge_core
         std::shared_ptr<Synchronizer> m_synchronizer;
 
     private:
-        void initialize_subscribers() override;
-
         template <size_t... Is>
-        void initialize_subscribers_impl(std::index_sequence<Is...>);
+        void initialize_subscribers(std::index_sequence<Is...>);
+
+        template <size_t I>
+        void initialize_subscriber();
 
         template <size_t... Is>
         void register_callback(std::index_sequence<Is...>);
@@ -53,7 +55,7 @@ namespace sfg_rerun_bridge_core
         template <size_t... Is>
         void undeclare_parameters_impl(std::index_sequence<Is...>);
 
-        std::string get_full_topic_parameter_name(size_t index) const;
+        std::string get_topic_parameter_name(size_t index) const;
         std::string get_default_topic_name(size_t index) const;
     };
 }
@@ -66,11 +68,12 @@ namespace sfg_rerun_bridge_core
     public:
         using MsgTypesTuple = std::tuple<MsgType>;
 
-        MessageVisualizerPlugin(
-            rerun::RecordingStream &recording_stream,
-            rclcpp::Node &node,
+        void initialize(
+            rerun::RecordingStream *recording_stream,
+            rclcpp::Node *node,
+            rclcpp::ParameterEventHandler *parameter_event_handler,
             tf2_ros::Buffer *tf_buffer,
-            const std::string &name);
+            const std::string &identifier) override;
 
     protected:
         void parameter_changed_callback(const rclcpp::Parameter &parameter) override;
@@ -82,10 +85,9 @@ namespace sfg_rerun_bridge_core
         typename rclcpp::Subscription<MsgType>::SharedPtr m_subscriber;
 
     private:
-        void initialize_subscribers() override;
-
-        std::string get_full_topic_parameter_name(size_t index) const;
-        std::string get_default_topic_name(size_t index) const;
+        void initialize_subscriber();
+        std::string get_topic_parameter_name() const;
+        std::string get_default_topic_name() const;
     };
 }
 

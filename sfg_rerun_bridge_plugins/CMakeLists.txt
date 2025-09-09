@@ -20,8 +20,7 @@ find_package(tf2_ros REQUIRED)
 # ########################################################################################################
 # Add nodes and libraries.                                                                               #
 # ########################################################################################################
-set(target_name "${PROJECT_NAME}")
-sfg_utils__add_library("${target_name}"
+sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
   "src/camera_visualizer.cpp"
   "src/point_cloud2_visualizer.cpp"
@@ -32,7 +31,7 @@ sfg_utils__add_library("${target_name}"
   tf2_geometry_msgs
   tf2_ros
 )
-pluginlib_export_plugin_description_file("${target_name}" "plugins.xml")
+pluginlib_export_plugin_description_file(sfg_rerun_bridge_core "plugins.xml")
 
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
