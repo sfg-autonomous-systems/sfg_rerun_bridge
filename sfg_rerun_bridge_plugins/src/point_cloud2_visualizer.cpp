@@ -7,39 +7,23 @@ namespace sfg_rerun_bridge_plugins
 {
     void PointCloud2Visualizer::callback(const sensor_msgs::msg::PointCloud2::ConstSharedPtr &msg)
     {
-        RCLCPP_DEBUG(m_node->get_logger(), "Received PointCloud2 message");
+        std::vector<rerun::Position3D> points;
+        points.reserve(msg->width * msg->height);
+        sensor_msgs::PointCloud2ConstIterator<float> iter_x(*msg, "x"), iter_y(*msg, "y"), iter_z(*msg, "z");
 
-        try
+        while (iter_x != iter_x.end())
         {
-            std::vector<rerun::Position3D> points;
-            points.reserve(msg->width * msg->height);
-
-            sensor_msgs::PointCloud2ConstIterator<float> iter_x(*msg, "x");
-            sensor_msgs::PointCloud2ConstIterator<float> iter_y(*msg, "y");
-            sensor_msgs::PointCloud2ConstIterator<float> iter_z(*msg, "z");
-
-            while (iter_x != iter_x.end())
-            {
-                points.push_back({*iter_x, *iter_y, *iter_z});
-                ++iter_x;
-                ++iter_y;
-                ++iter_z;
-            }
-
-            log_timestamp(msg->header.stamp.sec, msg->header.stamp.nanosec);
-            log_transform(msg->header.stamp.sec, msg->header.stamp.nanosec, msg->header.frame_id);
-
-            m_recording_stream->log(get_entity_path(), rerun::Points3D(std::move(points)));
+            points.push_back({*iter_x, *iter_y, *iter_z});
+            ++iter_x, ++iter_y, ++iter_z;
         }
-        catch (const std::exception &exception)
-        {
-            RCLCPP_WARN(m_node->get_logger(), "Error processing PointCloud2: %s", exception.what());
-        }
+
+        rerun_log_timestamp(msg->header.stamp.sec, msg->header.stamp.nanosec);
+        rerun_log(get_entity_base_path(), rerun_get_transform(msg->header.stamp.sec, msg->header.stamp.nanosec, msg->header.frame_id), rerun::Points3D(std::move(points)));
     }
 
     void PointCloud2Visualizer::clear(bool recursive)
     {
-        m_recording_stream->log(get_entity_path(), rerun::archetypes::Clear(recursive));
+        rerun_log(get_entity_base_path(), rerun::archetypes::Clear(recursive));
     }
 }
 

@@ -30,12 +30,16 @@ namespace sfg_rerun_bridge
             m_recording_stream.spawn(spawn_options).exit_on_failure();
         }
 
-        m_message_visualizers["a"] = sfg_rerun_bridge_core::MessageVisualizerFactory::instance().create(
+        m_message_visualizers["a"] = sfg_rerun_bridge_core::MessageVisualizerFactory::create(
             "sfg_rerun_bridge_plugins::PointCloud2Visualizer",
             &m_recording_stream,
             this,
             &m_parameter_event_handler,
             &m_tf_buffer,
-            "a");
+            "a",
+            {{"tf.reference_frame_id", rclcpp::ParameterValue("sfg_go2_01/base")},
+             {"entity_base_path", rclcpp::ParameterValue("global.sfg_go2_01.lidar_back.point_cloud")},
+             {"topics.point_cloud.name", rclcpp::ParameterValue("/global/sfg_go2_01/lidar_back/point_cloud")},
+             {"topics.point_cloud.reliability", rclcpp::ParameterValue("best_effort")}});
     }
 }
