@@ -29,6 +29,7 @@ FetchContent_Declare(
 FetchContent_Populate(imgui)
 add_library(imgui STATIC
   "${imgui_SOURCE_DIR}/imgui.cpp"
+  "${imgui_SOURCE_DIR}/imgui_demo.cpp"
   "${imgui_SOURCE_DIR}/imgui_draw.cpp"
   "${imgui_SOURCE_DIR}/imgui_tables.cpp"
   "${imgui_SOURCE_DIR}/imgui_widgets.cpp"
@@ -37,6 +38,7 @@ add_library(imgui STATIC
 )
 target_include_directories(imgui PUBLIC "${imgui_SOURCE_DIR}")
 target_link_libraries(imgui PUBLIC SDL2::SDL2 OpenGL::GL)
+set_target_properties(imgui PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 # ########################################################################################################
 # Add nodes and libraries.                                                                               #
@@ -44,6 +46,7 @@ target_link_libraries(imgui PUBLIC SDL2::SDL2 OpenGL::GL)
 sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
   SOURCES
   "src/rerun_bridge.cpp"
+  "src/rerun_bridge_base.cpp"
   "src/rerun_bridge_component.cpp"
   AMENT_DEPENDENCIES
   rclcpp
@@ -51,16 +54,6 @@ sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
   sfg_rerun_bridge_core
   sfg_rerun_bridge_msgs
   sfg_utils
-)
-
-sfg_utils__add_component("rerun_bridge_gui" "${PROJECT_NAME}::RerunBridgeGui"
-  SOURCES
-  "src/rerun_bridge_gui.cpp"
-  "src/rerun_bridge_gui_component.cpp"
-  AMENT_DEPENDENCIES
-  rclcpp
-  rclcpp_components
-  sfg_rerun_bridge_msgs
   SYSTEM_DEPENDENCIES
   PRIVATE
   imgui

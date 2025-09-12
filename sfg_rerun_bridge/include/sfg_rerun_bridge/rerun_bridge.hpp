@@ -5,6 +5,7 @@
 #include <tf2_ros/buffer.h>
 #include <tf2_ros/transform_listener.h>
 
+#include "sfg_rerun_bridge/rerun_bridge_base.hpp"
 #include "sfg_rerun_bridge_core/rerun_visualizer.hpp"
 #include "sfg_rerun_bridge_msgs/srv/add_visualizer.hpp"
 #include "sfg_rerun_bridge_msgs/srv/get_active_visualizers.hpp"
@@ -13,10 +14,13 @@
 
 namespace sfg_rerun_bridge
 {
-    class RerunBridge : public rclcpp::Node
+    class RerunBridge : public rclcpp::Node, RerunBridgeBase
     {
     public:
         RerunBridge(const rclcpp::NodeOptions &options);
+
+        void update_gui() override;
+        void gui_closed_callback() override;
 
     private:
         void add_visualizer_callback(
@@ -38,6 +42,7 @@ namespace sfg_rerun_bridge
         std::map<std::string, rclcpp::ParameterValue> parse_parameters(const std::vector<std::string> &parameters) const;
         std::tuple<std::string, rclcpp::ParameterValue> parse_parameter(const std::string &parameter) const;
 
+        std::mutex m_mutex;
         rerun::RecordingStream m_recording_stream;
         std::map<std::string, std::unique_ptr<sfg_rerun_bridge_core::RerunVisualizer>> m_rerun_visualizers;
 

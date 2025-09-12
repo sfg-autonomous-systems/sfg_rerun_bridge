@@ -9,14 +9,15 @@
 namespace sfg_rerun_bridge
 {
     RerunBridge::RerunBridge(const rclcpp::NodeOptions &options) : Node("rerun_bridge", options),
+                                                                   RerunBridgeBase(get_name()),
                                                                    m_recording_stream("rerun_bridge"),
                                                                    m_parameter_event_handler(this),
                                                                    m_tf_buffer(this->get_clock()),
                                                                    m_tf_listener(m_tf_buffer)
     {
         // Declare and retrieve ROS parameters.
-        auto spawn_viewer = declare_parameter(
-            "spawn_viewer",
+        auto rerun_gui = declare_parameter(
+            "rerun_gui",
             false,
             rcl_interfaces::msg::ParameterDescriptor()
                 .set__description("Whether to spawn a Rerun viewer automatically."));
@@ -27,30 +28,54 @@ namespace sfg_rerun_bridge
             rcl_interfaces::msg::ParameterDescriptor()
                 .set__description("The listening port used by the Rerun viewer."));
 
-        if (spawn_viewer)
+        if (rerun_gui)
         {
             rerun::SpawnOptions spawn_options;
             spawn_options.port = rerun_port > 0 ? rerun_port : spawn_options.port;
             m_recording_stream.spawn(spawn_options).exit_on_failure();
         }
 
+        auto bridge_gui = declare_parameter(
+            "bridge_gui",
+            false,
+            rcl_interfaces::msg::ParameterDescriptor()
+                .set__description("Whether to start the Rerun bridge GUI."));
+
+        if (bridge_gui)
+        {
+            start_gui();
+        }
+
         using namespace sfg_utils::fqn;
 
+        auto builder = RosFqnBuilder().component(Component::Custom, get_name());
+
         m_add_visualizer_service = this->create_service<sfg_rerun_bridge_msgs::srv::AddVisualizer>(
-            RosFqnBuilder().component(Component::Custom, get_name()).resource(Resource::Custom, "add_visualizer").build(RosFqnSegment::Component, RosFqnSegment::Resource),
+            builder.resource(Resource::Custom, "add_visualizer").build(RosFqnSegment::Component, RosFqnSegment::Resource),
             std::bind(&RerunBridge::add_visualizer_callback, this, std::placeholders::_1, std::placeholders::_2));
 
         m_get_active_visualizers_service = this->create_service<sfg_rerun_bridge_msgs::srv::GetActiveVisualizers>(
-            RosFqnBuilder().component(Component::Custom, get_name()).resource(Resource::Custom, "get_active_visualizers").build(RosFqnSegment::Component, RosFqnSegment::Resource),
+            builder.resource(Resource::Custom, "get_active_visualizers").build(RosFqnSegment::Component, RosFqnSegment::Resource),
             std::bind(&RerunBridge::get_active_visualizers_callback, this, std::placeholders::_1, std::placeholders::_2));
 
         m_get_available_visualizers_service = this->create_service<sfg_rerun_bridge_msgs::srv::GetAvailableVisualizers>(
-            RosFqnBuilder().component(Component::Custom, get_name()).resource(Resource::Custom, "get_available_visualizers").build(RosFqnSegment::Component, RosFqnSegment::Resource),
+            builder.resource(Resource::Custom, "get_available_visualizers").build(RosFqnSegment::Component, RosFqnSegment::Resource),
             std::bind(&RerunBridge::get_available_visualizers_callback, this, std::placeholders::_1, std::placeholders::_2));
 
         m_remove_visualizer_service = this->create_service<sfg_rerun_bridge_msgs::srv::RemoveVisualizer>(
-            RosFqnBuilder().component(Component::Custom, get_name()).resource(Resource::Custom, "remove_visualizer").build(RosFqnSegment::Component, RosFqnSegment::Resource),
+            builder.resource(Resource::Custom, "remove_visualizer").build(RosFqnSegment::Component, RosFqnSegment::Resource),
             std::bind(&RerunBridge::remove_visualizer_callback, this, std::placeholders::_1, std::placeholders::_2));
+    }
+
+    void RerunBridge::update_gui()
+    {
+    }
+
+    void RerunBridge::gui_closed_callback()
+    {
+        // ToDo: We cannot use rclcpp::shutdown() here because this would shut down the whole process.
+        // If we are running inside a composable node container, this would also shut down all other nodes.
+        // Perhaps we can make a service call to unload this component from the container?
     }
 
     void RerunBridge::add_visualizer_callback(
