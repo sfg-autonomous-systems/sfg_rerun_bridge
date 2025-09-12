@@ -9,13 +9,23 @@ namespace sfg_rerun_bridge_core
     class RerunVisualizerFactory
     {
     public:
-        static std::unique_ptr<RerunVisualizer> create(
-            const std::string &plugin_name,
-            rerun::RecordingStream *recording_stream,
-            rclcpp::Node *node,
-            rclcpp::ParameterEventHandler *parameter_event_handler,
-            tf2_ros::Buffer *tf_buffer,
-            const std::string &identifier,
-            const std::map<std::string, rclcpp::ParameterValue> &initial_parameters = {});
+        struct RerunVisualizerInfo
+        {
+            std::string name;
+            std::string description;
+        };
+
+        template <typename... Args>
+        static std::unique_ptr<RerunVisualizer> create(const std::string &plugin_name, Args &&...args);
+
+        static std::vector<RerunVisualizerInfo> get_available();
+
+    private:
+        static void initialize_lazy();
+
+        static std::unique_ptr<pluginlib::ClassLoader<RerunVisualizerPluginBase>> s_plugin_loader;
+        static bool s_initialized;
     };
 }
+
+#include "sfg_rerun_bridge_core/rerun_visualizer_factory.tpp"

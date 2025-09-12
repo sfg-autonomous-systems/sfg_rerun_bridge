@@ -1,0 +1,4 @@
+---
+sfg_rerun_bridge_msgs/VisualizerInfo[] visualizers
+bool success
+string message

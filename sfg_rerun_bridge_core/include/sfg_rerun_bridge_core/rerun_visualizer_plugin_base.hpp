@@ -14,6 +14,9 @@ namespace sfg_rerun_bridge_core
     template <typename, typename...>
     class MessageVisualizerPlugin;
 
+    template <typename>
+    class PeriodicVisualizerPlugin;
+
     class RerunVisualizerPluginBase
     {
         friend class RerunVisualizer;
@@ -23,6 +26,9 @@ namespace sfg_rerun_bridge_core
 
         template <typename, typename...>
         friend class MessageVisualizerPlugin;
+
+        template <typename>
+        friend class PeriodicVisualizerPlugin;
 
     public:
         RerunVisualizerPluginBase() = default;
@@ -41,12 +47,13 @@ namespace sfg_rerun_bridge_core
         static std::int32_t get_sync_policy_queue_size();
 
         virtual void initialize(
+            const std::string &name,
             rerun::RecordingStream *recording_stream,
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             tf2_ros::Buffer *tf_buffer,
             const std::string &identifier,
-            const std::map<std::string, rclcpp::ParameterValue> &initial_parameters);
+            const std::map<std::string, rclcpp::ParameterValue> &initial_parameters = {});
         virtual void cleanup();
         virtual void declare_parameters();
         virtual void parameter_changed_callback(const rclcpp::Parameter &parameter);
@@ -64,6 +71,7 @@ namespace sfg_rerun_bridge_core
         static constexpr auto s_tf_lookup_timeout_parameter_name = "tf.lookup_timeout";
         static constexpr auto s_sync_policy_queue_size_parameter_name = "sync_policy.queue_size";
         static constexpr auto s_entity_base_path_parameter_suffix = ".entity_base_path";
+        static constexpr auto s_plugin_name_suffix = ".plugin_name";
         static size_t s_instance_count;
         static std::recursive_mutex s_mutex;
         static std::vector<std::string> s_declared_global_parameters;
@@ -73,6 +81,7 @@ namespace sfg_rerun_bridge_core
         static double s_tf_lookup_timeout;
         static std::int32_t s_sync_policy_queue_size;
 
+        std::string m_name;
         std::string m_identifier;
         std::string m_entity_base_path;
 

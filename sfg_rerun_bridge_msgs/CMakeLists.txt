@@ -15,10 +15,17 @@ find_package(std_msgs REQUIRED)
 # ########################################################################################################
 # Add interfaces.                                                                                        #
 # ########################################################################################################
+set(msg_files
+  "msg/VisualizerInfo.msg"
+)
 set(srv_files
-  "srv/Dummy.srv"
+  "srv/AddVisualizer.srv"
+  "srv/GetActiveVisualizers.srv"
+  "srv/GetAvailableVisualizers.srv"
+  "srv/RemoveVisualizer.srv"
 )
 rosidl_generate_interfaces(${PROJECT_NAME}
+  ${msg_files}
   ${srv_files}
   DEPENDENCIES std_msgs
 )

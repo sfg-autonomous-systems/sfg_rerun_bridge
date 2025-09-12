@@ -13,6 +13,16 @@ namespace sfg_rerun_bridge_core
     template <typename ValueType, typename MemberType>
     auto RerunVisualizerPluginTemplate<Derived>::declare_plugin_parameter(const std::string &name, const std::string &description, const ValueType &default_value, MemberType Derived::*member)
     {
+        if (
+            name.empty() ||
+            name[0] == '.' ||
+            name[0] == '_' ||
+            std::isdigit(name[0]) ||
+            name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_.") != std::string::npos)
+        {
+            throw std::invalid_argument("Parameter name '" + name + "' is invalid. It should only contain lowercase alphanumeric characters, underscores, and dots, not start with a digit, underscore, or dot, and not be empty.");
+        }
+
         const auto parameter_name = s_plugin_parameters_sub_namespace + ("." + name);
 
         m_plugin_parameter_updaters[get_parameter_name(parameter_name)] = [&](const rclcpp::Parameter &parameter)

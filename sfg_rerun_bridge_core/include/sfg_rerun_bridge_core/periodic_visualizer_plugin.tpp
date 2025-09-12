@@ -4,6 +4,7 @@ namespace sfg_rerun_bridge_core
 {
     template <typename Derived>
     void PeriodicVisualizerPlugin<Derived>::initialize(
+        const std::string &name,
         rerun::RecordingStream *recording_stream,
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
@@ -12,6 +13,7 @@ namespace sfg_rerun_bridge_core
         const std::map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
         RerunVisualizerPluginTemplate<Derived>::initialize(
+            name,
             recording_stream,
             node,
             parameter_event_handler,
@@ -27,7 +29,7 @@ namespace sfg_rerun_bridge_core
     {
         RerunVisualizerPluginTemplate<Derived>::declare_parameters();
 
-        this->declare_parameter(s_frequency_parameter_suffix, 1.0, "Frequency in Hz to call the callback function.");
+        this->declare_parameter(s_frequency_parameter_suffix, "Frequency in Hz to call the callback function.", 1.0);
     }
 
     template <typename Derived>
@@ -44,9 +46,9 @@ namespace sfg_rerun_bridge_core
     template <typename Derived>
     void PeriodicVisualizerPlugin<Derived>::initialize_timer()
     {
-        if (timer)
+        if (m_timer)
         {
-            m_timer.cancel();
+            m_timer->cancel();
         }
 
         m_timer = this->m_node->create_wall_timer(

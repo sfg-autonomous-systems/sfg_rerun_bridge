@@ -19,15 +19,11 @@ namespace sfg_rerun_bridge_core
         void clear(bool recursive = true);
 
     private:
-        RerunVisualizer(
-            pluginlib::UniquePtr<RerunVisualizerPluginBase> implementation,
-            rerun::RecordingStream *recording_stream,
-            rclcpp::Node *node,
-            rclcpp::ParameterEventHandler *parameter_event_handler,
-            tf2_ros::Buffer *tf_buffer,
-            const std::string &identifier,
-            const std::map<std::string, rclcpp::ParameterValue> &initial_parameters);
+        template <typename... Args>
+        RerunVisualizer(pluginlib::UniquePtr<RerunVisualizerPluginBase> implementation, Args &&...args);
 
         pluginlib::UniquePtr<RerunVisualizerPluginBase> m_implementation;
     };
 }
+
+#include "sfg_rerun_bridge_core/rerun_visualizer.tpp"

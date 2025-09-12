@@ -8,6 +8,7 @@ namespace sfg_rerun_bridge_core
 {
     template <typename Derived, typename... MsgTypes>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize(
+        const std::string &name,
         rerun::RecordingStream *recording_stream,
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
@@ -15,6 +16,10 @@ namespace sfg_rerun_bridge_core
         const std::string &identifier,
         const std::map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
+        static_assert(
+            std::is_same_v<decltype(Derived::s_topic_parameter_names), const std::array<std::string, sizeof...(MsgTypes)>>,
+            STRINGIFY(Derived::s_topic_parameter_names) " must be of type 'const std::array<std::string, N>' where N is the number of message types.");
+
         static_assert(
             Derived::s_topic_parameter_names.size() == sizeof...(MsgTypes),
             "The number of topic names in " STRINGIFY(Derived::s_topic_parameter_names) " must match the number of message types.");
@@ -25,6 +30,7 @@ namespace sfg_rerun_bridge_core
         }
 
         RerunVisualizerPluginTemplate<Derived>::initialize(
+            name,
             recording_stream,
             node,
             parameter_event_handler,

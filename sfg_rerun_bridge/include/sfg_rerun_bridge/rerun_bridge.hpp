@@ -6,6 +6,10 @@
 #include <tf2_ros/transform_listener.h>
 
 #include "sfg_rerun_bridge_core/rerun_visualizer.hpp"
+#include "sfg_rerun_bridge_msgs/srv/add_visualizer.hpp"
+#include "sfg_rerun_bridge_msgs/srv/get_active_visualizers.hpp"
+#include "sfg_rerun_bridge_msgs/srv/get_available_visualizers.hpp"
+#include "sfg_rerun_bridge_msgs/srv/remove_visualizer.hpp"
 
 namespace sfg_rerun_bridge
 {
@@ -15,11 +19,35 @@ namespace sfg_rerun_bridge
         RerunBridge(const rclcpp::NodeOptions &options);
 
     private:
+        void add_visualizer_callback(
+            const std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Request> request,
+            std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Response> response);
+
+        void get_active_visualizers_callback(
+            const std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetActiveVisualizers::Request> request,
+            std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetActiveVisualizers::Response> response);
+
+        void get_available_visualizers_callback(
+            const std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetAvailableVisualizers::Request> request,
+            std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetAvailableVisualizers::Response> response);
+
+        void remove_visualizer_callback(
+            const std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Request> request,
+            std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Response> response);
+
+        std::map<std::string, rclcpp::ParameterValue> parse_parameters(const std::vector<std::string> &parameters) const;
+        std::tuple<std::string, rclcpp::ParameterValue> parse_parameter(const std::string &parameter) const;
+
         rerun::RecordingStream m_recording_stream;
         std::map<std::string, std::unique_ptr<sfg_rerun_bridge_core::RerunVisualizer>> m_rerun_visualizers;
 
         rclcpp::ParameterEventHandler m_parameter_event_handler;
         tf2_ros::Buffer m_tf_buffer;
         tf2_ros::TransformListener m_tf_listener;
+
+        rclcpp::Service<sfg_rerun_bridge_msgs::srv::AddVisualizer>::SharedPtr m_add_visualizer_service;
+        rclcpp::Service<sfg_rerun_bridge_msgs::srv::GetActiveVisualizers>::SharedPtr m_get_active_visualizers_service;
+        rclcpp::Service<sfg_rerun_bridge_msgs::srv::GetAvailableVisualizers>::SharedPtr m_get_available_visualizers_service;
+        rclcpp::Service<sfg_rerun_bridge_msgs::srv::RemoveVisualizer>::SharedPtr m_remove_visualizer_service;
     };
 }

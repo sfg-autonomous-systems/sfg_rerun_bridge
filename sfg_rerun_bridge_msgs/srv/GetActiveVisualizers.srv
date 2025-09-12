@@ -1,0 +1,4 @@
+---
+string[] identifiers
+bool success
+string message

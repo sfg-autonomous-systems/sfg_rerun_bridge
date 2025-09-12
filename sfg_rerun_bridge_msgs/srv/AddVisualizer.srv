@@ -1,0 +1,6 @@
+string visualizer
+string identifier
+string[] initial_parameters
+---
+bool success
+string message

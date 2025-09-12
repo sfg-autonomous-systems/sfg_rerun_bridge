@@ -2,12 +2,12 @@
 
 namespace sfg_rerun_bridge_core
 {
-    size_t sfg_rerun_bridge_core::RerunVisualizerPluginBase::s_instance_count = 0;
-    std::recursive_mutex sfg_rerun_bridge_core::RerunVisualizerPluginBase::s_mutex;
-    std::vector<std::string> sfg_rerun_bridge_core::RerunVisualizerPluginBase::s_declared_global_parameters;
-    std::string sfg_rerun_bridge_core::RerunVisualizerPluginBase::s_tf_reference_frame_id = "map";
-    double sfg_rerun_bridge_core::RerunVisualizerPluginBase::s_tf_lookup_timeout = 0.1;
-    std::int32_t sfg_rerun_bridge_core::RerunVisualizerPluginBase::s_sync_policy_queue_size = 10;
+    size_t RerunVisualizerPluginBase::s_instance_count = 0;
+    std::recursive_mutex RerunVisualizerPluginBase::s_mutex;
+    std::vector<std::string> RerunVisualizerPluginBase::s_declared_global_parameters;
+    std::string RerunVisualizerPluginBase::s_tf_reference_frame_id = "map";
+    double RerunVisualizerPluginBase::s_tf_lookup_timeout = 0.1;
+    std::int32_t RerunVisualizerPluginBase::s_sync_policy_queue_size = 10;
 
     std::int32_t RerunVisualizerPluginBase::get_sync_policy_queue_size()
     {
@@ -58,13 +58,25 @@ namespace sfg_rerun_bridge_core
     }
 
     void RerunVisualizerPluginBase::initialize(
+        const std::string &name,
         rerun::RecordingStream *recording_stream,
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         tf2_ros::Buffer *tf_buffer,
         const std::string &identifier,
-        const std::map<std::string, rclcpp::ParameterValue> &initial_parameters = {})
+        const std::map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
+        if (
+            identifier.empty() ||
+            identifier[0] == '.' ||
+            identifier[0] == '_' ||
+            std::isdigit(identifier[0]) ||
+            identifier.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_.") != std::string::npos)
+        {
+            throw std::invalid_argument("The identifier '" + identifier + "' is invalid. It should only contain lowercase alphanumeric characters, underscores, and dots, not start with a digit, underscore, or dot, and not be empty.");
+        }
+
+        m_name = name;
         m_recording_stream = recording_stream;
         m_node = node;
         m_tf_buffer = tf_buffer;
@@ -120,6 +132,15 @@ namespace sfg_rerun_bridge_core
                                  "Entity base path used for logging to Rerun.",
                                  get_identifier())
                                  .get<std::string>();
+
+        // Technically we would want to set this parameter as read-only but if we do that
+        // we get an exception during cleanup because read-only parameters cannot be undeclared
+        // for whatever reason...
+        m_name = declare_parameter(
+                     s_plugin_name_suffix,
+                     "The name of the plugin used for this visualizer. Do not change this value.",
+                     m_name)
+                     .get<std::string>();
 
         {
             std::lock_guard lock(s_mutex);

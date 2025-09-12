@@ -5,15 +5,38 @@ if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
   add_compile_options(-Wall -Wextra -Wpedantic)
 endif()
 
+cmake_policy(SET CMP0072 NEW)
+
 # ########################################################################################################
 # Find dependencies.                                                                                     #
 # ########################################################################################################
 find_package(ament_cmake REQUIRED)
+find_package(OpenGL REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
+find_package(rcutils REQUIRED)
 find_package(sfg_rerun_bridge_core REQUIRED)
 find_package(sfg_rerun_bridge_msgs REQUIRED)
 find_package(sfg_utils REQUIRED)
+find_package(SDL2 REQUIRED)
+
+include(FetchContent)
+FetchContent_Declare(
+  imgui
+  GIT_REPOSITORY https://github.com/ocornut/imgui.git
+  GIT_TAG v1.92.2b
+)
+FetchContent_Populate(imgui)
+add_library(imgui STATIC
+  "${imgui_SOURCE_DIR}/imgui.cpp"
+  "${imgui_SOURCE_DIR}/imgui_draw.cpp"
+  "${imgui_SOURCE_DIR}/imgui_tables.cpp"
+  "${imgui_SOURCE_DIR}/imgui_widgets.cpp"
+  "${imgui_SOURCE_DIR}/backends/imgui_impl_sdl2.cpp"
+  "${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp"
+)
+target_include_directories(imgui PUBLIC "${imgui_SOURCE_DIR}")
+target_link_libraries(imgui PUBLIC SDL2::SDL2 OpenGL::GL)
 
 # ########################################################################################################
 # Add nodes and libraries.                                                                               #
@@ -27,6 +50,22 @@ sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
   rclcpp_components
   sfg_rerun_bridge_core
   sfg_rerun_bridge_msgs
+  sfg_utils
+)
+
+sfg_utils__add_component("rerun_bridge_gui" "${PROJECT_NAME}::RerunBridgeGui"
+  SOURCES
+  "src/rerun_bridge_gui.cpp"
+  "src/rerun_bridge_gui_component.cpp"
+  AMENT_DEPENDENCIES
+  rclcpp
+  rclcpp_components
+  sfg_rerun_bridge_msgs
+  SYSTEM_DEPENDENCIES
+  PRIVATE
+  imgui
+  SDL2::SDL2
+  OpenGL::GL
 )
 
 if(BUILD_TESTING)

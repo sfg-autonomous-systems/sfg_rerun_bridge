@@ -10,11 +10,17 @@ namespace sfg_rerun_bridge_core
     template <typename, typename...>
     class MessageVisualizerPlugin;
 
+    template <typename>
+    class PeriodicVisualizerPlugin;
+
     template <typename Derived>
     class RerunVisualizerPluginTemplate : public RerunVisualizerPluginBase
     {
         template <typename, typename...>
         friend class MessageVisualizerPlugin;
+
+        template <typename>
+        friend class PeriodicVisualizerPlugin;
 
     protected:
         virtual void declare_plugin_parameters();
