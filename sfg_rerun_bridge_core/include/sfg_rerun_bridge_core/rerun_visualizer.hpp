@@ -4,23 +4,23 @@
 #include <rclcpp/rclcpp.hpp>
 #include <rerun.hpp>
 
-#include "sfg_rerun_bridge_core/message_visualizer_plugin_base.hpp"
+#include "sfg_rerun_bridge_core/rerun_visualizer_plugin_base.hpp"
 
 namespace sfg_rerun_bridge_core
 {
-    class MessageVisualizerFactory;
+    class RerunVisualizerFactory;
 
-    class MessageVisualizer
+    class RerunVisualizer
     {
-        friend class MessageVisualizerFactory;
+        friend class RerunVisualizerFactory;
 
     public:
-        ~MessageVisualizer();
+        ~RerunVisualizer();
         void clear(bool recursive = true);
 
     private:
-        MessageVisualizer(
-            pluginlib::UniquePtr<MessageVisualizerPluginBase> implementation,
+        RerunVisualizer(
+            pluginlib::UniquePtr<RerunVisualizerPluginBase> implementation,
             rerun::RecordingStream *recording_stream,
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
@@ -28,6 +28,6 @@ namespace sfg_rerun_bridge_core
             const std::string &identifier,
             const std::map<std::string, rclcpp::ParameterValue> &initial_parameters);
 
-        pluginlib::UniquePtr<MessageVisualizerPluginBase> m_implementation;
+        pluginlib::UniquePtr<RerunVisualizerPluginBase> m_implementation;
     };
 }

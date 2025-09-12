@@ -1,0 +1,39 @@
+#pragma once
+
+#include <rclcpp/rclcpp.hpp>
+#include <rerun.hpp>
+
+#include "sfg_rerun_bridge_core/rerun_visualizer_plugin_base.hpp"
+
+namespace sfg_rerun_bridge_core
+{
+    template <typename, typename...>
+    class MessageVisualizerPlugin;
+
+    template <typename Derived>
+    class RerunVisualizerPluginTemplate : public RerunVisualizerPluginBase
+    {
+        template <typename, typename...>
+        friend class MessageVisualizerPlugin;
+
+    protected:
+        virtual void declare_plugin_parameters();
+
+        template <typename ValueType, typename MemberType>
+        auto declare_plugin_parameter(const std::string &name, const std::string &description, const ValueType &default_value, MemberType Derived::*member);
+
+    private:
+        void cleanup() override;
+        void declare_parameters() override;
+        void parameter_changed_callback(const rclcpp::Parameter &parameter) override;
+
+        template <size_t... Indices>
+        void parameter_changed_callback_impl(std::index_sequence<Indices...>, const rclcpp::Parameter &parameter);
+
+        static constexpr auto s_plugin_parameters_sub_namespace = ".plugin";
+
+        std::map<std::string, std::function<void(const rclcpp::Parameter &)>> m_plugin_parameter_updaters;
+    };
+}
+
+#include "sfg_rerun_bridge_core/rerun_visualizer_plugin_template.tpp"

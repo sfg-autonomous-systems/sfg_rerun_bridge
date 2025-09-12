@@ -6,19 +6,15 @@
 #include <rclcpp/rclcpp.hpp>
 #include <rerun.hpp>
 
-#include "sfg_rerun_bridge_core/message_visualizer_plugin_base.hpp"
+#include "sfg_rerun_bridge_core/rerun_visualizer_plugin_template.hpp"
 
 namespace sfg_rerun_bridge_core
 {
     template <typename Derived, typename... MsgTypes>
-    class MessageVisualizerPlugin : public MessageVisualizerPluginBase
+    class MessageVisualizerPlugin : public RerunVisualizerPluginTemplate<Derived>
     {
     protected:
         virtual void callback(const typename MsgTypes::ConstSharedPtr &...msgs) = 0;
-        virtual void declare_plugin_parameters();
-
-        template <typename ValueType, typename MemberType>
-        auto declare_plugin_parameter(const std::string &name, const std::string &description, const ValueType &default_value, MemberType Derived::*member);
 
     private:
         using MsgTypesTuple = typename std::tuple<MsgTypes...>;
@@ -43,10 +39,9 @@ namespace sfg_rerun_bridge_core
             rclcpp::ParameterEventHandler *parameter_event_handler,
             tf2_ros::Buffer *tf_buffer,
             const std::string &identifier,
-            const std::map<std::string, rclcpp::ParameterValue> &initial_parameters = {}) override final;
-        void cleanup() override final;
-        void declare_parameters() override final;
-        void parameter_changed_callback(const rclcpp::Parameter &parameter) override final;
+            const std::map<std::string, rclcpp::ParameterValue> &initial_parameters = {}) override;
+        void declare_parameters() override;
+        void parameter_changed_callback(const rclcpp::Parameter &parameter) override;
 
         template <typename... Args>
         void invoke_callback(Args &&...args);
@@ -73,8 +68,7 @@ namespace sfg_rerun_bridge_core
         void declare_parameters_impl(std::index_sequence<Indices...>);
 
         static constexpr auto s_max_supported_msg_types = 9;
-        static constexpr auto s_topic_name_parameter_name_suffix = "name";
-        static constexpr auto s_plugin_parameters_sub_namespace = ".plugin.";
+        static constexpr auto s_topic_name_parameter_name_suffix = ".name";
         static constexpr auto s_qos_override_options = {rclcpp::QosPolicyKind::Reliability, rclcpp::QosPolicyKind::Durability, rclcpp::QosPolicyKind::History, rclcpp::QosPolicyKind::Depth};
         static constexpr auto s_is_single_message = (sizeof...(MsgTypes) == 1);
 

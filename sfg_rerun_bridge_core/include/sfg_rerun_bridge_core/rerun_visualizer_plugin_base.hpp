@@ -6,21 +6,27 @@
 
 namespace sfg_rerun_bridge_core
 {
-    class MessageVisualizer;
+    class RerunVisualizer;
+
+    template <typename>
+    class RerunVisualizerPluginTemplate;
 
     template <typename, typename...>
     class MessageVisualizerPlugin;
 
-    class MessageVisualizerPluginBase
+    class RerunVisualizerPluginBase
     {
-        friend class MessageVisualizer;
+        friend class RerunVisualizer;
+
+        template <typename>
+        friend class RerunVisualizerPluginTemplate;
 
         template <typename, typename...>
         friend class MessageVisualizerPlugin;
 
     public:
-        MessageVisualizerPluginBase() = default;
-        virtual ~MessageVisualizerPluginBase() = default;
+        RerunVisualizerPluginBase() = default;
+        virtual ~RerunVisualizerPluginBase() = default;
         virtual void clear(bool recursive = true) = 0;
 
     protected:
@@ -80,4 +86,4 @@ namespace sfg_rerun_bridge_core
     };
 }
 
-#include "sfg_rerun_bridge_core/message_visualizer_plugin_base.tpp"
+#include "sfg_rerun_bridge_core/rerun_visualizer_plugin_base.tpp"

@@ -24,6 +24,7 @@ sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
   "src/camera_visualizer.cpp"
   "src/point_cloud2_visualizer.cpp"
+  "src/tf_tree_visualizer.cpp"
   AMENT_DEPENDENCIES
   pluginlib
   sensor_msgs

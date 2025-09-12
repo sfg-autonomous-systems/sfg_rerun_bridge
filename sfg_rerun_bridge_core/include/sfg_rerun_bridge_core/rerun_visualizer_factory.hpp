@@ -2,14 +2,14 @@
 
 #include <pluginlib/class_loader.hpp>
 
-#include "sfg_rerun_bridge_core/message_visualizer.hpp"
+#include "sfg_rerun_bridge_core/rerun_visualizer.hpp"
 
 namespace sfg_rerun_bridge_core
 {
-    class MessageVisualizerFactory
+    class RerunVisualizerFactory
     {
     public:
-        static std::unique_ptr<MessageVisualizer> create(
+        static std::unique_ptr<RerunVisualizer> create(
             const std::string &plugin_name,
             rerun::RecordingStream *recording_stream,
             rclcpp::Node *node,

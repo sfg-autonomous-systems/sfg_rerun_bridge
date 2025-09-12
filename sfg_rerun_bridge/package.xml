@@ -3,7 +3,7 @@
 <package format="3">
   <name>sfg_rerun_bridge</name>
   <version>0.0.0</version>
-  <description>Framework for visualizing ROS2 messages in Rerun.</description>
+  <description>Frontend bridge for visualizing ROS2 messages in Rerun.</description>
   <maintainer email="constantin.blessing@hs-esslingen.de">Constantin Blessing</maintainer>
   <license>MIT</license>
 

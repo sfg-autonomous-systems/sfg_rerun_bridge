@@ -1,13 +1,13 @@
-#include "sfg_rerun_bridge_core/message_visualizer.hpp"
+#include "sfg_rerun_bridge_core/rerun_visualizer.hpp"
 
-#include "sfg_rerun_bridge_core/message_visualizer_factory.hpp"
+#include "sfg_rerun_bridge_core/rerun_visualizer_factory.hpp"
 
 #include <rerun/archetypes/clear.hpp>
 
 namespace sfg_rerun_bridge_core
 {
-    MessageVisualizer::MessageVisualizer(
-        pluginlib::UniquePtr<MessageVisualizerPluginBase> implementation,
+    RerunVisualizer::RerunVisualizer(
+        pluginlib::UniquePtr<RerunVisualizerPluginBase> implementation,
         rerun::RecordingStream *recording_stream,
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
@@ -25,12 +25,12 @@ namespace sfg_rerun_bridge_core
             initial_parameters);
     }
 
-    MessageVisualizer::~MessageVisualizer()
+    RerunVisualizer::~RerunVisualizer()
     {
         m_implementation->cleanup();
     }
 
-    void MessageVisualizer::clear(bool recursive)
+    void RerunVisualizer::clear(bool recursive)
     {
         m_implementation->clear(recursive);
     }

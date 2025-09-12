@@ -29,4 +29,4 @@ namespace sfg_rerun_bridge_plugins
 
 #include <pluginlib/class_list_macros.hpp>
 
-PLUGINLIB_EXPORT_CLASS(sfg_rerun_bridge_plugins::PointCloud2Visualizer, sfg_rerun_bridge_core::MessageVisualizerPluginBase)
+PLUGINLIB_EXPORT_CLASS(sfg_rerun_bridge_plugins::PointCloud2Visualizer, sfg_rerun_bridge_core::RerunVisualizerPluginBase)

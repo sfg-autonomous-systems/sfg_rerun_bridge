@@ -29,9 +29,9 @@ set_target_properties(rerun_sdk PROPERTIES
 # ########################################################################################################
 sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
-  "src/message_visualizer_factory.cpp"
-  "src/message_visualizer_plugin_base.cpp"
-  "src/message_visualizer.cpp"
+  "src/rerun_visualizer_factory.cpp"
+  "src/rerun_visualizer_plugin_base.cpp"
+  "src/rerun_visualizer.cpp"
   AMENT_DEPENDENCIES
   message_filters
   pluginlib

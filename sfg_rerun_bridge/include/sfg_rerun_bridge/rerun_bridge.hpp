@@ -5,7 +5,7 @@
 #include <tf2_ros/buffer.h>
 #include <tf2_ros/transform_listener.h>
 
-#include "sfg_rerun_bridge_core/message_visualizer.hpp"
+#include "sfg_rerun_bridge_core/rerun_visualizer.hpp"
 
 namespace sfg_rerun_bridge
 {
@@ -16,7 +16,7 @@ namespace sfg_rerun_bridge
 
     private:
         rerun::RecordingStream m_recording_stream;
-        std::map<std::string, std::unique_ptr<sfg_rerun_bridge_core::MessageVisualizer>> m_message_visualizers;
+        std::map<std::string, std::unique_ptr<sfg_rerun_bridge_core::RerunVisualizer>> m_rerun_visualizers;
 
         rclcpp::ParameterEventHandler m_parameter_event_handler;
         tf2_ros::Buffer m_tf_buffer;

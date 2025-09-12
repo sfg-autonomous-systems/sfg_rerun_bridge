@@ -1,6 +1,6 @@
 #include "sfg_rerun_bridge/rerun_bridge.hpp"
 
-#include "sfg_rerun_bridge_core/message_visualizer_factory.hpp"
+#include "sfg_rerun_bridge_core/rerun_visualizer_factory.hpp"
 
 namespace sfg_rerun_bridge
 {
@@ -30,7 +30,7 @@ namespace sfg_rerun_bridge
             m_recording_stream.spawn(spawn_options).exit_on_failure();
         }
 
-        m_message_visualizers["a"] = sfg_rerun_bridge_core::MessageVisualizerFactory::create(
+        m_rerun_visualizers["a"] = sfg_rerun_bridge_core::RerunVisualizerFactory::create(
             "sfg_rerun_bridge_plugins::PointCloud2Visualizer",
             &m_recording_stream,
             this,

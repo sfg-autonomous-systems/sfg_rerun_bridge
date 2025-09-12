@@ -1,10 +1,10 @@
-#include "sfg_rerun_bridge_core/message_visualizer_factory.hpp"
+#include "sfg_rerun_bridge_core/rerun_visualizer_factory.hpp"
 
 #define STRINGIFY(x) #x
 
 namespace sfg_rerun_bridge_core
 {
-    std::unique_ptr<MessageVisualizer> MessageVisualizerFactory::create(
+    std::unique_ptr<RerunVisualizer> RerunVisualizerFactory::create(
         const std::string &plugin_name,
         rerun::RecordingStream *recording_stream,
         rclcpp::Node *node,
@@ -13,9 +13,9 @@ namespace sfg_rerun_bridge_core
         const std::string &identifier,
         const std::map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
-        static auto plugin_loader = std::make_unique<pluginlib::ClassLoader<MessageVisualizerPluginBase>>(
+        static auto plugin_loader = std::make_unique<pluginlib::ClassLoader<RerunVisualizerPluginBase>>(
             STRINGIFY(sfg_rerun_bridge_core),
-            STRINGIFY(sfg_rerun_bridge_core::MessageVisualizerPluginBase));
+            STRINGIFY(sfg_rerun_bridge_core::RerunVisualizerPluginBase));
 
         auto plugin = plugin_loader->createUniqueInstance(plugin_name);
 
@@ -24,7 +24,7 @@ namespace sfg_rerun_bridge_core
             throw std::runtime_error("Failed to create instance of plugin '" + plugin_name + "'.");
         }
 
-        return std::unique_ptr<MessageVisualizer>(new MessageVisualizer(
+        return std::unique_ptr<RerunVisualizer>(new RerunVisualizer(
             std::move(plugin),
             recording_stream,
             node,
