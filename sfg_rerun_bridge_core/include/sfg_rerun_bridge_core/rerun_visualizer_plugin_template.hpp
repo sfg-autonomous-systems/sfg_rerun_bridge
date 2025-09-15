@@ -36,8 +36,6 @@ namespace sfg_rerun_bridge_core
         template <size_t... Indices>
         void parameter_changed_callback_impl(std::index_sequence<Indices...>, const rclcpp::Parameter &parameter);
 
-        static constexpr auto s_plugin_parameters_sub_namespace = ".plugin";
-
         std::map<std::string, std::function<void(const rclcpp::Parameter &)>> m_plugin_parameter_updaters;
     };
 }

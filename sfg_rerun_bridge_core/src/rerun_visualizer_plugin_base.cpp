@@ -1,20 +1,9 @@
 #include "sfg_rerun_bridge_core/rerun_visualizer_plugin_base.hpp"
 
+#include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
+
 namespace sfg_rerun_bridge_core
 {
-    size_t RerunVisualizerPluginBase::s_instance_count = 0;
-    std::recursive_mutex RerunVisualizerPluginBase::s_mutex;
-    std::vector<std::string> RerunVisualizerPluginBase::s_declared_global_parameters;
-    std::string RerunVisualizerPluginBase::s_tf_reference_frame_id = "map";
-    double RerunVisualizerPluginBase::s_tf_lookup_timeout = 0.1;
-    std::int32_t RerunVisualizerPluginBase::s_sync_policy_queue_size = 10;
-
-    std::int32_t RerunVisualizerPluginBase::get_sync_policy_queue_size()
-    {
-        std::lock_guard lock(s_mutex);
-        return s_sync_policy_queue_size;
-    }
-
     const std::string &RerunVisualizerPluginBase::get_entity_base_path() const
     {
         return m_entity_base_path;
@@ -26,9 +15,8 @@ namespace sfg_rerun_bridge_core
         double tf_lookup_timeout;
 
         {
-            std::lock_guard lock(s_mutex);
-            tf_reference_frame_id = s_tf_reference_frame_id;
-            tf_lookup_timeout = s_tf_lookup_timeout;
+            tf_reference_frame_id = get_parameter(tf_reference_frame_id_parameter_name).as_string();
+            tf_lookup_timeout = get_parameter(tf_lookup_timeout_parameter_name).as_double();
         }
 
         if (reference_frame_id != "")
@@ -59,11 +47,11 @@ namespace sfg_rerun_bridge_core
 
     void RerunVisualizerPluginBase::initialize(
         const std::string &name,
+        const std::string &identifier,
         rerun::RecordingStream *recording_stream,
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         tf2_ros::Buffer *tf_buffer,
-        const std::string &identifier,
         const std::map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
         if (
@@ -77,10 +65,10 @@ namespace sfg_rerun_bridge_core
         }
 
         m_name = name;
+        m_identifier = identifier;
         m_recording_stream = recording_stream;
         m_node = node;
         m_tf_buffer = tf_buffer;
-        m_identifier = identifier;
         m_parameter_event_handler = parameter_event_handler;
         m_parameter_event_callback_handle = m_parameter_event_handler->add_parameter_event_callback(std::bind(&RerunVisualizerPluginBase::parameter_event_callback, this, std::placeholders::_1));
         m_initial_parameters = initial_parameters;
@@ -102,20 +90,6 @@ namespace sfg_rerun_bridge_core
             m_parameter_event_handler->remove_parameter_event_callback(m_parameter_event_callback_handle);
         }
 
-        {
-            std::lock_guard lock(s_mutex);
-
-            if (--s_instance_count == 0)
-            {
-                for (const auto &name : s_declared_global_parameters)
-                {
-                    m_node->undeclare_parameter(get_parameter_name(name));
-                }
-
-                s_declared_global_parameters.clear();
-            }
-        }
-
         m_recording_stream = nullptr;
         m_node = nullptr;
         m_tf_buffer = nullptr;
@@ -128,7 +102,7 @@ namespace sfg_rerun_bridge_core
     void RerunVisualizerPluginBase::declare_parameters()
     {
         m_entity_base_path = declare_parameter(
-                                 s_entity_base_path_parameter_suffix,
+                                 entity_base_path_parameter_suffix,
                                  "Entity base path used for logging to Rerun.",
                                  get_identifier())
                                  .get<std::string>();
@@ -137,59 +111,17 @@ namespace sfg_rerun_bridge_core
         // we get an exception during cleanup because read-only parameters cannot be undeclared
         // for whatever reason...
         m_name = declare_parameter(
-                     s_plugin_name_suffix,
+                     plugin_name_suffix,
                      "The name of the plugin used for this visualizer. Do not change this value.",
                      m_name)
                      .get<std::string>();
-
-        {
-            std::lock_guard lock(s_mutex);
-
-            if (s_instance_count++ != 0)
-            {
-                return;
-            }
-
-            s_tf_reference_frame_id = declare_parameter(
-                                          s_tf_reference_frame_id_parameter_name,
-                                          "The reference frame to use for logging. Sensor data will be transformed into this frame before being logged.",
-                                          s_tf_reference_frame_id)
-                                          .get<std::string>();
-
-            s_tf_lookup_timeout = declare_parameter(
-                                      s_tf_lookup_timeout_parameter_name,
-                                      "The timeout duration for transform lookups.",
-                                      s_tf_lookup_timeout)
-                                      .get<double>();
-
-            s_sync_policy_queue_size = declare_parameter(
-                                           s_sync_policy_queue_size_parameter_name,
-                                           "The size of the sync policy queue for synchronizing messages. This is used by message visualizers that subscribe to multiple topics.",
-                                           s_sync_policy_queue_size)
-                                           .get<std::int32_t>();
-        }
     }
 
     void RerunVisualizerPluginBase::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
-        if (parameter.get_name() == get_parameter_name(s_entity_base_path_parameter_suffix))
+        if (parameter.get_name() == get_parameter_name(entity_base_path_parameter_suffix))
         {
             m_entity_base_path = parameter.as_string();
-        }
-        else if (parameter.get_name() == get_parameter_name(s_tf_reference_frame_id_parameter_name))
-        {
-            std::lock_guard lock(s_mutex);
-            s_tf_reference_frame_id = parameter.as_string();
-        }
-        else if (parameter.get_name() == get_parameter_name(s_tf_lookup_timeout_parameter_name))
-        {
-            std::lock_guard lock(s_mutex);
-            s_tf_lookup_timeout = parameter.as_double();
-        }
-        else if (parameter.get_name() == get_parameter_name(s_sync_policy_queue_size_parameter_name))
-        {
-            std::lock_guard lock(s_mutex);
-            s_sync_policy_queue_size = parameter.as_int();
         }
     }
 
@@ -218,7 +150,7 @@ namespace sfg_rerun_bridge_core
 
     std::string RerunVisualizerPluginBase::get_parameter_name(const std::string &name) const
     {
-        return is_local_parameter(name) ? get_identifier() + name : name;
+        return is_local_parameter(name) ? visualizer_parameters_namespace + get_identifier() + name : name;
     }
 
     void RerunVisualizerPluginBase::undeclare_parameter(const std::string &name)

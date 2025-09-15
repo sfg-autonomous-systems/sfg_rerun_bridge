@@ -16,11 +16,11 @@ namespace sfg_rerun_bridge_core
     private:
         void initialize(
             const std::string &name,
+            const std::string &identifier,
             rerun::RecordingStream *recording_stream,
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             tf2_ros::Buffer *tf_buffer,
-            const std::string &identifier,
             const std::map<std::string, rclcpp::ParameterValue> &initial_parameters) override;
         void declare_parameters() override;
         void parameter_changed_callback(const rclcpp::Parameter &parameter) override;

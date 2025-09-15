@@ -13,22 +13,14 @@ namespace sfg_rerun_bridge_core
     {
         auto parameter_name = get_parameter_name(name);
         auto parameter_default_value = rclcpp::ParameterValue(default_value);
-        auto iterator = m_initial_parameters.find(is_local_parameter(name) ? name.substr(1) : name);
+        auto iterator = m_initial_parameters.find(name.substr(1));
 
         if (iterator != m_initial_parameters.end())
         {
             parameter_default_value = iterator->second;
         }
 
-        if (is_local_parameter(name))
-        {
-            m_declared_local_parameters.push_back(name);
-        }
-        else
-        {
-            std::lock_guard lock(s_mutex);
-            s_declared_global_parameters.push_back(name);
-        }
+        m_declared_local_parameters.push_back(name);
 
         return m_node->declare_parameter(
             parameter_name,

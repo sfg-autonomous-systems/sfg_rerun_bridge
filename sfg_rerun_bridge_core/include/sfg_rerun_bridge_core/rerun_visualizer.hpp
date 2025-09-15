@@ -8,11 +8,11 @@
 
 namespace sfg_rerun_bridge_core
 {
-    class RerunVisualizerFactory;
+    class RerunVisualizerManager;
 
     class RerunVisualizer
     {
-        friend class RerunVisualizerFactory;
+        friend class RerunVisualizerManager;
 
     public:
         ~RerunVisualizer();

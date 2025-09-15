@@ -1,6 +1,6 @@
-#pragma once
-
 #include "sfg_rerun_bridge_core/rerun_visualizer_plugin_template.hpp"
+
+#include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
 
 #define STRINGIFY(x) #x
 
@@ -23,7 +23,7 @@ namespace sfg_rerun_bridge_core
             throw std::invalid_argument("Parameter name '" + name + "' is invalid. It should only contain lowercase alphanumeric characters, underscores, and dots, not start with a digit, underscore, or dot, and not be empty.");
         }
 
-        const auto parameter_name = s_plugin_parameters_sub_namespace + ("." + name);
+        const auto parameter_name = plugin_parameters_sub_namespace + ("." + name);
 
         m_plugin_parameter_updaters[get_parameter_name(parameter_name)] = [&](const rclcpp::Parameter &parameter)
         {
@@ -31,7 +31,7 @@ namespace sfg_rerun_bridge_core
         };
 
         rclcpp::ParameterValue default_parameter_value = rclcpp::ParameterValue(default_value);
-        auto iterator = m_initial_parameters.find(std::string(s_plugin_parameters_sub_namespace).substr(1) + "." + name);
+        auto iterator = m_initial_parameters.find(std::string(plugin_parameters_sub_namespace).substr(1) + "." + name);
 
         if (iterator != m_initial_parameters.end())
         {

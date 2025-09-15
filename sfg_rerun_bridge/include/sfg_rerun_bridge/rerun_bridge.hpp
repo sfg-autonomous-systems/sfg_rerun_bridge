@@ -6,7 +6,7 @@
 #include <tf2_ros/transform_listener.h>
 
 #include "sfg_rerun_bridge/rerun_bridge_base.hpp"
-#include "sfg_rerun_bridge_core/rerun_visualizer.hpp"
+#include "sfg_rerun_bridge_core/rerun_visualizer_manager.hpp"
 #include "sfg_rerun_bridge_msgs/srv/add_visualizer.hpp"
 #include "sfg_rerun_bridge_msgs/srv/get_active_visualizers.hpp"
 #include "sfg_rerun_bridge_msgs/srv/get_available_visualizers.hpp"
@@ -18,11 +18,13 @@ namespace sfg_rerun_bridge
     {
     public:
         RerunBridge(const rclcpp::NodeOptions &options);
-
         void update_gui() override;
         void gui_closed_callback() override;
 
     private:
+        std::map<std::string, rclcpp::ParameterValue> parse_parameters(const std::vector<std::string> &parameters) const;
+        std::tuple<std::string, rclcpp::ParameterValue> parse_parameter(const std::string &parameter) const;
+
         void add_visualizer_callback(
             const std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Request> request,
             std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Response> response);
@@ -39,12 +41,9 @@ namespace sfg_rerun_bridge
             const std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Request> request,
             std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Response> response);
 
-        std::map<std::string, rclcpp::ParameterValue> parse_parameters(const std::vector<std::string> &parameters) const;
-        std::tuple<std::string, rclcpp::ParameterValue> parse_parameter(const std::string &parameter) const;
-
         std::mutex m_mutex;
         rerun::RecordingStream m_recording_stream;
-        std::map<std::string, std::unique_ptr<sfg_rerun_bridge_core::RerunVisualizer>> m_rerun_visualizers;
+        sfg_rerun_bridge_core::RerunVisualizerManager m_rerun_visualizer_manager;
 
         rclcpp::ParameterEventHandler m_parameter_event_handler;
         tf2_ros::Buffer m_tf_buffer;

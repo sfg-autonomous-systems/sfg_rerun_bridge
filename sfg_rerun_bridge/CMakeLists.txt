@@ -35,6 +35,7 @@ add_library(imgui STATIC
   "${imgui_SOURCE_DIR}/imgui_widgets.cpp"
   "${imgui_SOURCE_DIR}/backends/imgui_impl_sdl2.cpp"
   "${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp"
+  "${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp"
 )
 target_include_directories(imgui PUBLIC "${imgui_SOURCE_DIR}")
 target_link_libraries(imgui PUBLIC SDL2::SDL2 OpenGL::GL)
@@ -48,6 +49,7 @@ sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
   "src/rerun_bridge.cpp"
   "src/rerun_bridge_base.cpp"
   "src/rerun_bridge_component.cpp"
+  "src/rerun_visualizer_gui.cpp"
   AMENT_DEPENDENCIES
   rclcpp
   rclcpp_components

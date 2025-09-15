@@ -1,6 +1,7 @@
 #pragma once
 
 #include "sfg_rerun_bridge_core/message_visualizer_plugin.hpp"
+#include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
 
 #define STRINGIFY(x) #x
 
@@ -9,11 +10,11 @@ namespace sfg_rerun_bridge_core
     template <typename Derived, typename... MsgTypes>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize(
         const std::string &name,
+        const std::string &identifier,
         rerun::RecordingStream *recording_stream,
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         tf2_ros::Buffer *tf_buffer,
-        const std::string &identifier,
         const std::map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
         static_assert(
@@ -31,11 +32,11 @@ namespace sfg_rerun_bridge_core
 
         RerunVisualizerPluginTemplate<Derived>::initialize(
             name,
+            identifier,
             recording_stream,
             node,
             parameter_event_handler,
             tf_buffer,
-            identifier,
             initial_parameters);
 
         initialize_subscribers(std::index_sequence_for<MsgTypes...>{});
@@ -46,7 +47,10 @@ namespace sfg_rerun_bridge_core
                 [&](auto &...subscribers)
                 {
                     // Make the queue size configurable via a global parameter.
-                    return std::make_shared<typename MultiSubscriberStorage::Synchronizer>(typename MultiSubscriberStorage::SyncPolicy(this->get_sync_policy_queue_size()), subscribers...);
+                    return std::make_shared<typename MultiSubscriberStorage::Synchronizer>(
+                        typename MultiSubscriberStorage::SyncPolicy(
+                            this->get_parameter(sync_policy_queue_size_parameter_name).as_int()),
+                        subscribers...);
                 },
                 m_storage.m_subscribers);
             register_callback(std::index_sequence_for<MsgTypes...>{});
@@ -97,7 +101,7 @@ namespace sfg_rerun_bridge_core
     template <typename Derived, typename... MsgTypes>
     std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_default_topic_name(size_t index) const
     {
-        return this->get_identifier() + "/" + Derived::s_topic_parameter_names[index];
+        return "";
     }
 
     template <typename Derived, typename... MsgTypes>
@@ -162,6 +166,11 @@ namespace sfg_rerun_bridge_core
         const auto topic_parameter_name = get_topic_parameter_sub_namespace(Index) + s_topic_name_parameter_name_suffix;
         const auto topic_name = this->get_parameter(topic_parameter_name).as_string();
         const auto qos = get_qos(Index);
+
+        if (topic_name == get_default_topic_name(Index))
+        {
+            return;
+        }
 
         if constexpr (s_is_single_message)
         {
