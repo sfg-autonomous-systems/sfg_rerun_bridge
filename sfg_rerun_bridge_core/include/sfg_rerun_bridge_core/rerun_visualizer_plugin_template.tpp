@@ -16,6 +16,11 @@ namespace sfg_rerun_bridge_core
     template <typename ValueType, typename MemberType>
     auto RerunVisualizerPluginTemplate<Derived>::declare_plugin_parameter(const std::string &name, const std::string &description, const ValueType &default_value, MemberType Derived::*member)
     {
+        if (!m_declaring_plugin_parameters)
+        {
+            throw std::runtime_error("You cannot declare plugin parameters outside the " STRINGIFY(declare_plugin_parameters()) " function.");
+        }
+
         if (!std::regex_match(name, std::regex(plugin_parameter_name_regex)))
         {
             throw std::invalid_argument("Parameter name '" + name + "' is invalid. It has to match the regex '" + plugin_parameter_name_regex + "'.");
@@ -40,6 +45,18 @@ namespace sfg_rerun_bridge_core
     }
 
     template <typename Derived>
+    RerunVisualizerPluginTemplate<Derived>::DeclaringParametersGuard::DeclaringParametersGuard(bool &flag) : m_flag(flag)
+    {
+        m_flag = true;
+    }
+
+    template <typename Derived>
+    RerunVisualizerPluginTemplate<Derived>::DeclaringParametersGuard::~DeclaringParametersGuard()
+    {
+        m_flag = false;
+    }
+
+    template <typename Derived>
     void RerunVisualizerPluginTemplate<Derived>::cleanup()
     {
         m_plugin_parameter_updaters.clear();
@@ -50,6 +67,7 @@ namespace sfg_rerun_bridge_core
     void RerunVisualizerPluginTemplate<Derived>::declare_parameters()
     {
         RerunVisualizerPluginBase::declare_parameters();
+        auto guard = DeclaringParametersGuard(m_declaring_plugin_parameters);
         declare_plugin_parameters();
     }
 

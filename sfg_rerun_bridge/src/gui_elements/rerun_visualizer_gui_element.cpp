@@ -1,5 +1,6 @@
 #include "sfg_rerun_bridge/gui_elements/rerun_visualizer_gui_element.hpp"
 
+#include "sfg_rerun_bridge_core/parameter_utils.hpp"
 #include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
 
 #include <imgui.h>
@@ -13,7 +14,7 @@ namespace sfg_rerun_bridge::gui_elements
         const std::string &identifier) : m_node(node),
                                          m_identifier(identifier)
     {
-        const auto prefix = sfg_rerun_bridge_core::visualizer_parameters_namespace + m_identifier;
+        const auto prefix = sfg_rerun_bridge_core::get_visualizer_parameter_namespace(m_identifier);
         std::map<std::string, rclcpp::Parameter> parameters;
 
         if (!m_node->get_node_parameters_interface()->get_parameters_by_prefix(prefix, parameters))

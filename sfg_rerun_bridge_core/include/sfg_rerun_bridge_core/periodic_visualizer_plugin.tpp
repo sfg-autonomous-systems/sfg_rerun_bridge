@@ -4,7 +4,6 @@ namespace sfg_rerun_bridge_core
 {
     template <typename Derived>
     void PeriodicVisualizerPlugin<Derived>::initialize(
-        const std::string &name,
         const std::string &identifier,
         rerun::RecordingStream *recording_stream,
         rclcpp::Node *node,
@@ -13,7 +12,6 @@ namespace sfg_rerun_bridge_core
         const std::map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
         RerunVisualizerPluginTemplate<Derived>::initialize(
-            name,
             identifier,
             recording_stream,
             node,

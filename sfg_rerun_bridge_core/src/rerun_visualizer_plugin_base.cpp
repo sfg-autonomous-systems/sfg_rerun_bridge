@@ -2,8 +2,8 @@
 
 #include <regex>
 
+#include "sfg_rerun_bridge_core/parameter_utils.hpp"
 #include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
-#include "sfg_utils/cpp_utils.hpp"
 
 namespace sfg_rerun_bridge_core
 {
@@ -49,7 +49,6 @@ namespace sfg_rerun_bridge_core
     }
 
     void RerunVisualizerPluginBase::initialize(
-        const std::string &name,
         const std::string &identifier,
         rerun::RecordingStream *recording_stream,
         rclcpp::Node *node,
@@ -62,7 +61,6 @@ namespace sfg_rerun_bridge_core
             throw std::invalid_argument("The identifier '" + identifier + "' is invalid. It has to match the regex '" + identifier_regex + "'.");
         }
 
-        m_name = name;
         m_identifier = identifier;
         m_recording_stream = recording_stream;
         m_node = node;
@@ -132,14 +130,9 @@ namespace sfg_rerun_bridge_core
         }
     }
 
-    bool RerunVisualizerPluginBase::is_local_parameter(const std::string &name) const
-    {
-        return name[0] == '.';
-    }
-
     std::string RerunVisualizerPluginBase::get_parameter_name(const std::string &name) const
     {
-        return is_local_parameter(name) ? visualizer_parameters_namespace + get_identifier() + name : name;
+        return get_visualizer_parameter_name(get_identifier(), name);
     }
 
     void RerunVisualizerPluginBase::undeclare_parameter(const std::string &name)

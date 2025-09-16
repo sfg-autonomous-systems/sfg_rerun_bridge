@@ -29,6 +29,16 @@ namespace sfg_rerun_bridge_core
         auto declare_plugin_parameter(const std::string &name, const std::string &description, const ValueType &default_value, MemberType Derived::*member);
 
     private:
+        class DeclaringParametersGuard
+        {
+        public:
+            DeclaringParametersGuard(bool &flag);
+            ~DeclaringParametersGuard();
+
+        private:
+            bool &m_flag;
+        };
+
         void cleanup() override;
         void declare_parameters() override;
         void parameter_changed_callback(const rclcpp::Parameter &parameter) override;
@@ -37,6 +47,7 @@ namespace sfg_rerun_bridge_core
         void parameter_changed_callback_impl(std::index_sequence<Indices...>, const rclcpp::Parameter &parameter);
 
         std::map<std::string, std::function<void(const rclcpp::Parameter &)>> m_plugin_parameter_updaters;
+        bool m_declaring_plugin_parameters;
     };
 }
 

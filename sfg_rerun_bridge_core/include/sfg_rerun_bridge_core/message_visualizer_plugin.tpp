@@ -9,7 +9,6 @@ namespace sfg_rerun_bridge_core
 {
     template <typename Derived, typename... MsgTypes>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize(
-        const std::string &name,
         const std::string &identifier,
         rerun::RecordingStream *recording_stream,
         rclcpp::Node *node,
@@ -31,7 +30,6 @@ namespace sfg_rerun_bridge_core
         }
 
         RerunVisualizerPluginTemplate<Derived>::initialize(
-            name,
             identifier,
             recording_stream,
             node,

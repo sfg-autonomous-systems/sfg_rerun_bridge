@@ -50,7 +50,6 @@ namespace sfg_rerun_bridge_core
 
     private:
         virtual void initialize(
-            const std::string &name,
             const std::string &identifier,
             rerun::RecordingStream *recording_stream,
             rclcpp::Node *node,
@@ -61,7 +60,6 @@ namespace sfg_rerun_bridge_core
         virtual void declare_parameters();
         virtual void parameter_changed_callback(const rclcpp::Parameter &parameter);
         void parameter_event_callback(const rcl_interfaces::msg::ParameterEvent &event);
-        bool is_local_parameter(const std::string &name) const;
         std::string get_parameter_name(const std::string &name) const;
         const std::string &get_identifier() const;
 
@@ -71,7 +69,6 @@ namespace sfg_rerun_bridge_core
         rclcpp::Parameter get_parameter(const std::string &name) const;
 
         // ROS parameters
-        std::string m_name;
         std::string m_identifier;
         std::string m_entity_base_path;
 
