@@ -1,2 +1,2 @@
-string name
-string description
+string plugin_name
+string plugin_description

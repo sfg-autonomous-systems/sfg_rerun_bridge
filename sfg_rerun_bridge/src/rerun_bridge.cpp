@@ -143,7 +143,8 @@ namespace sfg_rerun_bridge
         std::string error;
 
         if (!(response->success = add_visualizer(
-                  error, request->visualizer,
+                  error,
+                  request->plugin_name,
                   request->identifier,
                   request->initial_parameters)))
         {
@@ -166,11 +167,11 @@ namespace sfg_rerun_bridge
     {
         RCLCPP_INFO(this->get_logger(), "Request to get available visualizers");
 
-        for (const auto &visualizer : m_rerun_visualizer_manager.get_available())
+        for (const auto &available : m_rerun_visualizer_manager.get_available())
         {
             sfg_rerun_bridge_msgs::msg::VisualizerInfo msg;
-            msg.name = visualizer.name;
-            msg.description = visualizer.description;
+            msg.plugin_name = available.plugin_name;
+            msg.plugin_description = available.plugin_description;
             response->visualizers.push_back(msg);
         }
         response->success = true;

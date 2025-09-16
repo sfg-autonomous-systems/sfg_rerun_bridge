@@ -1,4 +1,4 @@
-string visualizer
+string plugin_name
 string identifier
 rcl_interfaces/Parameter[] initial_parameters
 ---

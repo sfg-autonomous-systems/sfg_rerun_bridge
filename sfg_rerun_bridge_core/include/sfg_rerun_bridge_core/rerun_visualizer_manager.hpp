@@ -12,8 +12,8 @@ namespace sfg_rerun_bridge_core
     public:
         struct RerunVisualizerInfo
         {
-            std::string name;
-            std::string description;
+            std::string plugin_name;
+            std::string plugin_description;
         };
 
         RerunVisualizerManager(rclcpp::Node *node);

@@ -77,15 +77,15 @@ namespace sfg_rerun_bridge_core
 
     std::vector<RerunVisualizerManager::RerunVisualizerInfo> RerunVisualizerManager::get_available()
     {
-        std::vector<RerunVisualizerInfo> plugins;
+        std::vector<RerunVisualizerInfo> available;
         std::lock_guard lock(s_mutex);
 
-        for (const auto &name : s_plugin_loader->getDeclaredClasses())
+        for (const auto &plugin_name : s_plugin_loader->getDeclaredClasses())
         {
-            auto description = s_plugin_loader->getClassDescription(name);
-            plugins.push_back(RerunVisualizerInfo{name, description});
+            auto plugin_description = s_plugin_loader->getClassDescription(plugin_name);
+            available.push_back(RerunVisualizerInfo{plugin_name, plugin_description});
         }
-        return plugins;
+        return available;
     }
 }
 
