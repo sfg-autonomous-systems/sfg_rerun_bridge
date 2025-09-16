@@ -8,22 +8,24 @@
 #include <SDL_opengl.h>
 #include <thread>
 
-#include "sfg_rerun_bridge/gui/rerun_visualizer_gui.hpp"
+#include "sfg_rerun_bridge/gui_elements/rerun_visualizer_gui_element.hpp"
 
-namespace sfg_rerun_bridge::gui
+namespace sfg_rerun_bridge
 {
+    class RerunBridge;
+
     class RerunBridgeGui
     {
     public:
-        RerunBridgeGui(rclcpp::Node *node, rclcpp::ParameterEventHandler *parameter_event_handler);
+        RerunBridgeGui(RerunBridge *bridge, rclcpp::ParameterEventHandler *parameter_event_handler);
         ~RerunBridgeGui();
         RerunBridgeGui(const RerunBridgeGui &) = delete;
         RerunBridgeGui &operator=(const RerunBridgeGui &) = delete;
         RerunBridgeGui(RerunBridgeGui &&) = default;
         RerunBridgeGui &operator=(RerunBridgeGui &&) = default;
 
-        void add_visualizer_gui(const std::string &identifier);
-        void remove_visualizer_gui(const std::string &identifier);
+        void add_visualizer(const std::string &identifier);
+        void remove_visualizer(const std::string &identifier);
 
     private:
         void run_gui();
@@ -41,8 +43,8 @@ namespace sfg_rerun_bridge::gui
         std::thread m_thread;
         std::atomic<bool> m_done;
 
-        rclcpp::Node *m_node;
+        RerunBridge *m_bridge;
         rclcpp::ParameterEventHandler *m_parameter_event_handler;
-        std::map<std::string, RerunVisualizerGui> m_rerun_visualizer_guis;
+        std::map<std::string, gui_elements::RerunVisualizerGuiElement> m_rerun_visualizers;
     };
 }

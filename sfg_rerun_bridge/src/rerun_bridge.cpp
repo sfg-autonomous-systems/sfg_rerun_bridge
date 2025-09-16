@@ -46,7 +46,7 @@ namespace sfg_rerun_bridge
 
         if (bridge_gui)
         {
-            m_gui = std::make_unique<gui::RerunBridgeGui>(this, &m_parameter_event_handler);
+            m_gui = std::make_unique<RerunBridgeGui>(this, &m_parameter_event_handler);
         }
 
         using namespace sfg_utils::fqn;
@@ -71,15 +71,57 @@ namespace sfg_rerun_bridge
             std::bind(&RerunBridge::remove_visualizer_callback, this, std::placeholders::_1, std::placeholders::_2));
     }
 
+    bool RerunBridge::add_visualizer(
+        std::string &out_error,
+        const std::string &plugin_name,
+        const std::string &identifier,
+        const std::vector<rcl_interfaces::msg::Parameter> &initial_parameters)
+    {
+        std::lock_guard lock(m_mutex);
+        RCLCPP_INFO(this->get_logger(), "Request to add visualizer '%s' using plugin '%s'.", identifier.c_str(), plugin_name.c_str());
+
+        std::map<std::string, rclcpp::ParameterValue> parsed_parameters;
+
+        for (const auto &parameter : initial_parameters)
+        {
+            parsed_parameters[parameter.name] = rclcpp::ParameterValue(parameter.value);
+        }
+
+        try
+        {
+            m_rerun_visualizer_manager.create(
+                plugin_name,
+                identifier,
+                &m_recording_stream,
+                this,
+                &m_parameter_event_handler,
+                &m_tf_buffer,
+                parsed_parameters);
+
+            if (m_gui)
+            {
+                m_gui->add_visualizer(identifier);
+            }
+        }
+        catch (const std::exception &exception)
+        {
+            RCLCPP_ERROR(this->get_logger(), "%s", exception.what());
+            out_error = exception.what();
+            return false;
+        }
+        return true;
+    }
+
     bool RerunBridge::remove_visualizer(std::string &out_error, const std::string &identifier)
     {
+        std::lock_guard lock(m_mutex);
         RCLCPP_INFO(this->get_logger(), "Request to remove visualizer '%s'", identifier.c_str());
 
         try
         {
             if (m_gui)
             {
-                m_gui->remove_visualizer_gui(identifier);
+                m_gui->remove_visualizer(identifier);
             }
             m_rerun_visualizer_manager.destroy(identifier);
         }
@@ -92,69 +134,16 @@ namespace sfg_rerun_bridge
         return true;
     }
 
-    std::map<std::string, rclcpp::ParameterValue> RerunBridge::parse_parameters(const std::vector<std::string> &parameters) const
-    {
-        std::map<std::string, rclcpp::ParameterValue> parsed_parameters;
-
-        for (const auto &parameter_str : parameters)
-        {
-            auto [name, value] = parse_parameter(parameter_str);
-            parsed_parameters[name] = value;
-        }
-        return parsed_parameters;
-    }
-
-    std::tuple<std::string, rclcpp::ParameterValue> RerunBridge::parse_parameter(const std::string &parameter_str) const
-    {
-        constexpr auto delimiter = ":=";
-        auto delimiter_pos = parameter_str.find(delimiter);
-
-        if (delimiter_pos == std::string::npos)
-        {
-            throw std::runtime_error("Invalid parameter format: '" + parameter_str + "'. Expected format is '<name>:=<value>'.");
-        }
-
-        auto name = parameter_str.substr(0, delimiter_pos);
-        auto value = parameter_str.substr(delimiter_pos + strlen(delimiter));
-
-        auto allocator = rcutils_get_default_allocator();
-        auto *params_st = rcl_yaml_node_struct_init(allocator);
-        const char *node_name = "node";
-
-        if (!rcl_parse_yaml_value(node_name, name.c_str(), value.c_str(), params_st))
-        {
-            throw std::runtime_error("Failed to parse parameter value for parameter '" + name + "'.");
-        }
-
-        auto parameter_map = rclcpp::parameter_map_from(params_st);
-        auto iterator = parameter_map.find(node_name);
-
-        if (iterator == parameter_map.end() || iterator->second.empty())
-        {
-            throw std::runtime_error("Failed to parse parameter '" + name + "'.");
-        }
-
-        const auto &parameter = iterator->second.front();
-
-        return std::make_tuple(parameter.get_name(), parameter.get_parameter_value());
-    }
-
     void RerunBridge::add_visualizer_callback(
         const std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Request> request,
         std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Response> response)
     {
-        RCLCPP_INFO(this->get_logger(), "Request to add visualizer '%s' using plugin '%s'.", request->identifier.c_str(), request->visualizer.c_str());
-
         std::string error;
 
         if (!(response->success = add_visualizer(
                   error, request->visualizer,
                   request->identifier,
-                  &m_recording_stream,
-                  this,
-                  &m_parameter_event_handler,
-                  &m_tf_buffer,
-                  parse_parameters(request->initial_parameters))))
+                  request->initial_parameters)))
         {
             response->message = error;
         }
@@ -189,8 +178,6 @@ namespace sfg_rerun_bridge
         const std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Request> request,
         std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Response> response)
     {
-        RCLCPP_INFO(this->get_logger(), "Request to remove visualizer '%s'", request->identifier.c_str());
-
         std::string error;
 
         if (!(response->success = remove_visualizer(error, request->identifier)))

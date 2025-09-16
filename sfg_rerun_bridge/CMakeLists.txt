@@ -60,11 +60,11 @@ target_compile_definitions(stduuid INTERFACE UUID_SYSTEM_GENERATOR)
 sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
   SOURCES
   "src/rerun_bridge_component.cpp"
+  "src/rerun_bridge_gui.cpp"
   "src/rerun_bridge.cpp"
-  "src/gui/base_gui_element.cpp"
-  "src/gui/rerun_bridge_gui.cpp"
-  "src/gui/rerun_visualizer_gui.cpp"
-  "src/gui/ros_parameter_gui.cpp"
+  "src/gui_elements/gui_element.cpp"
+  "src/gui_elements/rerun_visualizer_gui_element.cpp"
+  "src/gui_elements/ros_parameter_gui_element.cpp"
   AMENT_DEPENDENCIES
   rclcpp
   rclcpp_components

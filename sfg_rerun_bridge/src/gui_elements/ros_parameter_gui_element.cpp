@@ -1,22 +1,22 @@
-#include "sfg_rerun_bridge/gui/ros_parameter_gui.hpp"
+#include "sfg_rerun_bridge/gui_elements/ros_parameter_gui_element.hpp"
 
 #include <imgui.h>
 #include <misc/cpp/imgui_stdlib.h>
 
-namespace sfg_rerun_bridge::gui
+namespace sfg_rerun_bridge::gui_elements
 {
-    RosParameterGui::RosParameterGui(
+    RosParameterGuiElement::RosParameterGuiElement(
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         const std::string &name,
-        const std::string &display_name) : BaseGuiElement(),
+        const std::string &display_name) : GuiElement(),
                                            m_node(node),
                                            m_parameter_event_handler(parameter_event_handler),
                                            m_display_name(display_name)
     {
         m_parameter_callback_handle = m_parameter_event_handler->add_parameter_callback(
             name,
-            std::bind(&RosParameterGui::paramater_changed_callback, this, std::placeholders::_1));
+            std::bind(&RosParameterGuiElement::paramater_changed_callback, this, std::placeholders::_1));
 
         try
         {
@@ -28,7 +28,7 @@ namespace sfg_rerun_bridge::gui
         }
     }
 
-    RosParameterGui::~RosParameterGui()
+    RosParameterGuiElement::~RosParameterGuiElement()
     {
         if (m_parameter_event_handler && m_parameter_callback_handle)
         {
@@ -36,58 +36,49 @@ namespace sfg_rerun_bridge::gui
         }
     }
 
-    void RosParameterGui::render_internal()
+    void RosParameterGuiElement::render_internal()
     {
         ImGui::Text("%s", m_display_name.c_str());
         ImGui::SameLine();
 
-        switch (m_parameter.get_type())
-        {
-        case rclcpp::ParameterType::PARAMETER_BOOL:
-            if (auto value = std::get_if<bool>(&m_display_value))
+        std::visit(
+            [this](auto &&value)
             {
-                if (ImGui::InputScalar("##value", ImGuiDataType_Bool, value))
+                using ValueType = std::decay_t<decltype(value)>;
+
+                if constexpr (std::is_same_v<ValueType, bool>)
                 {
-                    m_node->set_parameter(rclcpp::Parameter(m_parameter.get_name(), *value));
+                    if (ImGui::InputScalar("##value", ImGuiDataType_Bool, &value))
+                    {
+                        m_node->set_parameter(rclcpp::Parameter(m_parameter.get_name(), value));
+                    }
                 }
-            }
-            break;
-        case rclcpp::ParameterType::PARAMETER_DOUBLE:
-            if (auto value = std::get_if<double>(&m_display_value))
-            {
-                if (ImGui::InputScalar("##value", ImGuiDataType_Double, value))
+                else if constexpr (std::is_same_v<ValueType, std::int64_t>)
                 {
-                    m_node->set_parameter(rclcpp::Parameter(m_parameter.get_name(), *value));
+                    if (ImGui::InputScalar("##value", ImGuiDataType_S64, &value))
+                    {
+                        m_node->set_parameter(rclcpp::Parameter(m_parameter.get_name(), value));
+                    }
                 }
-            }
-            break;
-        case rclcpp::ParameterType::PARAMETER_INTEGER:
-            if (auto value = std::get_if<std::int64_t>(&m_display_value))
-            {
-                if (ImGui::InputScalar("##value", ImGuiDataType_S64, value))
+                else if constexpr (std::is_same_v<ValueType, double>)
                 {
-                    m_node->set_parameter(rclcpp::Parameter(m_parameter.get_name(), *value));
+                    if (ImGui::InputScalar("##value", ImGuiDataType_Double, &value))
+                    {
+                        m_node->set_parameter(rclcpp::Parameter(m_parameter.get_name(), value));
+                    }
                 }
-            }
-            break;
-        case rclcpp::ParameterType::PARAMETER_STRING:
-            if (auto value = std::get_if<std::string>(&m_display_value))
-            {
-                if (ImGui::InputText("##value", value, ImGuiInputTextFlags_EnterReturnsTrue))
+                else if constexpr (std::is_same_v<ValueType, std::string>)
                 {
-                    m_node->set_parameter(rclcpp::Parameter(m_parameter.get_name(), *value));
+                    if (ImGui::InputText("##value", &value, ImGuiInputTextFlags_EnterReturnsTrue))
+                    {
+                        m_node->set_parameter(rclcpp::Parameter(m_parameter.get_name(), value));
+                    }
                 }
-            }
-            break;
-        default:
-        {
-            ImGui::Text("Unsupported m_parameter type '%s'.", m_parameter.get_type_name().c_str());
-            break;
-        }
-        }
+            },
+            m_display_value);
     }
 
-    void RosParameterGui::paramater_changed_callback(const rclcpp::Parameter &parameter)
+    void RosParameterGuiElement::paramater_changed_callback(const rclcpp::Parameter &parameter)
     {
         m_parameter = parameter;
 

@@ -5,7 +5,7 @@
 #include <tf2_ros/buffer.h>
 #include <tf2_ros/transform_listener.h>
 
-#include "sfg_rerun_bridge/gui/rerun_bridge_gui.hpp"
+#include "sfg_rerun_bridge/rerun_bridge_gui.hpp"
 #include "sfg_rerun_bridge_core/rerun_visualizer_manager.hpp"
 #include "sfg_rerun_bridge_msgs/srv/add_visualizer.hpp"
 #include "sfg_rerun_bridge_msgs/srv/get_active_visualizers.hpp"
@@ -19,14 +19,14 @@ namespace sfg_rerun_bridge
     public:
         RerunBridge(const rclcpp::NodeOptions &options);
 
-    private:
-        template <typename... Args>
-        bool add_visualizer(std::string &out_error, const std::string &plugin_name, const std::string &identifier, Args &&...args);
+        bool add_visualizer(
+            std::string &out_error,
+            const std::string &plugin_name,
+            const std::string &identifier,
+            const std::vector<rcl_interfaces::msg::Parameter> &initial_parameters);
         bool remove_visualizer(std::string &out_error, const std::string &identifier);
 
-        std::map<std::string, rclcpp::ParameterValue> parse_parameters(const std::vector<std::string> &parameters) const;
-        std::tuple<std::string, rclcpp::ParameterValue> parse_parameter(const std::string &parameter) const;
-
+    private:
         void add_visualizer_callback(
             const std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Request> request,
             std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Response> response);
@@ -45,7 +45,8 @@ namespace sfg_rerun_bridge
 
         rerun::RecordingStream m_recording_stream;
         sfg_rerun_bridge_core::RerunVisualizerManager m_rerun_visualizer_manager;
-        std::unique_ptr<gui::RerunBridgeGui> m_gui;
+        std::unique_ptr<RerunBridgeGui> m_gui;
+        std::mutex m_mutex;
 
         rclcpp::ParameterEventHandler m_parameter_event_handler;
         tf2_ros::Buffer m_tf_buffer;
@@ -57,5 +58,3 @@ namespace sfg_rerun_bridge
         rclcpp::Service<sfg_rerun_bridge_msgs::srv::RemoveVisualizer>::SharedPtr m_remove_visualizer_service;
     };
 }
-
-#include "sfg_rerun_bridge/rerun_bridge.tpp"

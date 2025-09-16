@@ -8,6 +8,7 @@
   <maintainer email="constantin.blessing@hs-esslingen.de">Constantin Blessing</maintainer>
   <license>MIT</license>
 
+  <depend>rcl_interfaces</depend>
   <depend>std_msgs</depend>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

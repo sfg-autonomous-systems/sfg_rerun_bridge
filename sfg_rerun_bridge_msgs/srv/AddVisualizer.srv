@@ -1,6 +1,6 @@
 string visualizer
 string identifier
-string[] initial_parameters
+rcl_interfaces/Parameter[] initial_parameters
 ---
 bool success
 string message

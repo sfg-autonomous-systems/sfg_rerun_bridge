@@ -1,13 +1,13 @@
-#include "sfg_rerun_bridge/gui/rerun_visualizer_gui.hpp"
+#include "sfg_rerun_bridge/gui_elements/rerun_visualizer_gui_element.hpp"
 
 #include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
 
 #include <imgui.h>
 #include <misc/cpp/imgui_stdlib.h>
 
-namespace sfg_rerun_bridge::gui
+namespace sfg_rerun_bridge::gui_elements
 {
-    RerunVisualizerGui::RerunVisualizerGui(
+    RerunVisualizerGuiElement::RerunVisualizerGuiElement(
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         const std::string &identifier) : m_node(node),
@@ -39,7 +39,7 @@ namespace sfg_rerun_bridge::gui
         }
     }
 
-    void RerunVisualizerGui::render_internal()
+    void RerunVisualizerGuiElement::render_internal()
     {
         if (ImGui::TreeNodeEx(m_identifier.c_str()))
         {
@@ -51,7 +51,7 @@ namespace sfg_rerun_bridge::gui
         }
     }
 
-    void RerunVisualizerGui::render_node(const std::string &name, RerunVisualizerGui::Node &node)
+    void RerunVisualizerGuiElement::render_node(const std::string &name, RerunVisualizerGuiElement::Node &node)
     {
         // We are rendering some internal node.
         if (!node.m_children.empty())
@@ -70,16 +70,20 @@ namespace sfg_rerun_bridge::gui
         node.m_parameter.value().render();
     }
 
-    std::vector<std::string> RerunVisualizerGui::split_string(const std::string &str, char delimiter)
+    std::vector<std::string> RerunVisualizerGuiElement::split_string(const std::string &str, char delimiter)
     {
         std::vector<std::string> tokens;
-        std::string token;
-        std::istringstream tokenStream(str);
+        std::string_view view(str);
+        size_t start = 0;
+        size_t end;
 
-        while (std::getline(tokenStream, token, delimiter))
+        while ((end = view.find(delimiter, start)) != std::string_view::npos)
         {
-            tokens.push_back(token);
+            tokens.emplace_back(view.substr(start, end - start));
+            start = end + 1;
         }
+        tokens.emplace_back(view.substr(start));
+
         return tokens;
     }
 }

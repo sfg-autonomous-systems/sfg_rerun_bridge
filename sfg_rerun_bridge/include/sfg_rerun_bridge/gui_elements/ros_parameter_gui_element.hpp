@@ -2,23 +2,23 @@
 
 #include <rclcpp/rclcpp.hpp>
 
-#include "sfg_rerun_bridge/gui/base_gui_element.hpp"
+#include "sfg_rerun_bridge/gui_elements/gui_element.hpp"
 
-namespace sfg_rerun_bridge::gui
+namespace sfg_rerun_bridge::gui_elements
 {
-    class RosParameterGui : public BaseGuiElement
+    class RosParameterGuiElement : public GuiElement
     {
     public:
-        RosParameterGui(
+        RosParameterGuiElement(
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             const std::string &name,
             const std::string &display_name);
-        virtual ~RosParameterGui() override;
-        RosParameterGui(const RosParameterGui &) = delete;
-        RosParameterGui &operator=(const RosParameterGui &) = delete;
-        RosParameterGui(RosParameterGui &&) = default;
-        RosParameterGui &operator=(RosParameterGui &&) = default;
+        virtual ~RosParameterGuiElement() override;
+        RosParameterGuiElement(const RosParameterGuiElement &) = delete;
+        RosParameterGuiElement &operator=(const RosParameterGuiElement &) = delete;
+        RosParameterGuiElement(RosParameterGuiElement &&) = default;
+        RosParameterGuiElement &operator=(RosParameterGuiElement &&) = default;
 
     protected:
         void render_internal() override;

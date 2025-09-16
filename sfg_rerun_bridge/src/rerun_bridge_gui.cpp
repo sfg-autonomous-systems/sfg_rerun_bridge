@@ -1,23 +1,23 @@
-#include "sfg_rerun_bridge/gui/rerun_bridge_gui.hpp"
+#include "sfg_rerun_bridge/rerun_bridge_gui.hpp"
 
 #include <backends/imgui_impl_sdl2.h>
 #include <backends/imgui_impl_opengl3.h>
 #include <stdexcept>
-#include <stdio.h>
 
-namespace sfg_rerun_bridge::gui
+#include "sfg_rerun_bridge/rerun_bridge.hpp"
+
+namespace sfg_rerun_bridge
 {
     RerunBridgeGui::RerunBridgeGui(
-        rclcpp::Node *node,
-        rclcpp::ParameterEventHandler *parameter_event_handler) : m_window_name(node->get_name()),
+        RerunBridge *bridge,
+        rclcpp::ParameterEventHandler *parameter_event_handler) : m_window_name(bridge->get_name()),
                                                                   m_window(nullptr),
                                                                   m_gl_context(nullptr),
                                                                   m_io(nullptr),
-                                                                  m_done(true),
-                                                                  m_node(node),
+                                                                  m_done(false),
+                                                                  m_bridge(bridge),
                                                                   m_parameter_event_handler(parameter_event_handler)
     {
-        m_done = false;
         m_thread = std::thread(&RerunBridgeGui::run_gui, this);
     }
 
@@ -31,16 +31,16 @@ namespace sfg_rerun_bridge::gui
         }
     }
 
-    void RerunBridgeGui::add_visualizer_gui(const std::string &identifier)
+    void RerunBridgeGui::add_visualizer(const std::string &identifier)
     {
         std::lock_guard lock(m_mutex);
-        m_rerun_visualizer_guis.try_emplace(identifier, m_node, m_parameter_event_handler, identifier);
+        m_rerun_visualizers.try_emplace(identifier, m_bridge, m_parameter_event_handler, identifier);
     }
 
-    void RerunBridgeGui::remove_visualizer_gui(const std::string &identifier)
+    void RerunBridgeGui::remove_visualizer(const std::string &identifier)
     {
         std::lock_guard lock(m_mutex);
-        m_rerun_visualizer_guis.erase(identifier);
+        m_rerun_visualizers.erase(identifier);
     }
 
     void RerunBridgeGui::run_gui()
@@ -162,7 +162,7 @@ namespace sfg_rerun_bridge::gui
             {
                 std::lock_guard lock(m_mutex);
 
-                for (auto &[identifier, visualizer] : m_rerun_visualizer_guis)
+                for (auto &[identifier, visualizer] : m_rerun_visualizers)
                 {
                     visualizer.render();
                 }
