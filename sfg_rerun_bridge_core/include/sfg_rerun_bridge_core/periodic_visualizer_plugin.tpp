@@ -11,7 +11,7 @@ namespace sfg_rerun_bridge_core
         tf2_ros::Buffer *tf_buffer,
         const std::map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
-        RerunVisualizerPluginTemplate<Derived>::initialize(
+        VisualizerPluginTemplate<Derived>::initialize(
             identifier,
             recording_stream,
             node,
@@ -25,17 +25,17 @@ namespace sfg_rerun_bridge_core
     template <typename Derived>
     void PeriodicVisualizerPlugin<Derived>::declare_parameters()
     {
-        RerunVisualizerPluginTemplate<Derived>::declare_parameters();
+        VisualizerPluginTemplate<Derived>::declare_parameters();
 
-        this->declare_parameter(s_frequency_parameter_suffix, "Frequency in Hz to call the callback function.", 1.0);
+        this->declare_parameter(frequency_parameter_suffix, "Frequency in Hz to call the callback function.", 1.0);
     }
 
     template <typename Derived>
     void PeriodicVisualizerPlugin<Derived>::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
-        RerunVisualizerPluginTemplate<Derived>::parameter_changed_callback(parameter);
+        VisualizerPluginTemplate<Derived>::parameter_changed_callback(parameter);
 
-        if (parameter.get_name() == this->get_parameter_name(s_frequency_parameter_suffix))
+        if (parameter.get_name() == this->get_parameter_name(frequency_parameter_suffix))
         {
             initialize_timer();
         }
@@ -50,7 +50,7 @@ namespace sfg_rerun_bridge_core
         }
 
         m_timer = this->m_node->create_wall_timer(
-            std::chrono::duration<double>(1.0 / this->get_parameter(s_frequency_parameter_suffix).as_double()),
+            std::chrono::duration<double>(1.0 / this->get_parameter(frequency_parameter_suffix).as_double()),
             std::bind(&PeriodicVisualizerPlugin<Derived>::callback, this));
     }
 }

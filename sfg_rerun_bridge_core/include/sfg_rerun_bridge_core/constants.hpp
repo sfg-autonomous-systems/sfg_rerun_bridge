@@ -9,6 +9,7 @@ namespace sfg_rerun_bridge_core
     constexpr auto visualizer_parameters_namespace = "visualizers.";
     constexpr auto plugin_parameters_sub_namespace = ".plugin_parameters";
     constexpr auto entity_base_path_parameter_suffix = ".entity_base_path";
+    constexpr auto frequency_parameter_suffix = ".frequency";
 
     constexpr auto identifier_regex = "[a-z][a-z0-9_]*";
     constexpr auto plugin_parameter_name_regex = "[a-z][a-z0-9_\\.]*";

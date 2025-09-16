@@ -1,22 +1,22 @@
-#include "sfg_rerun_bridge_core/rerun_visualizer_manager.hpp"
+#include "sfg_rerun_bridge_core/visualizer_manager.hpp"
 
-#include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
+#include "sfg_rerun_bridge_core/constants.hpp"
 
 #define STRINGIFY(x) #x
 
 namespace sfg_rerun_bridge_core
 {
-    std::unique_ptr<pluginlib::ClassLoader<RerunVisualizerPluginBase>> RerunVisualizerManager::s_plugin_loader = nullptr;
-    std::mutex RerunVisualizerManager::s_mutex;
+    std::unique_ptr<pluginlib::ClassLoader<VisualizerPluginBase>> VisualizerManager::s_plugin_loader = nullptr;
+    std::mutex VisualizerManager::s_mutex;
 
-    RerunVisualizerManager::RerunVisualizerManager(rclcpp::Node *node)
+    VisualizerManager::VisualizerManager(rclcpp::Node *node)
     {
         if (!s_plugin_loader)
         {
             std::lock_guard lock(s_mutex);
-            s_plugin_loader = std::make_unique<pluginlib::ClassLoader<RerunVisualizerPluginBase>>(
+            s_plugin_loader = std::make_unique<pluginlib::ClassLoader<VisualizerPluginBase>>(
                 STRINGIFY(sfg_rerun_bridge_core),
-                STRINGIFY(sfg_rerun_bridge_core::RerunVisualizerPluginBase));
+                STRINGIFY(sfg_rerun_bridge_core::VisualizerPluginBase));
         }
 
         m_node = node;
@@ -43,14 +43,14 @@ namespace sfg_rerun_bridge_core
                 .set__description("The size of the sync policy queue for synchronizing messages. This is used by message visualizers that subscribe to multiple topics."));
     }
 
-    RerunVisualizerManager::~RerunVisualizerManager()
+    VisualizerManager::~VisualizerManager()
     {
         m_node->undeclare_parameter(tf_reference_frame_id_parameter_name);
         m_node->undeclare_parameter(tf_lookup_timeout_parameter_name);
         m_node->undeclare_parameter(sync_policy_queue_size_parameter_name);
     }
 
-    void RerunVisualizerManager::destroy(const std::string &identifier)
+    void VisualizerManager::destroy(const std::string &identifier)
     {
         auto iterator = m_visualizers.find(identifier);
 
@@ -64,7 +64,7 @@ namespace sfg_rerun_bridge_core
         }
     }
 
-    std::vector<std::string> RerunVisualizerManager::get_active() const
+    std::vector<std::string> VisualizerManager::get_active() const
     {
         std::vector<std::string> identifiers;
 
@@ -75,15 +75,15 @@ namespace sfg_rerun_bridge_core
         return identifiers;
     }
 
-    std::vector<RerunVisualizerManager::RerunVisualizerInfo> RerunVisualizerManager::get_available()
+    std::vector<VisualizerManager::VisualizerInfo> VisualizerManager::get_available()
     {
-        std::vector<RerunVisualizerInfo> available;
+        std::vector<VisualizerInfo> available;
         std::lock_guard lock(s_mutex);
 
         for (const auto &plugin_name : s_plugin_loader->getDeclaredClasses())
         {
             auto plugin_description = s_plugin_loader->getClassDescription(plugin_name);
-            available.push_back(RerunVisualizerInfo{plugin_name, plugin_description});
+            available.push_back(VisualizerInfo{plugin_name, plugin_description});
         }
         return available;
     }

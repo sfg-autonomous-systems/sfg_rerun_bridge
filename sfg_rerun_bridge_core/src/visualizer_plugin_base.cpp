@@ -1,18 +1,18 @@
-#include "sfg_rerun_bridge_core/rerun_visualizer_plugin_base.hpp"
+#include "sfg_rerun_bridge_core/visualizer_plugin_base.hpp"
 
 #include <regex>
 
 #include "sfg_rerun_bridge_core/parameter_utils.hpp"
-#include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
+#include "sfg_rerun_bridge_core/constants.hpp"
 
 namespace sfg_rerun_bridge_core
 {
-    const std::string &RerunVisualizerPluginBase::get_entity_base_path() const
+    const std::string &VisualizerPluginBase::get_entity_base_path() const
     {
         return m_entity_base_path;
     }
 
-    rerun::Transform3D RerunVisualizerPluginBase::rerun_get_transform(std::int32_t seconds, std::uint32_t nanosecs, const std::string &frame_id, const std::string &reference_frame_id) const
+    rerun::Transform3D VisualizerPluginBase::rerun_get_transform(std::int32_t seconds, std::uint32_t nanosecs, const std::string &frame_id, const std::string &reference_frame_id) const
     {
         std::string tf_reference_frame_id;
         double tf_lookup_timeout;
@@ -43,12 +43,12 @@ namespace sfg_rerun_bridge_core
                 transform.rotation.z));
     }
 
-    void RerunVisualizerPluginBase::rerun_log_timestamp(std::int32_t seconds, std::uint32_t nanosecs) const
+    void VisualizerPluginBase::rerun_log_timestamp(std::int32_t seconds, std::uint32_t nanosecs) const
     {
         m_recording_stream->set_time_timestamp("timestamp", std::chrono::time_point<std::chrono::nanoseconds>(std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanosecs)));
     }
 
-    void RerunVisualizerPluginBase::initialize(
+    void VisualizerPluginBase::initialize(
         const std::string &identifier,
         rerun::RecordingStream *recording_stream,
         rclcpp::Node *node,
@@ -66,13 +66,13 @@ namespace sfg_rerun_bridge_core
         m_node = node;
         m_tf_buffer = tf_buffer;
         m_parameter_event_handler = parameter_event_handler;
-        m_parameter_event_callback_handle = m_parameter_event_handler->add_parameter_event_callback(std::bind(&RerunVisualizerPluginBase::parameter_event_callback, this, std::placeholders::_1));
+        m_parameter_event_callback_handle = m_parameter_event_handler->add_parameter_event_callback(std::bind(&VisualizerPluginBase::parameter_event_callback, this, std::placeholders::_1));
         m_initial_parameters = initial_parameters;
 
         declare_parameters();
     }
 
-    void RerunVisualizerPluginBase::cleanup()
+    void VisualizerPluginBase::cleanup()
     {
         clear(true);
 
@@ -95,7 +95,7 @@ namespace sfg_rerun_bridge_core
         m_declared_local_parameters.clear();
     }
 
-    void RerunVisualizerPluginBase::declare_parameters()
+    void VisualizerPluginBase::declare_parameters()
     {
         m_entity_base_path = declare_parameter(
                                  entity_base_path_parameter_suffix,
@@ -104,7 +104,7 @@ namespace sfg_rerun_bridge_core
                                  .get<std::string>();
     }
 
-    void RerunVisualizerPluginBase::parameter_changed_callback(const rclcpp::Parameter &parameter)
+    void VisualizerPluginBase::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
         if (parameter.get_name() == get_parameter_name(entity_base_path_parameter_suffix))
         {
@@ -112,7 +112,7 @@ namespace sfg_rerun_bridge_core
         }
     }
 
-    void RerunVisualizerPluginBase::parameter_event_callback(const rcl_interfaces::msg::ParameterEvent &event)
+    void VisualizerPluginBase::parameter_event_callback(const rcl_interfaces::msg::ParameterEvent &event)
     {
         if (event.node != m_node->get_fully_qualified_name())
         {
@@ -130,22 +130,22 @@ namespace sfg_rerun_bridge_core
         }
     }
 
-    std::string RerunVisualizerPluginBase::get_parameter_name(const std::string &name) const
+    std::string VisualizerPluginBase::get_parameter_name(const std::string &name) const
     {
         return get_visualizer_parameter_name(get_identifier(), name);
     }
 
-    void RerunVisualizerPluginBase::undeclare_parameter(const std::string &name)
+    void VisualizerPluginBase::undeclare_parameter(const std::string &name)
     {
         m_node->undeclare_parameter(get_parameter_name(name));
     }
 
-    rclcpp::Parameter RerunVisualizerPluginBase::get_parameter(const std::string &name) const
+    rclcpp::Parameter VisualizerPluginBase::get_parameter(const std::string &name) const
     {
         return m_node->get_parameter(get_parameter_name(name));
     }
 
-    const std::string &RerunVisualizerPluginBase::get_identifier() const
+    const std::string &VisualizerPluginBase::get_identifier() const
     {
         return m_identifier;
     }

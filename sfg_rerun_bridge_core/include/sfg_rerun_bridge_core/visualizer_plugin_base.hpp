@@ -6,10 +6,10 @@
 
 namespace sfg_rerun_bridge_core
 {
-    class RerunVisualizer;
+    class Visualizer;
 
     template <typename>
-    class RerunVisualizerPluginTemplate;
+    class VisualizerPluginTemplate;
 
     template <typename, typename...>
     class MessageVisualizerPlugin;
@@ -17,12 +17,12 @@ namespace sfg_rerun_bridge_core
     template <typename>
     class PeriodicVisualizerPlugin;
 
-    class RerunVisualizerPluginBase
+    class VisualizerPluginBase
     {
-        friend class RerunVisualizer;
+        friend class Visualizer;
 
         template <typename>
-        friend class RerunVisualizerPluginTemplate;
+        friend class VisualizerPluginTemplate;
 
         template <typename, typename...>
         friend class MessageVisualizerPlugin;
@@ -31,12 +31,12 @@ namespace sfg_rerun_bridge_core
         friend class PeriodicVisualizerPlugin;
 
     public:
-        RerunVisualizerPluginBase() = default;
-        virtual ~RerunVisualizerPluginBase() = default;
-        RerunVisualizerPluginBase(const RerunVisualizerPluginBase &) = default;
-        RerunVisualizerPluginBase &operator=(const RerunVisualizerPluginBase &) = default;
-        RerunVisualizerPluginBase(RerunVisualizerPluginBase &&) = default;
-        RerunVisualizerPluginBase &operator=(RerunVisualizerPluginBase &&) = default;
+        VisualizerPluginBase() = default;
+        virtual ~VisualizerPluginBase() = default;
+        VisualizerPluginBase(const VisualizerPluginBase &) = default;
+        VisualizerPluginBase &operator=(const VisualizerPluginBase &) = default;
+        VisualizerPluginBase(VisualizerPluginBase &&) = default;
+        VisualizerPluginBase &operator=(VisualizerPluginBase &&) = default;
 
         virtual void clear(bool recursive = true) = 0;
 
@@ -82,4 +82,4 @@ namespace sfg_rerun_bridge_core
     };
 }
 
-#include "sfg_rerun_bridge_core/rerun_visualizer_plugin_base.tpp"
+#include "sfg_rerun_bridge_core/visualizer_plugin_base.tpp"

@@ -1,14 +1,14 @@
-#include "sfg_rerun_bridge/gui_elements/rerun_visualizer_gui_element.hpp"
+#include "sfg_rerun_bridge/gui_elements/visualizer_gui_element.hpp"
 
 #include "sfg_rerun_bridge_core/parameter_utils.hpp"
-#include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
+#include "sfg_rerun_bridge_core/constants.hpp"
 
 #include <imgui.h>
 #include <misc/cpp/imgui_stdlib.h>
 
 namespace sfg_rerun_bridge::gui_elements
 {
-    RerunVisualizerGuiElement::RerunVisualizerGuiElement(
+    VisualizerGuiElement::VisualizerGuiElement(
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         const std::string &identifier) : m_node(node),
@@ -40,7 +40,7 @@ namespace sfg_rerun_bridge::gui_elements
         }
     }
 
-    void RerunVisualizerGuiElement::render_internal()
+    void VisualizerGuiElement::render_internal()
     {
         if (ImGui::TreeNodeEx(m_identifier.c_str()))
         {
@@ -52,7 +52,7 @@ namespace sfg_rerun_bridge::gui_elements
         }
     }
 
-    void RerunVisualizerGuiElement::render_node(const std::string &name, RerunVisualizerGuiElement::Node &node)
+    void VisualizerGuiElement::render_node(const std::string &name, VisualizerGuiElement::Node &node)
     {
         // We are rendering some internal node.
         if (!node.m_children.empty())
@@ -71,7 +71,7 @@ namespace sfg_rerun_bridge::gui_elements
         node.m_parameter.value().render();
     }
 
-    std::vector<std::string> RerunVisualizerGuiElement::split_string(const std::string &str, char delimiter)
+    std::vector<std::string> VisualizerGuiElement::split_string(const std::string &str, char delimiter)
     {
         std::vector<std::string> tokens;
         std::string_view view(str);

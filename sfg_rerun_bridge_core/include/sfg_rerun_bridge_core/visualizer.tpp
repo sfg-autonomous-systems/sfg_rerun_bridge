@@ -1,9 +1,9 @@
-#include "sfg_rerun_bridge_core/rerun_visualizer.hpp"
+#include "sfg_rerun_bridge_core/visualizer.hpp"
 
 namespace sfg_rerun_bridge_core
 {
     template <typename... Args>
-    RerunVisualizer::RerunVisualizer(pluginlib::UniquePtr<RerunVisualizerPluginBase> implementation, Args &&...args)
+    Visualizer::Visualizer(pluginlib::UniquePtr<VisualizerPluginBase> implementation, Args &&...args)
         : m_implementation(std::move(implementation))
     {
         m_implementation->initialize(std::forward<Args>(args)...);

@@ -5,8 +5,8 @@
 #include <tf2_ros/buffer.h>
 #include <tf2_ros/transform_listener.h>
 
-#include "sfg_rerun_bridge/rerun_bridge_gui.hpp"
-#include "sfg_rerun_bridge_core/rerun_visualizer_manager.hpp"
+#include "sfg_rerun_bridge/bridge_gui.hpp"
+#include "sfg_rerun_bridge_core/visualizer_manager.hpp"
 #include "sfg_rerun_bridge_msgs/srv/add_visualizer.hpp"
 #include "sfg_rerun_bridge_msgs/srv/get_active_visualizers.hpp"
 #include "sfg_rerun_bridge_msgs/srv/get_available_visualizers.hpp"
@@ -14,10 +14,10 @@
 
 namespace sfg_rerun_bridge
 {
-    class RerunBridge : public rclcpp::Node
+    class Bridge : public rclcpp::Node
     {
     public:
-        RerunBridge(const rclcpp::NodeOptions &options);
+        Bridge(const rclcpp::NodeOptions &options);
 
         bool add_visualizer(
             std::string &out_error,
@@ -44,8 +44,8 @@ namespace sfg_rerun_bridge
             std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Response> response);
 
         rerun::RecordingStream m_recording_stream;
-        sfg_rerun_bridge_core::RerunVisualizerManager m_rerun_visualizer_manager;
-        std::unique_ptr<RerunBridgeGui> m_gui;
+        sfg_rerun_bridge_core::VisualizerManager m_visualizer_manager;
+        std::unique_ptr<BridgeGui> m_gui;
         std::mutex m_mutex;
 
         rclcpp::ParameterEventHandler m_parameter_event_handler;

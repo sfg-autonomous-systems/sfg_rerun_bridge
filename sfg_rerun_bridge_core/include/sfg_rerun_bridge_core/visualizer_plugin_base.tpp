@@ -1,15 +1,15 @@
-#include "sfg_rerun_bridge_core/rerun_visualizer_plugin_base.hpp"
+#include "sfg_rerun_bridge_core/visualizer_plugin_base.hpp"
 
 namespace sfg_rerun_bridge_core
 {
     template <typename... Args>
-    void RerunVisualizerPluginBase::rerun_log(Args &&...args) const
+    void VisualizerPluginBase::rerun_log(Args &&...args) const
     {
         m_recording_stream->log(std::forward<Args>(args)...);
     }
 
     template <typename ValueType>
-    rclcpp::ParameterValue RerunVisualizerPluginBase::declare_parameter(const std::string &name, const std::string &description, const ValueType &default_value)
+    rclcpp::ParameterValue VisualizerPluginBase::declare_parameter(const std::string &name, const std::string &description, const ValueType &default_value)
     {
         auto parameter_name = get_parameter_name(name);
         auto parameter_default_value = rclcpp::ParameterValue(default_value);

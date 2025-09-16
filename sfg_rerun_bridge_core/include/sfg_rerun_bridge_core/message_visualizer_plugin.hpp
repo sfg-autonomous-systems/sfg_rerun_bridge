@@ -6,12 +6,12 @@
 #include <rclcpp/rclcpp.hpp>
 #include <rerun.hpp>
 
-#include "sfg_rerun_bridge_core/rerun_visualizer_plugin_template.hpp"
+#include "sfg_rerun_bridge_core/visualizer_plugin_template.hpp"
 
 namespace sfg_rerun_bridge_core
 {
     template <typename Derived, typename... MsgTypes>
-    class MessageVisualizerPlugin : public RerunVisualizerPluginTemplate<Derived>
+    class MessageVisualizerPlugin : public VisualizerPluginTemplate<Derived>
     {
     protected:
         virtual void callback(const typename MsgTypes::ConstSharedPtr &...msgs) = 0;

@@ -1,6 +1,6 @@
 #include "sfg_rerun_bridge_core/parameter_utils.hpp"
 
-#include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
+#include "sfg_rerun_bridge_core/constants.hpp"
 
 namespace sfg_rerun_bridge_core
 {

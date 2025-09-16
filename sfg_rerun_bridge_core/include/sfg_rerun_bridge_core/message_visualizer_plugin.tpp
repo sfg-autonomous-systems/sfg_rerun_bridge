@@ -1,7 +1,7 @@
 #pragma once
 
 #include "sfg_rerun_bridge_core/message_visualizer_plugin.hpp"
-#include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
+#include "sfg_rerun_bridge_core/constants.hpp"
 
 #define STRINGIFY(x) #x
 
@@ -29,7 +29,7 @@ namespace sfg_rerun_bridge_core
             throw std::invalid_argument("A maximum of " + std::to_string(s_max_supported_msg_types) + " message types is supported.");
         }
 
-        RerunVisualizerPluginTemplate<Derived>::initialize(
+        VisualizerPluginTemplate<Derived>::initialize(
             identifier,
             recording_stream,
             node,
@@ -58,14 +58,14 @@ namespace sfg_rerun_bridge_core
     template <typename Derived, typename... MsgTypes>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::declare_parameters()
     {
-        RerunVisualizerPluginTemplate<Derived>::declare_parameters();
+        VisualizerPluginTemplate<Derived>::declare_parameters();
         declare_parameters_impl(std::index_sequence_for<MsgTypes...>{});
     }
 
     template <typename Derived, typename... MsgTypes>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
-        RerunVisualizerPluginTemplate<Derived>::parameter_changed_callback(parameter);
+        VisualizerPluginTemplate<Derived>::parameter_changed_callback(parameter);
         parameter_changed_callback_impl(std::index_sequence_for<MsgTypes...>{}, parameter);
     }
 

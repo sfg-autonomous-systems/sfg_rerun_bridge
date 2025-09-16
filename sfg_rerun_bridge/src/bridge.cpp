@@ -1,22 +1,22 @@
-#include "sfg_rerun_bridge/rerun_bridge.hpp"
+#include "sfg_rerun_bridge/bridge.hpp"
 
 #include <rcl_yaml_param_parser/parser.h>
 #include <regex>
 
-#include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
+#include "sfg_rerun_bridge_core/constants.hpp"
 #include "sfg_rerun_bridge_msgs/msg/visualizer_info.hpp"
 #include "sfg_utils/cpp_utils.hpp"
 #include "sfg_utils/fqn/ros_fqn_builder.hpp"
 
 namespace sfg_rerun_bridge
 {
-    RerunBridge::RerunBridge(const rclcpp::NodeOptions &options) : Node("rerun_bridge", options),
-                                                                   m_recording_stream("rerun_bridge"),
-                                                                   m_rerun_visualizer_manager(this),
-                                                                   m_gui(nullptr),
-                                                                   m_parameter_event_handler(this),
-                                                                   m_tf_buffer(this->get_clock()),
-                                                                   m_tf_listener(m_tf_buffer)
+    Bridge::Bridge(const rclcpp::NodeOptions &options) : Node("bridge", options),
+                                                         m_recording_stream("bridge"),
+                                                         m_visualizer_manager(this),
+                                                         m_gui(nullptr),
+                                                         m_parameter_event_handler(this),
+                                                         m_tf_buffer(this->get_clock()),
+                                                         m_tf_listener(m_tf_buffer)
     {
         // Declare and retrieve ROS parameters.
         auto rerun_gui = declare_parameter(
@@ -46,7 +46,7 @@ namespace sfg_rerun_bridge
 
         if (bridge_gui)
         {
-            m_gui = std::make_unique<RerunBridgeGui>(this, &m_parameter_event_handler);
+            m_gui = std::make_unique<BridgeGui>(this, &m_parameter_event_handler);
         }
 
         using namespace sfg_utils::fqn;
@@ -56,22 +56,22 @@ namespace sfg_rerun_bridge
         // Set up interfaces.
         m_add_visualizer_service = this->create_service<sfg_rerun_bridge_msgs::srv::AddVisualizer>(
             builder.resource(Resource::Custom, "add_visualizer").build(RosFqnSegment::Component, RosFqnSegment::Resource),
-            std::bind(&RerunBridge::add_visualizer_callback, this, std::placeholders::_1, std::placeholders::_2));
+            std::bind(&Bridge::add_visualizer_callback, this, std::placeholders::_1, std::placeholders::_2));
 
         m_get_active_visualizers_service = this->create_service<sfg_rerun_bridge_msgs::srv::GetActiveVisualizers>(
             builder.resource(Resource::Custom, "get_active_visualizers").build(RosFqnSegment::Component, RosFqnSegment::Resource),
-            std::bind(&RerunBridge::get_active_visualizers_callback, this, std::placeholders::_1, std::placeholders::_2));
+            std::bind(&Bridge::get_active_visualizers_callback, this, std::placeholders::_1, std::placeholders::_2));
 
         m_get_available_visualizers_service = this->create_service<sfg_rerun_bridge_msgs::srv::GetAvailableVisualizers>(
             builder.resource(Resource::Custom, "get_available_visualizers").build(RosFqnSegment::Component, RosFqnSegment::Resource),
-            std::bind(&RerunBridge::get_available_visualizers_callback, this, std::placeholders::_1, std::placeholders::_2));
+            std::bind(&Bridge::get_available_visualizers_callback, this, std::placeholders::_1, std::placeholders::_2));
 
         m_remove_visualizer_service = this->create_service<sfg_rerun_bridge_msgs::srv::RemoveVisualizer>(
             builder.resource(Resource::Custom, "remove_visualizer").build(RosFqnSegment::Component, RosFqnSegment::Resource),
-            std::bind(&RerunBridge::remove_visualizer_callback, this, std::placeholders::_1, std::placeholders::_2));
+            std::bind(&Bridge::remove_visualizer_callback, this, std::placeholders::_1, std::placeholders::_2));
     }
 
-    bool RerunBridge::add_visualizer(
+    bool Bridge::add_visualizer(
         std::string &out_error,
         const std::string &plugin_name,
         const std::string &identifier,
@@ -90,7 +90,7 @@ namespace sfg_rerun_bridge
         {
             std::lock_guard lock(m_mutex);
 
-            m_rerun_visualizer_manager.create(
+            m_visualizer_manager.create(
                 plugin_name,
                 identifier,
                 &m_recording_stream,
@@ -113,7 +113,7 @@ namespace sfg_rerun_bridge
         return true;
     }
 
-    bool RerunBridge::remove_visualizer(std::string &out_error, const std::string &identifier)
+    bool Bridge::remove_visualizer(std::string &out_error, const std::string &identifier)
     {
         RCLCPP_INFO(this->get_logger(), "Request to remove visualizer '%s'", identifier.c_str());
 
@@ -125,7 +125,7 @@ namespace sfg_rerun_bridge
             {
                 m_gui->remove_visualizer(identifier);
             }
-            m_rerun_visualizer_manager.destroy(identifier);
+            m_visualizer_manager.destroy(identifier);
         }
         catch (const std::exception &exception)
         {
@@ -136,7 +136,7 @@ namespace sfg_rerun_bridge
         return true;
     }
 
-    void RerunBridge::add_visualizer_callback(
+    void Bridge::add_visualizer_callback(
         const std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Request> request,
         std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Response> response)
     {
@@ -152,22 +152,22 @@ namespace sfg_rerun_bridge
         }
     }
 
-    void RerunBridge::get_active_visualizers_callback(
+    void Bridge::get_active_visualizers_callback(
         [[maybe_unused]] const std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetActiveVisualizers::Request> request,
         std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetActiveVisualizers::Response> response)
     {
         RCLCPP_INFO(this->get_logger(), "Request to get active visualizers");
-        response->identifiers = m_rerun_visualizer_manager.get_active();
+        response->identifiers = m_visualizer_manager.get_active();
         response->success = true;
     }
 
-    void RerunBridge::get_available_visualizers_callback(
+    void Bridge::get_available_visualizers_callback(
         [[maybe_unused]] const std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetAvailableVisualizers::Request> request,
         std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetAvailableVisualizers::Response> response)
     {
         RCLCPP_INFO(this->get_logger(), "Request to get available visualizers");
 
-        for (const auto &available : m_rerun_visualizer_manager.get_available())
+        for (const auto &available : m_visualizer_manager.get_available())
         {
             sfg_rerun_bridge_msgs::msg::VisualizerInfo msg;
             msg.plugin_name = available.plugin_name;
@@ -177,7 +177,7 @@ namespace sfg_rerun_bridge
         response->success = true;
     }
 
-    void RerunBridge::remove_visualizer_callback(
+    void Bridge::remove_visualizer_callback(
         const std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Request> request,
         std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Response> response)
     {

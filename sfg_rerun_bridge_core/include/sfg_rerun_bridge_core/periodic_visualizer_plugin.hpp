@@ -3,12 +3,12 @@
 #include <rclcpp/rclcpp.hpp>
 #include <rerun.hpp>
 
-#include "sfg_rerun_bridge_core/rerun_visualizer_plugin_template.hpp"
+#include "sfg_rerun_bridge_core/visualizer_plugin_template.hpp"
 
 namespace sfg_rerun_bridge_core
 {
     template <typename Derived>
-    class PeriodicVisualizerPlugin : public RerunVisualizerPluginTemplate<Derived>
+    class PeriodicVisualizerPlugin : public VisualizerPluginTemplate<Derived>
     {
     protected:
         virtual void callback() = 0;
@@ -27,8 +27,6 @@ namespace sfg_rerun_bridge_core
 
         template <typename... Args>
         void invoke_callback(Args &&...args);
-
-        static constexpr auto s_frequency_parameter_suffix = ".frequency";
 
         rclcpp::TimerBase::SharedPtr m_timer;
     };

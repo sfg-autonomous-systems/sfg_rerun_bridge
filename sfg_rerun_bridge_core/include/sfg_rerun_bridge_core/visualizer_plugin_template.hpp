@@ -3,7 +3,7 @@
 #include <rclcpp/rclcpp.hpp>
 #include <rerun.hpp>
 
-#include "sfg_rerun_bridge_core/rerun_visualizer_plugin_base.hpp"
+#include "sfg_rerun_bridge_core/visualizer_plugin_base.hpp"
 
 namespace sfg_rerun_bridge_core
 {
@@ -14,7 +14,7 @@ namespace sfg_rerun_bridge_core
     class PeriodicVisualizerPlugin;
 
     template <typename Derived>
-    class RerunVisualizerPluginTemplate : public RerunVisualizerPluginBase
+    class VisualizerPluginTemplate : public VisualizerPluginBase
     {
         template <typename, typename...>
         friend class MessageVisualizerPlugin;
@@ -51,4 +51,4 @@ namespace sfg_rerun_bridge_core
     };
 }
 
-#include "sfg_rerun_bridge_core/rerun_visualizer_plugin_template.tpp"
+#include "sfg_rerun_bridge_core/visualizer_plugin_template.tpp"

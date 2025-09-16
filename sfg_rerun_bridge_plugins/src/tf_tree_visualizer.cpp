@@ -17,4 +17,4 @@ namespace sfg_rerun_bridge_plugins
 
 #include <pluginlib/class_list_macros.hpp>
 
-PLUGINLIB_EXPORT_CLASS(sfg_rerun_bridge_plugins::TfTreeVisualizer, sfg_rerun_bridge_core::RerunVisualizerPluginBase)
+PLUGINLIB_EXPORT_CLASS(sfg_rerun_bridge_plugins::TfTreeVisualizer, sfg_rerun_bridge_core::VisualizerPluginBase)

@@ -1,8 +1,8 @@
-#include "sfg_rerun_bridge_core/rerun_visualizer_plugin_template.hpp"
+#include "sfg_rerun_bridge_core/visualizer_plugin_template.hpp"
 
 #include <regex>
 
-#include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
+#include "sfg_rerun_bridge_core/constants.hpp"
 #include "sfg_utils/cpp_utils.hpp"
 
 #define STRINGIFY(x) #x
@@ -10,11 +10,11 @@
 namespace sfg_rerun_bridge_core
 {
     template <typename Derived>
-    void RerunVisualizerPluginTemplate<Derived>::declare_plugin_parameters() {}
+    void VisualizerPluginTemplate<Derived>::declare_plugin_parameters() {}
 
     template <typename Derived>
     template <typename ValueType, typename MemberType>
-    auto RerunVisualizerPluginTemplate<Derived>::declare_plugin_parameter(const std::string &name, const std::string &description, const ValueType &default_value, MemberType Derived::*member)
+    auto VisualizerPluginTemplate<Derived>::declare_plugin_parameter(const std::string &name, const std::string &description, const ValueType &default_value, MemberType Derived::*member)
     {
         if (!m_declaring_plugin_parameters)
         {
@@ -45,36 +45,36 @@ namespace sfg_rerun_bridge_core
     }
 
     template <typename Derived>
-    RerunVisualizerPluginTemplate<Derived>::DeclaringParametersGuard::DeclaringParametersGuard(bool &flag) : m_flag(flag)
+    VisualizerPluginTemplate<Derived>::DeclaringParametersGuard::DeclaringParametersGuard(bool &flag) : m_flag(flag)
     {
         m_flag = true;
     }
 
     template <typename Derived>
-    RerunVisualizerPluginTemplate<Derived>::DeclaringParametersGuard::~DeclaringParametersGuard()
+    VisualizerPluginTemplate<Derived>::DeclaringParametersGuard::~DeclaringParametersGuard()
     {
         m_flag = false;
     }
 
     template <typename Derived>
-    void RerunVisualizerPluginTemplate<Derived>::cleanup()
+    void VisualizerPluginTemplate<Derived>::cleanup()
     {
         m_plugin_parameter_updaters.clear();
-        RerunVisualizerPluginBase::cleanup();
+        VisualizerPluginBase::cleanup();
     }
 
     template <typename Derived>
-    void RerunVisualizerPluginTemplate<Derived>::declare_parameters()
+    void VisualizerPluginTemplate<Derived>::declare_parameters()
     {
-        RerunVisualizerPluginBase::declare_parameters();
+        VisualizerPluginBase::declare_parameters();
         auto guard = DeclaringParametersGuard(m_declaring_plugin_parameters);
         declare_plugin_parameters();
     }
 
     template <typename Derived>
-    void RerunVisualizerPluginTemplate<Derived>::parameter_changed_callback(const rclcpp::Parameter &parameter)
+    void VisualizerPluginTemplate<Derived>::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
-        RerunVisualizerPluginBase::parameter_changed_callback(parameter);
+        VisualizerPluginBase::parameter_changed_callback(parameter);
 
         auto iterator = m_plugin_parameter_updaters.find(parameter.get_name());
 

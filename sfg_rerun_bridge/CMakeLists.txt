@@ -57,13 +57,13 @@ target_compile_definitions(stduuid INTERFACE UUID_SYSTEM_GENERATOR)
 # ########################################################################################################
 # Add nodes and libraries.                                                                               #
 # ########################################################################################################
-sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
+sfg_utils__add_component("bridge" "${PROJECT_NAME}::Bridge"
   SOURCES
-  "src/rerun_bridge_component.cpp"
-  "src/rerun_bridge_gui.cpp"
-  "src/rerun_bridge.cpp"
+  "src/bridge_component.cpp"
+  "src/bridge_gui.cpp"
+  "src/bridge.cpp"
   "src/gui_elements/gui_element.cpp"
-  "src/gui_elements/rerun_visualizer_gui_element.cpp"
+  "src/gui_elements/visualizer_gui_element.cpp"
   "src/gui_elements/ros_parameter_gui_element.cpp"
   AMENT_DEPENDENCIES
   rclcpp

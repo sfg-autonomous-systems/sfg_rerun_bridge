@@ -6,10 +6,10 @@
 
 namespace sfg_rerun_bridge::gui_elements
 {
-    class RerunVisualizerGuiElement : public GuiElement
+    class VisualizerGuiElement : public GuiElement
     {
     public:
-        RerunVisualizerGuiElement(
+        VisualizerGuiElement(
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             const std::string &identifier);
@@ -24,7 +24,7 @@ namespace sfg_rerun_bridge::gui_elements
             std::map<std::string, Node> m_children;
         };
 
-        void render_node(const std::string &name, RerunVisualizerGuiElement::Node &node);
+        void render_node(const std::string &name, VisualizerGuiElement::Node &node);
         std::vector<std::string> split_string(const std::string &str, char delimiter);
 
         rclcpp::Node *m_node;

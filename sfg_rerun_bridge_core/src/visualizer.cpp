@@ -1,15 +1,15 @@
-#include "sfg_rerun_bridge_core/rerun_visualizer.hpp"
+#include "sfg_rerun_bridge_core/visualizer.hpp"
 
 #include <rerun/archetypes/clear.hpp>
 
 namespace sfg_rerun_bridge_core
 {
-    RerunVisualizer::~RerunVisualizer()
+    Visualizer::~Visualizer()
     {
         m_implementation->cleanup();
     }
 
-    void RerunVisualizer::clear(bool recursive)
+    void Visualizer::clear(bool recursive)
     {
         m_implementation->clear(recursive);
     }

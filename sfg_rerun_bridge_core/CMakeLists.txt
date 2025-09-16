@@ -28,9 +28,9 @@ set_target_properties(rerun_sdk PROPERTIES POSITION_INDEPENDENT_CODE ON)
 sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
   "src/parameter_utils.cpp"
-  "src/rerun_visualizer_manager.cpp"
-  "src/rerun_visualizer_plugin_base.cpp"
-  "src/rerun_visualizer.cpp"
+  "src/visualizer_manager.cpp"
+  "src/visualizer_plugin_base.cpp"
+  "src/visualizer.cpp"
   AMENT_DEPENDENCIES
   message_filters
   pluginlib
