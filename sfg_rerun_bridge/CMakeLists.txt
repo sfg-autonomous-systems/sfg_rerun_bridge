@@ -20,10 +20,12 @@ find_package(sfg_rerun_bridge_msgs REQUIRED)
 find_package(sfg_utils REQUIRED)
 find_package(SDL2 REQUIRED)
 
+find_library(UUID_LIBRARY NAMES uuid)
+
 include(FetchContent)
 FetchContent_Declare(
   imgui
-  GIT_REPOSITORY https://github.com/ocornut/imgui.git
+  GIT_REPOSITORY "https://github.com/ocornut/imgui.git"
   GIT_TAG v1.92.2b
 )
 FetchContent_Populate(imgui)
@@ -37,19 +39,32 @@ add_library(imgui STATIC
   "${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp"
   "${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp"
 )
-target_include_directories(imgui PUBLIC "${imgui_SOURCE_DIR}")
+target_include_directories(imgui PUBLIC
+  $<BUILD_INTERFACE:${imgui_SOURCE_DIR}>
+  $<INSTALL_INTERFACE:include>
+)
 target_link_libraries(imgui PUBLIC SDL2::SDL2 OpenGL::GL)
 set_target_properties(imgui PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+FetchContent_Declare(
+  stduuid
+  GIT_REPOSITORY "https://github.com/mariusbancila/stduuid.git"
+  GIT_TAG v1.2.3
+)
+FetchContent_MakeAvailable(stduuid)
+target_compile_definitions(stduuid INTERFACE UUID_SYSTEM_GENERATOR)
 
 # ########################################################################################################
 # Add nodes and libraries.                                                                               #
 # ########################################################################################################
 sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
   SOURCES
-  "src/rerun_bridge.cpp"
-  "src/rerun_bridge_base.cpp"
   "src/rerun_bridge_component.cpp"
-  "src/rerun_visualizer_gui.cpp"
+  "src/rerun_bridge.cpp"
+  "src/gui/base_gui_element.cpp"
+  "src/gui/rerun_bridge_gui.cpp"
+  "src/gui/rerun_visualizer_gui.cpp"
+  "src/gui/ros_parameter_gui.cpp"
   AMENT_DEPENDENCIES
   rclcpp
   rclcpp_components
@@ -57,10 +72,14 @@ sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
   sfg_rerun_bridge_msgs
   sfg_utils
   SYSTEM_DEPENDENCIES
-  PRIVATE
   imgui
-  SDL2::SDL2
   OpenGL::GL
+  SDL2::SDL2
+  stduuid
+  "${UUID_LIBRARY}"
+  ADDITIONAL_INSTALL_TARGETS
+  imgui
+  stduuid
 )
 
 if(BUILD_TESTING)

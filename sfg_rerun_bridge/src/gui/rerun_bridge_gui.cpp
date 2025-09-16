@@ -1,15 +1,27 @@
-#include "sfg_rerun_bridge/rerun_bridge_base.hpp"
+#include "sfg_rerun_bridge/gui/rerun_bridge_gui.hpp"
 
 #include <backends/imgui_impl_sdl2.h>
 #include <backends/imgui_impl_opengl3.h>
 #include <stdexcept>
 #include <stdio.h>
 
-namespace sfg_rerun_bridge
+namespace sfg_rerun_bridge::gui
 {
-    RerunBridgeBase::RerunBridgeBase(const std::string &window_name) : m_window_name(window_name), m_window(nullptr), m_gl_context(nullptr), m_io(nullptr), m_done(true) {}
+    RerunBridgeGui::RerunBridgeGui(
+        rclcpp::Node *node,
+        rclcpp::ParameterEventHandler *parameter_event_handler) : m_window_name(node->get_name()),
+                                                                  m_window(nullptr),
+                                                                  m_gl_context(nullptr),
+                                                                  m_io(nullptr),
+                                                                  m_done(true),
+                                                                  m_node(node),
+                                                                  m_parameter_event_handler(parameter_event_handler)
+    {
+        m_done = false;
+        m_thread = std::thread(&RerunBridgeGui::run_gui, this);
+    }
 
-    RerunBridgeBase::~RerunBridgeBase()
+    RerunBridgeGui::~RerunBridgeGui()
     {
         m_done = true;
 
@@ -19,21 +31,27 @@ namespace sfg_rerun_bridge
         }
     }
 
-    void RerunBridgeBase::start_gui()
+    void RerunBridgeGui::add_visualizer_gui(const std::string &identifier)
     {
-        m_done = false;
-        m_thread = std::thread(&RerunBridgeBase::run, this);
+        std::lock_guard lock(m_mutex);
+        m_rerun_visualizer_guis.try_emplace(identifier, m_node, m_parameter_event_handler, identifier);
     }
 
-    void RerunBridgeBase::run()
+    void RerunBridgeGui::remove_visualizer_gui(const std::string &identifier)
     {
-        initialize();
+        std::lock_guard lock(m_mutex);
+        m_rerun_visualizer_guis.erase(identifier);
+    }
+
+    void RerunBridgeGui::run_gui()
+    {
+        initialize_gui();
 
         ImVec4 clear_color = ImVec4(0.45f, 0.55f, 0.60f, 1.00f);
 
         while (!m_done)
         {
-            m_done = poll_events();
+            m_done = poll_gui_events();
 
             if (SDL_GetWindowFlags(m_window) & SDL_WINDOW_MINIMIZED)
             {
@@ -45,7 +63,7 @@ namespace sfg_rerun_bridge
             ImGui_ImplSDL2_NewFrame();
             ImGui::NewFrame();
 
-            update_gui();
+            render_gui();
 
             ImGui::Render();
             glViewport(0, 0, (int)m_io->DisplaySize.x, (int)m_io->DisplaySize.y);
@@ -55,11 +73,10 @@ namespace sfg_rerun_bridge
             SDL_GL_SwapWindow(m_window);
         }
 
-        cleanup();
-        gui_closed_callback();
+        cleanup_gui();
     }
 
-    void RerunBridgeBase::initialize()
+    void RerunBridgeGui::initialize_gui()
     {
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_FLAGS, 0);
         SDL_GL_SetAttribute(SDL_GL_CONTEXT_PROFILE_MASK, SDL_GL_CONTEXT_PROFILE_CORE);
@@ -108,7 +125,7 @@ namespace sfg_rerun_bridge
         ImGui_ImplOpenGL3_Init("#version 130");
     }
 
-    bool RerunBridgeBase::poll_events()
+    bool RerunBridgeGui::poll_gui_events()
     {
         SDL_Event event;
 
@@ -129,7 +146,37 @@ namespace sfg_rerun_bridge
         return false;
     }
 
-    void RerunBridgeBase::cleanup()
+    void RerunBridgeGui::render_gui()
+    {
+        auto io = ImGui::GetIO();
+
+        ImGui::SetNextWindowPos(ImVec2(0, 0));
+        ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y));
+        ImGui::Begin("main_window", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings);
+
+        if (ImGui::BeginTable("main_layout", 2, ImGuiTableFlags_Borders | ImGuiTableFlags_Resizable))
+        {
+            ImGui::TableNextColumn();
+            ImGui::Text("Active Visualizers");
+
+            {
+                std::lock_guard lock(m_mutex);
+
+                for (auto &[identifier, visualizer] : m_rerun_visualizer_guis)
+                {
+                    visualizer.render();
+                }
+            }
+
+            ImGui::TableNextColumn();
+            ImGui::Text("Available Visualizers");
+
+            ImGui::EndTable();
+        }
+        ImGui::End();
+    }
+
+    void RerunBridgeGui::cleanup_gui()
     {
         ImGui_ImplOpenGL3_Shutdown();
         ImGui_ImplSDL2_Shutdown();

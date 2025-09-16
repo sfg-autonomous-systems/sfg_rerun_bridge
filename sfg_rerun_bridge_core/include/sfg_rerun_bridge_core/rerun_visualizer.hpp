@@ -16,6 +16,11 @@ namespace sfg_rerun_bridge_core
 
     public:
         ~RerunVisualizer();
+        RerunVisualizer(const RerunVisualizer &) = delete;
+        RerunVisualizer &operator=(const RerunVisualizer &) = delete;
+        RerunVisualizer(RerunVisualizer &&) = default;
+        RerunVisualizer &operator=(RerunVisualizer &&) = default;
+
         void clear(bool recursive = true);
 
     private:

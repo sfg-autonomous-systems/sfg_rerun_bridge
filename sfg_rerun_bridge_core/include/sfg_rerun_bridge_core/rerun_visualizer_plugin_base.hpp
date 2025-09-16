@@ -33,6 +33,11 @@ namespace sfg_rerun_bridge_core
     public:
         RerunVisualizerPluginBase() = default;
         virtual ~RerunVisualizerPluginBase() = default;
+        RerunVisualizerPluginBase(const RerunVisualizerPluginBase &) = default;
+        RerunVisualizerPluginBase &operator=(const RerunVisualizerPluginBase &) = default;
+        RerunVisualizerPluginBase(RerunVisualizerPluginBase &&) = default;
+        RerunVisualizerPluginBase &operator=(RerunVisualizerPluginBase &&) = default;
+
         virtual void clear(bool recursive = true) = 0;
 
     protected:

@@ -18,6 +18,10 @@ namespace sfg_rerun_bridge_core
 
         RerunVisualizerManager(rclcpp::Node *node);
         ~RerunVisualizerManager();
+        RerunVisualizerManager(const RerunVisualizerManager &) = delete;
+        RerunVisualizerManager &operator=(const RerunVisualizerManager &) = delete;
+        RerunVisualizerManager(RerunVisualizerManager &&) = default;
+        RerunVisualizerManager &operator=(RerunVisualizerManager &&) = default;
 
         template <typename... Args>
         RerunVisualizer *create(const std::string &plugin_name, const std::string &identifier, Args &&...args);

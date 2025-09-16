@@ -141,7 +141,7 @@ namespace sfg_rerun_bridge_core
             {
                 const std::string topic_parameter_namespace = this->get_parameter_name(get_topic_parameter_sub_namespace(Indices));
 
-                if (parameter.get_name().rfind(topic_parameter_namespace, 0) == 0)
+                if (parameter.get_name().find(topic_parameter_namespace, 0) == 0)
                 {
                     initialize_subscriber<Indices>();
                 }

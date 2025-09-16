@@ -1,6 +1,9 @@
 #include "sfg_rerun_bridge_core/rerun_visualizer_plugin_base.hpp"
 
+#include <regex>
+
 #include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
+#include "sfg_utils/cpp_utils.hpp"
 
 namespace sfg_rerun_bridge_core
 {
@@ -54,14 +57,9 @@ namespace sfg_rerun_bridge_core
         tf2_ros::Buffer *tf_buffer,
         const std::map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
-        if (
-            identifier.empty() ||
-            identifier[0] == '.' ||
-            identifier[0] == '_' ||
-            std::isdigit(identifier[0]) ||
-            identifier.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_.") != std::string::npos)
+        if (!std::regex_match(identifier, std::regex(identifier_regex)))
         {
-            throw std::invalid_argument("The identifier '" + identifier + "' is invalid. It should only contain lowercase alphanumeric characters, underscores, and dots, not start with a digit, underscore, or dot, and not be empty.");
+            throw std::invalid_argument("The identifier '" + identifier + "' is invalid. It has to match the regex '" + identifier_regex + "'.");
         }
 
         m_name = name;
@@ -106,15 +104,6 @@ namespace sfg_rerun_bridge_core
                                  "Entity base path used for logging to Rerun.",
                                  get_identifier())
                                  .get<std::string>();
-
-        // Technically we would want to set this parameter as read-only but if we do that
-        // we get an exception during cleanup because read-only parameters cannot be undeclared
-        // for whatever reason...
-        m_name = declare_parameter(
-                     plugin_name_suffix,
-                     "The name of the plugin used for this visualizer. Do not change this value.",
-                     m_name)
-                     .get<std::string>();
     }
 
     void RerunVisualizerPluginBase::parameter_changed_callback(const rclcpp::Parameter &parameter)
@@ -127,19 +116,19 @@ namespace sfg_rerun_bridge_core
 
     void RerunVisualizerPluginBase::parameter_event_callback(const rcl_interfaces::msg::ParameterEvent &event)
     {
-        if (event.node != m_node->get_name())
+        if (event.node != m_node->get_fully_qualified_name())
         {
             return;
         }
 
-        for (const auto &new_parameter : event.new_parameters)
+        for (const auto &parameter : event.new_parameters)
         {
-            parameter_changed_callback(rclcpp::Parameter::from_parameter_msg(new_parameter));
+            parameter_changed_callback(rclcpp::Parameter::from_parameter_msg(parameter));
         }
 
-        for (const auto &changed_parameter : event.changed_parameters)
+        for (const auto &parameter : event.changed_parameters)
         {
-            parameter_changed_callback(rclcpp::Parameter::from_parameter_msg(changed_parameter));
+            parameter_changed_callback(rclcpp::Parameter::from_parameter_msg(parameter));
         }
     }
 

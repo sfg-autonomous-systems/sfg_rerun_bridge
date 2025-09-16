@@ -1,18 +1,19 @@
 #include "sfg_rerun_bridge/rerun_bridge.hpp"
 
 #include <rcl_yaml_param_parser/parser.h>
+#include <regex>
 
-#include "sfg_rerun_bridge/rerun_visualizer_gui.hpp"
 #include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
 #include "sfg_rerun_bridge_msgs/msg/visualizer_info.hpp"
+#include "sfg_utils/cpp_utils.hpp"
 #include "sfg_utils/fqn/ros_fqn_builder.hpp"
 
 namespace sfg_rerun_bridge
 {
     RerunBridge::RerunBridge(const rclcpp::NodeOptions &options) : Node("rerun_bridge", options),
-                                                                   RerunBridgeBase(get_name()),
                                                                    m_recording_stream("rerun_bridge"),
                                                                    m_rerun_visualizer_manager(this),
+                                                                   m_gui(nullptr),
                                                                    m_parameter_event_handler(this),
                                                                    m_tf_buffer(this->get_clock()),
                                                                    m_tf_listener(m_tf_buffer)
@@ -45,13 +46,14 @@ namespace sfg_rerun_bridge
 
         if (bridge_gui)
         {
-            start_gui();
+            m_gui = std::make_unique<gui::RerunBridgeGui>(this, &m_parameter_event_handler);
         }
 
         using namespace sfg_utils::fqn;
 
         auto builder = RosFqnBuilder().component(Component::Custom, get_name());
 
+        // Set up interfaces.
         m_add_visualizer_service = this->create_service<sfg_rerun_bridge_msgs::srv::AddVisualizer>(
             builder.resource(Resource::Custom, "add_visualizer").build(RosFqnSegment::Component, RosFqnSegment::Resource),
             std::bind(&RerunBridge::add_visualizer_callback, this, std::placeholders::_1, std::placeholders::_2));
@@ -69,46 +71,37 @@ namespace sfg_rerun_bridge
             std::bind(&RerunBridge::remove_visualizer_callback, this, std::placeholders::_1, std::placeholders::_2));
     }
 
-    void RerunBridge::update_gui()
+    bool RerunBridge::remove_visualizer(std::string &out_error, const std::string &identifier)
     {
-        auto io = ImGui::GetIO();
+        RCLCPP_INFO(this->get_logger(), "Request to remove visualizer '%s'", identifier.c_str());
 
-        ImGui::SetNextWindowPos(ImVec2(0, 0));
-        ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y));
-        ImGui::Begin("main_window", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings);
-
-        if (ImGui::BeginTable("main_layout", 2, ImGuiTableFlags_Borders | ImGuiTableFlags_Resizable))
+        try
         {
-            ImGui::TableNextColumn();
-            ImGui::Text("Active Visualizers");
-
+            if (m_gui)
             {
-                std::lock_guard lock(m_mutex);
-                auto active_visualizers = m_rerun_visualizer_manager.get_active();
-
-                for (const auto &identifier : active_visualizers)
-                {
-                    RerunVisualizerGui(this, identifier).render();
-                }
+                m_gui->remove_visualizer_gui(identifier);
             }
-
-            ImGui::Separator();
-            ImGui::Text("Additional Info");
-
-            ImGui::TableNextColumn();
-            ImGui::Text("Inspector");
-
-            ImGui::EndTable();
+            m_rerun_visualizer_manager.destroy(identifier);
         }
-
-        ImGui::End();
+        catch (const std::exception &exception)
+        {
+            RCLCPP_ERROR(this->get_logger(), "%s", exception.what());
+            out_error = exception.what();
+            return false;
+        }
+        return true;
     }
 
-    void RerunBridge::gui_closed_callback()
+    std::map<std::string, rclcpp::ParameterValue> RerunBridge::parse_parameters(const std::vector<std::string> &parameters) const
     {
-        // ToDo: We cannot use rclcpp::shutdown() here because this would shut down the whole process.
-        // If we are running inside a composable node container, this would also shut down all other nodes.
-        // Perhaps we can make a service call to unload this component from the container?
+        std::map<std::string, rclcpp::ParameterValue> parsed_parameters;
+
+        for (const auto &parameter_str : parameters)
+        {
+            auto [name, value] = parse_parameter(parameter_str);
+            parsed_parameters[name] = value;
+        }
+        return parsed_parameters;
     }
 
     std::tuple<std::string, rclcpp::ParameterValue> RerunBridge::parse_parameter(const std::string &parameter_str) const
@@ -152,23 +145,18 @@ namespace sfg_rerun_bridge
     {
         RCLCPP_INFO(this->get_logger(), "Request to add visualizer '%s' using plugin '%s'.", request->identifier.c_str(), request->visualizer.c_str());
 
-        try
+        std::string error;
+
+        if (!(response->success = add_visualizer(
+                  error, request->visualizer,
+                  request->identifier,
+                  &m_recording_stream,
+                  this,
+                  &m_parameter_event_handler,
+                  &m_tf_buffer,
+                  parse_parameters(request->initial_parameters))))
         {
-            m_rerun_visualizer_manager.create(
-                request->visualizer,
-                request->identifier,
-                &m_recording_stream,
-                this,
-                &m_parameter_event_handler,
-                &m_tf_buffer,
-                parse_parameters(request->initial_parameters));
-            response->success = true;
-        }
-        catch (const std::exception &e)
-        {
-            RCLCPP_ERROR(this->get_logger(), "%s", e.what());
-            response->success = false;
-            response->message = e.what();
+            response->message = error;
         }
     }
 
@@ -203,29 +191,11 @@ namespace sfg_rerun_bridge
     {
         RCLCPP_INFO(this->get_logger(), "Request to remove visualizer '%s'", request->identifier.c_str());
 
-        try
-        {
-            m_rerun_visualizer_manager.destroy(request->identifier);
-            response->success = true;
-        }
-        catch (const std::exception &e)
-        {
-            RCLCPP_ERROR(this->get_logger(), "%s", e.what());
-            response->success = false;
-            response->message = e.what();
-            return;
-        }
-    }
+        std::string error;
 
-    std::map<std::string, rclcpp::ParameterValue> RerunBridge::parse_parameters(const std::vector<std::string> &parameters) const
-    {
-        std::map<std::string, rclcpp::ParameterValue> parsed_parameters;
-
-        for (const auto &parameter_str : parameters)
+        if (!(response->success = remove_visualizer(error, request->identifier)))
         {
-            auto [name, value] = parse_parameter(parameter_str);
-            parsed_parameters[name] = value;
+            response->message = error;
         }
-        return parsed_parameters;
     }
 }

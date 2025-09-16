@@ -1,6 +1,9 @@
 #include "sfg_rerun_bridge_core/rerun_visualizer_plugin_template.hpp"
 
+#include <regex>
+
 #include "sfg_rerun_bridge_core/rerun_bridge_core_constants.hpp"
+#include "sfg_utils/cpp_utils.hpp"
 
 #define STRINGIFY(x) #x
 
@@ -13,14 +16,9 @@ namespace sfg_rerun_bridge_core
     template <typename ValueType, typename MemberType>
     auto RerunVisualizerPluginTemplate<Derived>::declare_plugin_parameter(const std::string &name, const std::string &description, const ValueType &default_value, MemberType Derived::*member)
     {
-        if (
-            name.empty() ||
-            name[0] == '.' ||
-            name[0] == '_' ||
-            std::isdigit(name[0]) ||
-            name.find_first_not_of("abcdefghijklmnopqrstuvwxyz0123456789_.") != std::string::npos)
+        if (!std::regex_match(name, std::regex(plugin_parameter_name_regex)))
         {
-            throw std::invalid_argument("Parameter name '" + name + "' is invalid. It should only contain lowercase alphanumeric characters, underscores, and dots, not start with a digit, underscore, or dot, and not be empty.");
+            throw std::invalid_argument("Parameter name '" + name + "' is invalid. It has to match the regex '" + plugin_parameter_name_regex + "'.");
         }
 
         const auto parameter_name = plugin_parameters_sub_namespace + ("." + name);
