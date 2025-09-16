@@ -77,7 +77,6 @@ namespace sfg_rerun_bridge
         const std::string &identifier,
         const std::vector<rcl_interfaces::msg::Parameter> &initial_parameters)
     {
-        std::lock_guard lock(m_mutex);
         RCLCPP_INFO(this->get_logger(), "Request to add visualizer '%s' using plugin '%s'.", identifier.c_str(), plugin_name.c_str());
 
         std::map<std::string, rclcpp::ParameterValue> parsed_parameters;
@@ -89,6 +88,8 @@ namespace sfg_rerun_bridge
 
         try
         {
+            std::lock_guard lock(m_mutex);
+
             m_rerun_visualizer_manager.create(
                 plugin_name,
                 identifier,
@@ -114,11 +115,12 @@ namespace sfg_rerun_bridge
 
     bool RerunBridge::remove_visualizer(std::string &out_error, const std::string &identifier)
     {
-        std::lock_guard lock(m_mutex);
         RCLCPP_INFO(this->get_logger(), "Request to remove visualizer '%s'", identifier.c_str());
 
         try
         {
+            std::lock_guard lock(m_mutex);
+
             if (m_gui)
             {
                 m_gui->remove_visualizer(identifier);
