@@ -171,7 +171,7 @@ namespace sfg_rerun_bridge_core
             std::get<Index>(m_storage.m_subscribers) = this->m_node->template create_subscription<typename SingleSubscriberStorage::MsgType>(
                 topic_name,
                 qos,
-                [this](const typename SingleSubscriberStorage::MsgType::ConstSharedPtr msg)
+                [this](const typename SingleSubscriberStorage::MsgType::ConstSharedPtr &msg)
                 {
                     invoke_callback(std::forward<decltype(msg)>(msg));
                 });
