@@ -13,4 +13,5 @@ namespace sfg_rerun_bridge_core
 
     constexpr auto identifier_regex = "[a-z][a-z0-9_]*";
     constexpr auto plugin_parameter_name_regex = "[a-z][a-z0-9_\\.]*";
+    constexpr auto topic_parameter_name_regex = "[a-z][a-z0-9_]*";
 }

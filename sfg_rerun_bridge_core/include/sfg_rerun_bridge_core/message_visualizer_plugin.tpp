@@ -20,10 +20,6 @@ namespace sfg_rerun_bridge_core
             std::is_same_v<decltype(Derived::s_topic_parameter_names), const std::array<std::string, sizeof...(MsgTypes)>>,
             STRINGIFY(Derived::s_topic_parameter_names) " must be of type 'const std::array<std::string, N>' where N is the number of message types.");
 
-        static_assert(
-            Derived::s_topic_parameter_names.size() == sizeof...(MsgTypes),
-            "The number of topic names in " STRINGIFY(Derived::s_topic_parameter_names) " must match the number of message types.");
-
         if constexpr (sizeof...(MsgTypes) > s_max_supported_msg_types)
         {
             throw std::invalid_argument("A maximum of " + std::to_string(s_max_supported_msg_types) + " message types is supported.");
@@ -230,6 +226,12 @@ namespace sfg_rerun_bridge_core
         auto function = [&](size_t index)
         {
             auto topic_parameter_name = get_topic_parameter_sub_namespace(index) + s_topic_name_parameter_name_suffix;
+
+            if (!std::regex_match(topic_parameter_name, std::regex(topic_parameter_name_regex)))
+            {
+                throw std::invalid_argument("Topic parameter name '" + topic_parameter_name + "' is invalid. It has to match the regex '" + topic_parameter_name_regex + "'.");
+            }
+
             this->declare_parameter(
                 topic_parameter_name,
                 "The " + Derived::s_topic_parameter_names[index] + " topic " + this->get_identifier() + " will subscribe to.",
