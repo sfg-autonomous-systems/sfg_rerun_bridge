@@ -15,6 +15,7 @@ namespace sfg_rerun_bridge_core
 
     private:
         void initialize(
+            const std::string &plugin_name,
             const std::string &identifier,
             rerun::RecordingStream *recording_stream,
             rclcpp::Node *node,

@@ -9,7 +9,7 @@ namespace sfg_rerun_bridge_core
     }
 
     template <typename ValueType>
-    rclcpp::ParameterValue VisualizerPluginBase::declare_parameter(const std::string &name, const std::string &description, const ValueType &default_value)
+    rclcpp::ParameterValue VisualizerPluginBase::declare_parameter(const std::string &name, const ValueType &default_value, rcl_interfaces::msg::ParameterDescriptor descriptor)
     {
         auto parameter_name = get_parameter_name(name);
         auto parameter_default_value = rclcpp::ParameterValue(default_value);
@@ -25,8 +25,6 @@ namespace sfg_rerun_bridge_core
         return m_node->declare_parameter(
             parameter_name,
             parameter_default_value,
-            rcl_interfaces::msg::ParameterDescriptor()
-                .set__dynamic_typing(true)
-                .set__description(description));
+            descriptor.set__dynamic_typing(true));
     }
 }

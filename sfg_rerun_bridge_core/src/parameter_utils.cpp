@@ -11,7 +11,7 @@ namespace sfg_rerun_bridge_core
 
     std::string get_visualizer_parameter_namespace(const std::string &identifier)
     {
-        return visualizer_parameters_namespace + identifier;
+        return constants::visualizer_parameters_namespace + identifier;
     }
 
     std::string get_visualizer_parameter_name(const std::string &identifier, const std::string &name)

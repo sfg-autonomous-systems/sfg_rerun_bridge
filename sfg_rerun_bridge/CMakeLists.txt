@@ -11,6 +11,7 @@ cmake_policy(SET CMP0072 NEW)
 # Find dependencies.                                                                                     #
 # ########################################################################################################
 find_package(ament_cmake REQUIRED)
+find_package(magic_enum CONFIG REQUIRED)
 find_package(OpenGL REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
@@ -63,8 +64,13 @@ sfg_utils__add_component("bridge" "${PROJECT_NAME}::Bridge"
   "src/bridge_gui.cpp"
   "src/bridge.cpp"
   "src/gui_elements/gui_element.cpp"
-  "src/gui_elements/visualizer_gui_element.cpp"
-  "src/gui_elements/ros_parameter_gui_element.cpp"
+  "src/gui_elements/visualizer.cpp"
+  "src/gui_elements/ros_parameters/bool_parameter.cpp"
+  "src/gui_elements/ros_parameters/double_parameter.cpp"
+  "src/gui_elements/ros_parameters/int_parameter.cpp"
+  "src/gui_elements/ros_parameters/parameter_factory.cpp"
+  "src/gui_elements/ros_parameters/qos_reliability_parameter.cpp"
+  "src/gui_elements/ros_parameters/string_parameter.cpp"
   AMENT_DEPENDENCIES
   rclcpp
   rclcpp_components
@@ -73,6 +79,7 @@ sfg_utils__add_component("bridge" "${PROJECT_NAME}::Bridge"
   sfg_utils
   SYSTEM_DEPENDENCIES
   imgui
+  magic_enum::magic_enum
   OpenGL::GL
   SDL2::SDL2
   stduuid

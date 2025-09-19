@@ -8,7 +8,7 @@
 #include <SDL_opengl.h>
 #include <thread>
 
-#include "sfg_rerun_bridge/gui_elements/visualizer_gui_element.hpp"
+#include "sfg_rerun_bridge/gui_elements/visualizer.hpp"
 
 namespace sfg_rerun_bridge
 {
@@ -45,6 +45,6 @@ namespace sfg_rerun_bridge
 
         Bridge *m_bridge;
         rclcpp::ParameterEventHandler *m_parameter_event_handler;
-        std::map<std::string, gui_elements::VisualizerGuiElement> m_visualizers;
+        std::map<std::string, gui_elements::Visualizer> m_visualizers;
     };
 }

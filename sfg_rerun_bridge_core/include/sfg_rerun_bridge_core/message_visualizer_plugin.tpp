@@ -9,6 +9,7 @@ namespace sfg_rerun_bridge_core
 {
     template <typename Derived, typename... MsgTypes>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize(
+        const std::string &plugin_name,
         const std::string &identifier,
         rerun::RecordingStream *recording_stream,
         rclcpp::Node *node,
@@ -27,13 +28,14 @@ namespace sfg_rerun_bridge_core
 
         for (const auto &topic_parameter_name : Derived::s_topic_parameter_names)
         {
-            if (!std::regex_match(topic_parameter_name, std::regex(topic_parameter_name_regex)))
+            if (!std::regex_match(topic_parameter_name, std::regex(constants::topic_parameter_name_regex)))
             {
-                throw std::invalid_argument("Topic parameter name '" + topic_parameter_name + "' is invalid. It has to match the regex '" + topic_parameter_name_regex + "'.");
+                throw std::invalid_argument("Topic parameter name '" + topic_parameter_name + "' is invalid. It has to match the regex '" + constants::topic_parameter_name_regex + "'.");
             }
         }
 
         VisualizerPluginTemplate<Derived>::initialize(
+            plugin_name,
             identifier,
             recording_stream,
             node,
@@ -51,7 +53,7 @@ namespace sfg_rerun_bridge_core
                     // Make the queue size configurable via a global parameter.
                     return std::make_shared<typename MultiSubscriberStorage::Synchronizer>(
                         typename MultiSubscriberStorage::SyncPolicy(
-                            this->get_parameter(sync_policy_queue_size_parameter_name).as_int()),
+                            this->get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()),
                         subscribers...);
                 },
                 m_storage.m_subscribers);
@@ -97,7 +99,7 @@ namespace sfg_rerun_bridge_core
     template <typename Derived, typename... MsgTypes>
     std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_topic_parameter_sub_namespace(size_t index) const
     {
-        return ".topics." + Derived::s_topic_parameter_names[index];
+        return constants::topic_parameters_sub_namespace + ("." + Derived::s_topic_parameter_names[index]);
     }
 
     template <typename Derived, typename... MsgTypes>
@@ -130,7 +132,7 @@ namespace sfg_rerun_bridge_core
         {
             const auto parameter_name = get_topic_parameter_sub_namespace(index) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
             // ToDo: Actual have a description instead of an empty string.
-            this->declare_parameter(parameter_name, "", rclcpp::detail::get_default_qos_param_value(policy, qos));
+            this->declare_parameter(parameter_name, rclcpp::detail::get_default_qos_param_value(policy, qos));
         }
     }
 
@@ -199,9 +201,8 @@ namespace sfg_rerun_bridge_core
     //         callback(msgs...);
     //     });
     //
-    // However, this does not work because message_filters::Synchronizer internally
-    // (at least in Humble) always adds a callback with 9 parameters regardless of
-    // how many message parameters are actually used:
+    // However, this does not work in ROS2 Humble because message_filters::Synchronizer internally
+    // always adds a callback with 9 parameters regardless of how many message parameters are actually used:
     //
     // - https://github.com/ros2/message_filters/blob/humble/include/message_filters/signal9.h#L169-L281
     //
@@ -237,8 +238,9 @@ namespace sfg_rerun_bridge_core
 
             this->declare_parameter(
                 topic_parameter_name,
-                "The " + Derived::s_topic_parameter_names[index] + " topic " + this->get_identifier() + " will subscribe to.",
-                get_default_topic_name(index));
+                get_default_topic_name(index),
+                rcl_interfaces::msg::ParameterDescriptor()
+                    .set__description("The name of the topic to subscribe to. An empty string disables the subscriber."));
             declare_qos_parameters(index);
         };
 

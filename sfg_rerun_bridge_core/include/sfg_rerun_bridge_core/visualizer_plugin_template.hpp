@@ -26,7 +26,7 @@ namespace sfg_rerun_bridge_core
         virtual void declare_plugin_parameters();
 
         template <typename ValueType, typename MemberType>
-        auto declare_plugin_parameter(const std::string &name, const std::string &description, const ValueType &default_value, MemberType Derived::*member);
+        auto declare_plugin_parameter(MemberType Derived::*member, const std::string &name, const ValueType &default_value, rcl_interfaces::msg::ParameterDescriptor descriptor = {});
 
     private:
         class DeclaringParametersGuard

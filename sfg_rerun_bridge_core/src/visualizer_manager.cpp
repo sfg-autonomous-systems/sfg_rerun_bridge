@@ -22,21 +22,21 @@ namespace sfg_rerun_bridge_core
         m_node = node;
 
         m_node->declare_parameter(
-            tf_reference_frame_id_parameter_name,
+            constants::tf_reference_frame_id_parameter_name,
             "map",
             rcl_interfaces::msg::ParameterDescriptor()
                 .set__dynamic_typing(true)
                 .set__description("The reference frame to use for logging. Sensor data will be transformed into this frame before being logged."));
 
         m_node->declare_parameter(
-            tf_lookup_timeout_parameter_name,
+            constants::tf_lookup_timeout_parameter_name,
             0.1,
             rcl_interfaces::msg::ParameterDescriptor()
                 .set__dynamic_typing(true)
                 .set__description("The timeout duration for transform lookups."));
 
         m_node->declare_parameter(
-            sync_policy_queue_size_parameter_name,
+            constants::sync_policy_queue_size_parameter_name,
             10,
             rcl_interfaces::msg::ParameterDescriptor()
                 .set__dynamic_typing(true)
@@ -45,9 +45,9 @@ namespace sfg_rerun_bridge_core
 
     VisualizerManager::~VisualizerManager()
     {
-        m_node->undeclare_parameter(tf_reference_frame_id_parameter_name);
-        m_node->undeclare_parameter(tf_lookup_timeout_parameter_name);
-        m_node->undeclare_parameter(sync_policy_queue_size_parameter_name);
+        m_node->undeclare_parameter(constants::tf_reference_frame_id_parameter_name);
+        m_node->undeclare_parameter(constants::tf_lookup_timeout_parameter_name);
+        m_node->undeclare_parameter(constants::sync_policy_queue_size_parameter_name);
     }
 
     void VisualizerManager::destroy(const std::string &identifier)

@@ -50,6 +50,7 @@ namespace sfg_rerun_bridge_core
 
     private:
         virtual void initialize(
+            const std::string &plugin_name,
             const std::string &identifier,
             rerun::RecordingStream *recording_stream,
             rclcpp::Node *node,
@@ -64,11 +65,12 @@ namespace sfg_rerun_bridge_core
         const std::string &get_identifier() const;
 
         template <typename ValueType>
-        rclcpp::ParameterValue declare_parameter(const std::string &name, const std::string &description, const ValueType &default_value);
+        rclcpp::ParameterValue declare_parameter(const std::string &name, const ValueType &default_value, rcl_interfaces::msg::ParameterDescriptor descriptor = {});
         void undeclare_parameter(const std::string &name);
         rclcpp::Parameter get_parameter(const std::string &name) const;
 
         // ROS parameters
+        std::string m_plugin_name;
         std::string m_identifier;
         std::string m_entity_base_path;
 

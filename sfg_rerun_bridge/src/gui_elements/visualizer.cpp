@@ -1,14 +1,16 @@
-#include "sfg_rerun_bridge/gui_elements/visualizer_gui_element.hpp"
+#include "sfg_rerun_bridge/gui_elements/visualizer.hpp"
 
+#include "sfg_rerun_bridge/gui_elements/ros_parameters/parameter_factory.hpp"
 #include "sfg_rerun_bridge_core/parameter_utils.hpp"
 #include "sfg_rerun_bridge_core/constants.hpp"
+#include "sfg_utils/cpp_utils.hpp"
 
 #include <imgui.h>
 #include <misc/cpp/imgui_stdlib.h>
 
 namespace sfg_rerun_bridge::gui_elements
 {
-    VisualizerGuiElement::VisualizerGuiElement(
+    Visualizer::Visualizer(
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         const std::string &identifier) : m_node(node),
@@ -25,7 +27,7 @@ namespace sfg_rerun_bridge::gui_elements
         for (const auto &[name, parameter] : parameters)
         {
             auto *current = &m_root;
-            auto segments = split_string(name, '.');
+            auto segments = sfg_utils::cpp_utils::split_string(name, '.');
 
             for (size_t index = 0; index < segments.size(); index++)
             {
@@ -35,12 +37,12 @@ namespace sfg_rerun_bridge::gui_elements
                 {
                     continue;
                 }
-                current->m_parameter.emplace(m_node, parameter_event_handler, parameter.get_name(), name);
+                current->m_parameter = gui_elements::ros_parameters::ParameterFactory::create(m_node, parameter_event_handler, parameter, name);
             }
         }
     }
 
-    void VisualizerGuiElement::render_internal()
+    void Visualizer::render_internal()
     {
         if (ImGui::TreeNodeEx(m_identifier.c_str()))
         {
@@ -52,7 +54,7 @@ namespace sfg_rerun_bridge::gui_elements
         }
     }
 
-    void VisualizerGuiElement::render_node(const std::string &name, VisualizerGuiElement::Node &node)
+    void Visualizer::render_node(const std::string &name, Visualizer::Node &node)
     {
         // We are rendering some internal node.
         if (!node.m_children.empty())
@@ -68,23 +70,6 @@ namespace sfg_rerun_bridge::gui_elements
             return;
         }
 
-        node.m_parameter.value().render();
-    }
-
-    std::vector<std::string> VisualizerGuiElement::split_string(const std::string &str, char delimiter)
-    {
-        std::vector<std::string> tokens;
-        std::string_view view(str);
-        size_t start = 0;
-        size_t end;
-
-        while ((end = view.find(delimiter, start)) != std::string_view::npos)
-        {
-            tokens.emplace_back(view.substr(start, end - start));
-            start = end + 1;
-        }
-        tokens.emplace_back(view.substr(start));
-
-        return tokens;
+        node.m_parameter->render();
     }
 }

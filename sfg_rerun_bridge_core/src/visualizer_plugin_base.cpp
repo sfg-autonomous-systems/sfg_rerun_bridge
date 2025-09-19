@@ -18,8 +18,8 @@ namespace sfg_rerun_bridge_core
         double tf_lookup_timeout;
 
         {
-            tf_reference_frame_id = get_parameter(tf_reference_frame_id_parameter_name).as_string();
-            tf_lookup_timeout = get_parameter(tf_lookup_timeout_parameter_name).as_double();
+            tf_reference_frame_id = get_parameter(constants::tf_reference_frame_id_parameter_name).as_string();
+            tf_lookup_timeout = get_parameter(constants::tf_lookup_timeout_parameter_name).as_double();
         }
 
         if (reference_frame_id != "")
@@ -49,6 +49,7 @@ namespace sfg_rerun_bridge_core
     }
 
     void VisualizerPluginBase::initialize(
+        const std::string &plugin_name,
         const std::string &identifier,
         rerun::RecordingStream *recording_stream,
         rclcpp::Node *node,
@@ -56,11 +57,12 @@ namespace sfg_rerun_bridge_core
         tf2_ros::Buffer *tf_buffer,
         const std::map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
-        if (!std::regex_match(identifier, std::regex(identifier_regex)))
+        if (!std::regex_match(identifier, std::regex(constants::identifier_regex)))
         {
-            throw std::invalid_argument("The identifier '" + identifier + "' is invalid. It has to match the regex '" + identifier_regex + "'.");
+            throw std::invalid_argument("The identifier '" + identifier + "' is invalid. It has to match the regex '" + constants::identifier_regex + "'.");
         }
 
+        m_plugin_name = plugin_name;
         m_identifier = identifier;
         m_recording_stream = recording_stream;
         m_node = node;
@@ -98,15 +100,24 @@ namespace sfg_rerun_bridge_core
     void VisualizerPluginBase::declare_parameters()
     {
         m_entity_base_path = declare_parameter(
-                                 entity_base_path_parameter_suffix,
-                                 "Entity base path used for logging to Rerun.",
-                                 get_identifier())
+                                 constants::entity_base_path_parameter_suffix,
+                                 get_identifier(),
+                                 rcl_interfaces::msg::ParameterDescriptor()
+                                     .set__description("The entity base path used for logging to Rerun."))
                                  .get<std::string>();
+
+        // Sadly we cannot make this parameter read-only because ROS2 Humble doesn't support undeclaring read-only parameters.
+        m_plugin_name = declare_parameter(
+                            constants::plugin_name_parameter_suffix,
+                            m_plugin_name,
+                            rcl_interfaces::msg::ParameterDescriptor()
+                                .set__description("The name of the plugin. Do not change this value."))
+                            .get<std::string>();
     }
 
     void VisualizerPluginBase::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
-        if (parameter.get_name() == get_parameter_name(entity_base_path_parameter_suffix))
+        if (parameter.get_name() == get_parameter_name(constants::entity_base_path_parameter_suffix))
         {
             m_entity_base_path = parameter.as_string();
         }

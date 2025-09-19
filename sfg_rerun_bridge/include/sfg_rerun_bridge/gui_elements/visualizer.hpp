@@ -2,14 +2,14 @@
 
 #include <rclcpp/rclcpp.hpp>
 
-#include "sfg_rerun_bridge/gui_elements/ros_parameter_gui_element.hpp"
+#include "sfg_rerun_bridge/gui_elements/gui_element.hpp"
 
 namespace sfg_rerun_bridge::gui_elements
 {
-    class VisualizerGuiElement : public GuiElement
+    class Visualizer : public GuiElement
     {
     public:
-        VisualizerGuiElement(
+        Visualizer(
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             const std::string &identifier);
@@ -20,12 +20,11 @@ namespace sfg_rerun_bridge::gui_elements
     private:
         struct Node
         {
-            std::optional<RosParameterGuiElement> m_parameter;
+            std::unique_ptr<GuiElement> m_parameter;
             std::map<std::string, Node> m_children;
         };
 
-        void render_node(const std::string &name, VisualizerGuiElement::Node &node);
-        std::vector<std::string> split_string(const std::string &str, char delimiter);
+        void render_node(const std::string &name, Visualizer::Node &node);
 
         rclcpp::Node *m_node;
         std::string m_identifier;
