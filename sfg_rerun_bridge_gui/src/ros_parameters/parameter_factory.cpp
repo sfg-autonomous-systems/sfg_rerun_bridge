@@ -1,14 +1,14 @@
-#include "sfg_rerun_bridge/gui_elements/ros_parameters/parameter_factory.hpp"
+#include "sfg_rerun_bridge_gui/ros_parameters/parameter_factory.hpp"
 
-#include "sfg_rerun_bridge/gui_elements/ros_parameters/bool_parameter.hpp"
-#include "sfg_rerun_bridge/gui_elements/ros_parameters/double_parameter.hpp"
-#include "sfg_rerun_bridge/gui_elements/ros_parameters/int_parameter.hpp"
-#include "sfg_rerun_bridge/gui_elements/ros_parameters/string_parameter.hpp"
-#include "sfg_rerun_bridge/gui_elements/ros_parameters/qos_reliability_parameter.hpp"
+#include "sfg_rerun_bridge_gui/ros_parameters/bool_parameter.hpp"
+#include "sfg_rerun_bridge_gui/ros_parameters/double_parameter.hpp"
+#include "sfg_rerun_bridge_gui/ros_parameters/int_parameter.hpp"
+#include "sfg_rerun_bridge_gui/ros_parameters/string_parameter.hpp"
+#include "sfg_rerun_bridge_gui/ros_parameters/qos_reliability_parameter.hpp"
 #include "sfg_rerun_bridge_core/constants.hpp"
 #include "sfg_utils/cpp_utils.hpp"
 
-namespace sfg_rerun_bridge::gui_elements::ros_parameters
+namespace sfg_rerun_bridge_gui::ros_parameters
 {
     std::unique_ptr<GuiElement> ParameterFactory::create(
         rclcpp::Node *node,

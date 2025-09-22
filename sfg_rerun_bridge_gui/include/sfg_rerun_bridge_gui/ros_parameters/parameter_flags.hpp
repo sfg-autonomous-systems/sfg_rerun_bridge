@@ -3,7 +3,7 @@
 #include <cctype>
 #include <magic_enum_flags.hpp>
 
-namespace sfg_rerun_bridge::gui_elements::ros_parameters
+namespace sfg_rerun_bridge_gui::ros_parameters
 {
     enum class ParameterFlags : std::uint64_t
     {
@@ -15,7 +15,7 @@ namespace sfg_rerun_bridge::gui_elements::ros_parameters
 }
 
 template <>
-struct magic_enum::customize::enum_range<sfg_rerun_bridge::gui_elements::ros_parameters::ParameterFlags>
+struct magic_enum::customize::enum_range<sfg_rerun_bridge_gui::ros_parameters::ParameterFlags>
 {
     static constexpr auto is_flags = true;
 };

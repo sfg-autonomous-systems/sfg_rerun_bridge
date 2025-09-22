@@ -3,9 +3,9 @@
 #include <rclcpp/rclcpp.hpp>
 #include <regex>
 
-#include "sfg_rerun_bridge/gui_elements/gui_element.hpp"
+#include "sfg_rerun_bridge_gui/gui_element.hpp"
 
-namespace sfg_rerun_bridge::gui_elements::ros_parameters
+namespace sfg_rerun_bridge_gui::ros_parameters
 {
     class ParameterFactory
     {

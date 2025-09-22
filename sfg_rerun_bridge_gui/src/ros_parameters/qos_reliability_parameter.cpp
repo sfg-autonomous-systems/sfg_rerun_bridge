@@ -1,8 +1,8 @@
-#include "sfg_rerun_bridge/gui_elements/ros_parameters/qos_reliability_parameter.hpp"
+#include "sfg_rerun_bridge_gui/ros_parameters/qos_reliability_parameter.hpp"
 
 #include <misc/cpp/imgui_stdlib.h>
 
-namespace sfg_rerun_bridge::gui_elements::ros_parameters
+namespace sfg_rerun_bridge_gui::ros_parameters
 {
     // These strings must be parsable by rclcpp::detail::apply_qos_overrides:
     // - https://github.com/ros2/rclcpp/blob/humble/rclcpp/include/rclcpp/detail/qos_parameters.hpp#L235-L273

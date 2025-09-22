@@ -1,6 +1,6 @@
-#include "sfg_rerun_bridge/gui_elements/visualizer.hpp"
+#include "sfg_rerun_bridge_gui/visualizer.hpp"
 
-#include "sfg_rerun_bridge/gui_elements/ros_parameters/parameter_factory.hpp"
+#include "sfg_rerun_bridge_gui/ros_parameters/parameter_factory.hpp"
 #include "sfg_rerun_bridge_core/parameter_utils.hpp"
 #include "sfg_rerun_bridge_core/constants.hpp"
 #include "sfg_utils/cpp_utils.hpp"
@@ -8,7 +8,7 @@
 #include <imgui.h>
 #include <misc/cpp/imgui_stdlib.h>
 
-namespace sfg_rerun_bridge::gui_elements
+namespace sfg_rerun_bridge_gui
 {
     Visualizer::Visualizer(
         rclcpp::Node *node,
@@ -37,7 +37,7 @@ namespace sfg_rerun_bridge::gui_elements
                 {
                     continue;
                 }
-                current->m_parameter = gui_elements::ros_parameters::ParameterFactory::create(m_node, parameter_event_handler, parameter, name);
+                current->m_parameter = ros_parameters::ParameterFactory::create(m_node, parameter_event_handler, parameter, name);
             }
         }
     }

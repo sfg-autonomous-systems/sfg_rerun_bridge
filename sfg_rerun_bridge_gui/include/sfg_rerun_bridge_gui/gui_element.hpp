@@ -1,8 +1,8 @@
 #pragma once
 
-#include <uuid.h>
+#include <string>
 
-namespace sfg_rerun_bridge::gui_elements
+namespace sfg_rerun_bridge_gui
 {
     class GuiElement
     {

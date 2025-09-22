@@ -3,14 +3,14 @@
 <package format="3">
   <name>sfg_rerun_bridge</name>
   <version>0.0.0</version>
-  <description>Frontend bridge for visualizing ROS2 messages in Rerun.</description>
+  <description>Frontend node for SFG Rerun bridge.</description>
   <maintainer email="constantin.blessing@hs-esslingen.de">Constantin Blessing</maintainer>
   <license>MIT</license>
 
-  <depend>magic_enum</depend>
   <depend>rclcpp</depend>
   <depend>rclcpp_components</depend>
   <depend>sfg_rerun_bridge_core</depend>
+  <depend>sfg_rerun_bridge_gui</depend>
   <depend>sfg_rerun_bridge_msgs</depend>
   <depend>sfg_utils</depend>
 

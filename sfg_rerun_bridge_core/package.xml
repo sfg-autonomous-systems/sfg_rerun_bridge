@@ -3,7 +3,7 @@
 <package format="3">
   <name>sfg_rerun_bridge_core</name>
   <version>0.0.0</version>
-  <description>Core extensible plugin framework for visualizing ROS2 messages in Rerun.</description>
+  <description>Core extensible plugin framework for SFG Rerun bridge.</description>
   <maintainer email="constantin.blessing@hs-esslingen.de">Constantin Blessing</maintainer>
   <license>MIT</license>
 

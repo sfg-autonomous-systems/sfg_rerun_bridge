@@ -1,6 +1,6 @@
-#include "sfg_rerun_bridge/gui_elements/ros_parameters/double_parameter.hpp"
+#include "sfg_rerun_bridge_gui/ros_parameters/double_parameter.hpp"
 
-namespace sfg_rerun_bridge::gui_elements::ros_parameters
+namespace sfg_rerun_bridge_gui::ros_parameters
 {
     bool DoubleParameter::render_value()
     {

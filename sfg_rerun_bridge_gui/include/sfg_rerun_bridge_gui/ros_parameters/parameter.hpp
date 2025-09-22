@@ -2,10 +2,10 @@
 
 #include <rclcpp/rclcpp.hpp>
 
-#include "sfg_rerun_bridge/gui_elements/gui_element.hpp"
-#include "sfg_rerun_bridge/gui_elements/ros_parameters/parameter_flags.hpp"
+#include "sfg_rerun_bridge_gui/gui_element.hpp"
+#include "sfg_rerun_bridge_gui/ros_parameters/parameter_flags.hpp"
 
-namespace sfg_rerun_bridge::gui_elements::ros_parameters
+namespace sfg_rerun_bridge_gui::ros_parameters
 {
     template <typename ValueType>
     class Parameter : public GuiElement
@@ -40,4 +40,4 @@ namespace sfg_rerun_bridge::gui_elements::ros_parameters
     };
 }
 
-#include "sfg_rerun_bridge/gui_elements/ros_parameters/parameter.tpp"
+#include "sfg_rerun_bridge_gui/ros_parameters/parameter.tpp"

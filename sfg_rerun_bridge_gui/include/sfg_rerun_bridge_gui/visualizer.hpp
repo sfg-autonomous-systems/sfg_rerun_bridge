@@ -2,9 +2,9 @@
 
 #include <rclcpp/rclcpp.hpp>
 
-#include "sfg_rerun_bridge/gui_elements/gui_element.hpp"
+#include "sfg_rerun_bridge_gui/gui_element.hpp"
 
-namespace sfg_rerun_bridge::gui_elements
+namespace sfg_rerun_bridge_gui
 {
     class Visualizer : public GuiElement
     {

@@ -1,8 +1,8 @@
-#include "sfg_rerun_bridge/gui_elements/ros_parameters/parameter.hpp"
+#include "sfg_rerun_bridge_gui/ros_parameters/parameter.hpp"
 
 #include <imgui.h>
 
-namespace sfg_rerun_bridge::gui_elements::ros_parameters
+namespace sfg_rerun_bridge_gui::ros_parameters
 {
     template <typename ValueType>
     Parameter<ValueType>::Parameter(
