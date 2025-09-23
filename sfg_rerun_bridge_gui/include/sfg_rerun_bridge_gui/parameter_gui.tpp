@@ -5,7 +5,8 @@
 namespace sfg_rerun_bridge_gui
 {
     template <typename ValueType>
-    ParameterGui<ValueType>::ParameterGui() : ParameterGuiBase() {}
+    ParameterGui<ValueType>::ParameterGui()
+        : ParameterGuiBase() {}
 
     template <typename ValueType>
     ParameterGui<ValueType>::~ParameterGui()

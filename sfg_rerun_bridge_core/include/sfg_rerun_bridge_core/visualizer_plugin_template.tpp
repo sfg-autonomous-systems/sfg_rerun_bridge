@@ -45,7 +45,8 @@ namespace sfg_rerun_bridge_core
     }
 
     template <typename Derived>
-    VisualizerPluginTemplate<Derived>::DeclaringParametersGuard::DeclaringParametersGuard(bool &flag) : m_flag(flag)
+    VisualizerPluginTemplate<Derived>::DeclaringParametersGuard::DeclaringParametersGuard(bool &flag)
+        : m_flag(flag)
     {
         m_flag = true;
     }

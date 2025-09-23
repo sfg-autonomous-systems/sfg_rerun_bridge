@@ -9,7 +9,8 @@ namespace sfg_rerun_bridge_core
     std::unique_ptr<pluginlib::ClassLoader<VisualizerPluginBase>> VisualizerManager::s_plugin_loader = nullptr;
     std::mutex VisualizerManager::s_mutex;
 
-    VisualizerManager::VisualizerManager(rclcpp::Node *node) : m_node(node)
+    VisualizerManager::VisualizerManager(rclcpp::Node *node)
+        : m_node(node)
     {
         if (!s_plugin_loader)
         {

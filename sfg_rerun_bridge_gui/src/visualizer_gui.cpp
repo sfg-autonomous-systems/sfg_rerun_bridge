@@ -13,8 +13,9 @@ namespace sfg_rerun_bridge_gui
     VisualizerGui::VisualizerGui(
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
-        const std::string &identifier) : m_node(node),
-                                         m_identifier(identifier)
+        const std::string &identifier)
+        : m_node(node),
+          m_identifier(identifier)
     {
         const auto prefix = sfg_rerun_bridge_core::get_visualizer_parameter_namespace(m_identifier);
         std::map<std::string, rclcpp::Parameter> parameters;
