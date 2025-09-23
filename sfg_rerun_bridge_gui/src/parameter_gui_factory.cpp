@@ -12,7 +12,8 @@ namespace sfg_rerun_bridge_gui
         {rclcpp::ParameterType::PARAMETER_INTEGER, "sfg_rerun_bridge_gui_plugins::IntParameterGui"},
         {rclcpp::ParameterType::PARAMETER_STRING, "sfg_rerun_bridge_gui_plugins::StringParameterGui"},
     };
-    const std::regex ParameterGuiFactory::s_gui_plugin_regex("gui_plugin:=([^ ]+)");
+    const std::regex ParameterGuiFactory::s_plugin_name_regex("plugin_name:=([^ ]+)");
+    const std::regex ParameterGuiFactory::s_plugin_flags_regex("plugin_flags:=([^ ]+)");
     std::unique_ptr<pluginlib::ClassLoader<ParameterGuiBase>> ParameterGuiFactory::s_plugin_loader = nullptr;
     std::mutex ParameterGuiFactory::s_mutex;
 
@@ -36,7 +37,7 @@ namespace sfg_rerun_bridge_gui
         // First check if a specific plugin was requested.
         std::smatch match;
 
-        if (std::regex_search(parameter_descriptor.additional_constraints, match, s_gui_plugin_regex) && match.size() == 2)
+        if (std::regex_search(parameter_descriptor.additional_constraints, match, s_plugin_name_regex) && match.size() == 2)
         {
             plugin_name = match[1];
         }
@@ -72,7 +73,15 @@ namespace sfg_rerun_bridge_gui
             instance = s_plugin_loader->createUniqueInstance("sfg_rerun_bridge_gui_plugins::UnsupportedParameterGui");
         }
 
-        instance->initialize(node, parameter_event_handler, parameter, display_name);
+        // Extract any flags that were specified in the parameter description.
+        ParameterGuiFlags flags = ParameterGuiFlags::None;
+
+        if (std::regex_search(parameter_descriptor.additional_constraints, match, s_plugin_flags_regex) && match.size() == 2)
+        {
+            flags = magic_enum::enum_cast<ParameterGuiFlags>(match[1].str()).value_or(ParameterGuiFlags::None);
+        }
+
+        instance->initialize(node, parameter_event_handler, parameter, display_name, flags);
         return std::unique_ptr<GuiElement>(dynamic_cast<GuiElement *>(instance.release()));
     }
 }

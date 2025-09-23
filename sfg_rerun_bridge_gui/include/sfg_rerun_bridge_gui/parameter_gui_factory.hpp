@@ -20,7 +20,8 @@ namespace sfg_rerun_bridge_gui
 
     private:
         static const std::unordered_map<rclcpp::ParameterType, std::string> s_default_plugins;
-        static const std::regex s_gui_plugin_regex;
+        static const std::regex s_plugin_name_regex;
+        static const std::regex s_plugin_flags_regex;
         static std::unique_ptr<pluginlib::ClassLoader<ParameterGuiBase>> s_plugin_loader;
         static std::mutex s_mutex;
     };
