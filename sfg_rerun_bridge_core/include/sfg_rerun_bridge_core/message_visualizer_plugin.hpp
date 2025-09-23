@@ -69,8 +69,8 @@ namespace sfg_rerun_bridge_core
         void declare_parameters_impl(std::index_sequence<Indices...>);
 
         static constexpr auto s_max_supported_msg_types = 9;
-        static constexpr auto s_qos_override_options = {rclcpp::QosPolicyKind::Reliability, rclcpp::QosPolicyKind::Durability, rclcpp::QosPolicyKind::History, rclcpp::QosPolicyKind::Depth};
         static constexpr auto s_is_single_message = (sizeof...(MsgTypes) == 1);
+        static const std::unordered_map<rclcpp::QosPolicyKind, rcl_interfaces::msg::ParameterDescriptor> s_qos_override_options;
 
         std::conditional_t<s_is_single_message, SingleSubscriberStorage, MultiSubscriberStorage> m_storage;
         std::unordered_map<std::string, std::function<void(const rclcpp::Parameter &)>> m_plugin_parameter_updaters;

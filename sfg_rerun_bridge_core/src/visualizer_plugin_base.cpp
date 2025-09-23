@@ -111,7 +111,8 @@ namespace sfg_rerun_bridge_core
                             constants::plugin_name_parameter_suffix,
                             m_plugin_name,
                             rcl_interfaces::msg::ParameterDescriptor()
-                                .set__description("The name of the plugin. Do not change this value."))
+                                .set__description("The name of the plugin. Do not change this value.")
+                                .set__additional_constraints("plugin_flags:=ReadOnly"))
                             .get<std::string>();
     }
 

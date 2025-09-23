@@ -8,6 +8,22 @@
 namespace sfg_rerun_bridge_core
 {
     template <typename Derived, typename... MsgTypes>
+    const std::unordered_map<rclcpp::QosPolicyKind, rcl_interfaces::msg::ParameterDescriptor> MessageVisualizerPlugin<Derived, MsgTypes...>::s_qos_override_options = {
+        {rclcpp::QosPolicyKind::Reliability, rcl_interfaces::msg::ParameterDescriptor()
+                                                 .set__description("The reliability policy to use for the subscription.")
+                                                 .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::QosReliabilityParameterGui")},
+        {rclcpp::QosPolicyKind::Durability, rcl_interfaces::msg::ParameterDescriptor()
+                                                .set__description("The durability policy to use for the subscription.")
+                                                .set__additional_constraints("")},
+        {rclcpp::QosPolicyKind::History, rcl_interfaces::msg::ParameterDescriptor()
+                                             .set__description("The history policy to use for the subscription.")
+                                             .set__additional_constraints("")},
+        {rclcpp::QosPolicyKind::Depth, rcl_interfaces::msg::ParameterDescriptor()
+                                           .set__description("The depth of the subscription's message queue.")
+                                           .set__additional_constraints("")},
+    };
+
+    template <typename Derived, typename... MsgTypes>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize(
         const std::string &plugin_name,
         const std::string &identifier,
@@ -113,7 +129,7 @@ namespace sfg_rerun_bridge_core
     {
         auto qos = rclcpp::SystemDefaultsQoS();
 
-        for (const auto &policy : s_qos_override_options)
+        for (const auto &[policy, descriptor] : s_qos_override_options)
         {
             const auto parameter_name = get_topic_parameter_sub_namespace(index) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
             const auto parameter_value = this->get_parameter(parameter_name).get_parameter_value();
@@ -128,11 +144,10 @@ namespace sfg_rerun_bridge_core
     {
         auto qos = rclcpp::SystemDefaultsQoS();
 
-        for (const auto &policy : s_qos_override_options)
+        for (const auto &[policy, descriptor] : s_qos_override_options)
         {
             const auto parameter_name = get_topic_parameter_sub_namespace(index) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
-            // ToDo: Declare parameter with a description.
-            this->declare_parameter(parameter_name, rclcpp::detail::get_default_qos_param_value(policy, qos), rcl_interfaces::msg::ParameterDescriptor());
+            this->declare_parameter(parameter_name, rclcpp::detail::get_default_qos_param_value(policy, qos), descriptor);
         }
     }
 
