@@ -38,7 +38,7 @@ namespace sfg_rerun_bridge_gui
                 {
                     continue;
                 }
-                current->m_parameter = ParameterGuiFactory::create(m_node, parameter_event_handler, parameter, name);
+                current->m_parameter = ParameterGuiFactory::create(m_node, parameter_event_handler, parameter, segments[index]);
             }
         }
     }
