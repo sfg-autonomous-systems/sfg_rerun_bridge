@@ -11,6 +11,10 @@
         base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
         <description></description>
     </class>
+    <class type="sfg_rerun_bridge_gui_plugins::QosReliabilityParameterGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
+        <description></description>
+    </class>
     <class type="sfg_rerun_bridge_gui_plugins::StringParameterGui"
         base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
         <description></description>
