@@ -69,7 +69,6 @@ namespace sfg_rerun_bridge_core
         void declare_parameters_impl(std::index_sequence<Indices...>);
 
         static constexpr auto s_max_supported_msg_types = 9;
-        static constexpr auto s_topic_name_parameter_name_suffix = ".name";
         static constexpr auto s_qos_override_options = {rclcpp::QosPolicyKind::Reliability, rclcpp::QosPolicyKind::Durability, rclcpp::QosPolicyKind::History, rclcpp::QosPolicyKind::Depth};
         static constexpr auto s_is_single_message = (sizeof...(MsgTypes) == 1);
 

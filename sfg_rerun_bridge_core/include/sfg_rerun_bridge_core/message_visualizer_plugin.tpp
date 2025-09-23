@@ -167,7 +167,7 @@ namespace sfg_rerun_bridge_core
     template <size_t Index>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_subscriber()
     {
-        const auto topic_parameter_name = get_topic_parameter_sub_namespace(Index) + s_topic_name_parameter_name_suffix;
+        const auto topic_parameter_name = get_topic_parameter_sub_namespace(Index) + constants::topic_name_parameter_name_suffix;
         const auto topic_name = this->get_parameter(topic_parameter_name).as_string();
         const auto qos = get_qos(Index);
 
@@ -234,7 +234,7 @@ namespace sfg_rerun_bridge_core
     {
         auto function = [&](size_t index)
         {
-            auto topic_parameter_name = get_topic_parameter_sub_namespace(index) + s_topic_name_parameter_name_suffix;
+            auto topic_parameter_name = get_topic_parameter_sub_namespace(index) + constants::topic_name_parameter_name_suffix;
 
             this->declare_parameter(
                 topic_parameter_name,

@@ -14,6 +14,7 @@ namespace sfg_rerun_bridge_core::constants
     constexpr auto entity_base_path_parameter_suffix = ".entity_base_path";
     constexpr auto frequency_parameter_suffix = ".frequency";
     constexpr auto topic_parameters_sub_namespace = ".topics";
+    constexpr auto topic_name_parameter_name_suffix = ".name";
 
     constexpr auto identifier_regex = "[a-z][a-z0-9_]*";
     constexpr auto plugin_parameter_name_regex = "[a-z][a-z0-9_\\.]*";
