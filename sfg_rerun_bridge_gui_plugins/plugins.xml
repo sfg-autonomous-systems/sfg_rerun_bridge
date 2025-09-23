@@ -1,0 +1,22 @@
+<library path="sfg_rerun_bridge_gui_plugins">
+    <class type="sfg_rerun_bridge_gui_plugins::BoolParameterGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
+        <description></description>
+    </class>
+    <class type="sfg_rerun_bridge_gui_plugins::DoubleParameterGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
+        <description></description>
+    </class>
+    <class type="sfg_rerun_bridge_gui_plugins::IntParameterGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
+        <description></description>
+    </class>
+    <class type="sfg_rerun_bridge_gui_plugins::StringParameterGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
+        <description></description>
+    </class>
+    <class type="sfg_rerun_bridge_gui_plugins::UnsupportedParameterGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
+        <description></description>
+    </class>
+</library>

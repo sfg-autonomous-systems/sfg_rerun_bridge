@@ -15,7 +15,7 @@ namespace sfg_rerun_bridge_core
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         tf2_ros::Buffer *tf_buffer,
-        const std::map<std::string, rclcpp::ParameterValue> &initial_parameters)
+        const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
         static_assert(
             std::is_same_v<decltype(Derived::s_topic_parameter_names), const std::array<std::string, sizeof...(MsgTypes)>>,
@@ -51,7 +51,7 @@ namespace sfg_rerun_bridge_core
                 [&](auto &...subscribers)
                 {
                     // Make the queue size configurable via a global parameter.
-                    return std::make_shared<typename MultiSubscriberStorage::Synchronizer>(
+                    return std::make_unique<typename MultiSubscriberStorage::Synchronizer>(
                         typename MultiSubscriberStorage::SyncPolicy(
                             this->get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()),
                         subscribers...);
@@ -91,7 +91,7 @@ namespace sfg_rerun_bridge_core
                 1000,
                 "%s '%s' failed to visualize message: %s",
                 typeid(Derived).name(),
-                this->get_identifier(),
+                this->get_identifier().c_str(),
                 exception.what());
         }
     }
@@ -103,7 +103,7 @@ namespace sfg_rerun_bridge_core
     }
 
     template <typename Derived, typename... MsgTypes>
-    std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_default_topic_name(size_t index) const
+    std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_default_topic_name(size_t) const
     {
         return "";
     }
@@ -131,8 +131,8 @@ namespace sfg_rerun_bridge_core
         for (const auto &policy : s_qos_override_options)
         {
             const auto parameter_name = get_topic_parameter_sub_namespace(index) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
-            // ToDo: Actual have a description instead of an empty string.
-            this->declare_parameter(parameter_name, rclcpp::detail::get_default_qos_param_value(policy, qos));
+            // ToDo: Declare parameter with a description.
+            this->declare_parameter(parameter_name, rclcpp::detail::get_default_qos_param_value(policy, qos), rcl_interfaces::msg::ParameterDescriptor());
         }
     }
 

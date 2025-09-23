@@ -13,10 +13,11 @@ cmake_policy(SET CMP0072 NEW)
 find_package(ament_cmake REQUIRED)
 find_package(magic_enum CONFIG REQUIRED)
 find_package(OpenGL REQUIRED)
+find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(SDL2 REQUIRED)
 find_package(sfg_rerun_bridge_core REQUIRED)
 find_package(sfg_utils REQUIRED)
-find_package(SDL2 REQUIRED)
 
 find_library(UUID_LIBRARY NAMES uuid)
 
@@ -29,6 +30,7 @@ FetchContent_Declare(
   imgui
   GIT_REPOSITORY "https://github.com/ocornut/imgui.git"
   GIT_TAG "v${IMGUI_VERSION}"
+  GIT_SHALLOW TRUE
 )
 FetchContent_Populate(imgui)
 add_library(imgui STATIC
@@ -91,6 +93,7 @@ FetchContent_Declare(
   stduuid
   GIT_REPOSITORY "https://github.com/mariusbancila/stduuid.git"
   GIT_TAG v1.2.3
+  GIT_SHALLOW TRUE
 )
 FetchContent_MakeAvailable(stduuid)
 target_compile_definitions(stduuid INTERFACE UUID_SYSTEM_GENERATOR)
@@ -101,14 +104,12 @@ target_compile_definitions(stduuid INTERFACE UUID_SYSTEM_GENERATOR)
 sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
   "src/gui_element.cpp"
-  "src/visualizer.cpp"
-  "src/ros_parameters/bool_parameter.cpp"
-  "src/ros_parameters/double_parameter.cpp"
-  "src/ros_parameters/int_parameter.cpp"
-  "src/ros_parameters/parameter_factory.cpp"
-  "src/ros_parameters/qos_reliability_parameter.cpp"
-  "src/ros_parameters/string_parameter.cpp"
+  "src/visualizer_gui.cpp"
+  "src/visualizer_manager_gui_base.cpp"
+  "src/visualizer_manager_gui.cpp"
+  "src/parameter_gui_factory.cpp"
   AMENT_DEPENDENCIES
+  pluginlib
   rclcpp
   sfg_rerun_bridge_core
   sfg_utils
@@ -122,6 +123,7 @@ sfg_utils__add_library("${PROJECT_NAME}"
   EXPORT_DEPENDENCIES
   imgui
   magic_enum
+  sfg_rerun_bridge_core
   ADDITIONAL_INSTALL_TARGETS
   imgui
 )

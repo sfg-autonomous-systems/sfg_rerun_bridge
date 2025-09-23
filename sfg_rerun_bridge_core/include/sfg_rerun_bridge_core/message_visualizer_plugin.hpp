@@ -30,7 +30,7 @@ namespace sfg_rerun_bridge_core
             using SyncPolicy = message_filters::sync_policies::ApproximateTime<MsgTypes...>;
             using Synchronizer = message_filters::Synchronizer<SyncPolicy>;
             std::tuple<message_filters::Subscriber<MsgTypes>...> m_subscribers;
-            std::shared_ptr<Synchronizer> m_synchronizer;
+            std::unique_ptr<Synchronizer> m_synchronizer;
         };
 
         void initialize(
@@ -40,7 +40,7 @@ namespace sfg_rerun_bridge_core
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             tf2_ros::Buffer *tf_buffer,
-            const std::map<std::string, rclcpp::ParameterValue> &initial_parameters) override;
+            const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters) override;
         void declare_parameters() override;
         void parameter_changed_callback(const rclcpp::Parameter &parameter) override;
 
@@ -74,7 +74,7 @@ namespace sfg_rerun_bridge_core
         static constexpr auto s_is_single_message = (sizeof...(MsgTypes) == 1);
 
         std::conditional_t<s_is_single_message, SingleSubscriberStorage, MultiSubscriberStorage> m_storage;
-        std::map<std::string, std::function<void(const rclcpp::Parameter &)>> m_plugin_parameter_updaters;
+        std::unordered_map<std::string, std::function<void(const rclcpp::Parameter &)>> m_plugin_parameter_updaters;
     };
 }
 

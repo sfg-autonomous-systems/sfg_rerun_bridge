@@ -4,6 +4,7 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include "sfg_rerun_bridge_core/visualizer.hpp"
+#include "sfg_rerun_bridge_core/visualizer_manager_observer.hpp"
 
 namespace sfg_rerun_bridge_core
 {
@@ -24,19 +25,23 @@ namespace sfg_rerun_bridge_core
         VisualizerManager &operator=(VisualizerManager &&) = default;
 
         template <typename... Args>
-        Visualizer *create(const std::string &plugin_name, const std::string &identifier, Args &&...args);
+        Visualizer *add(const std::string &plugin_name, const std::string &identifier, Args &&...args);
 
-        void destroy(const std::string &identifier);
-
-        std::vector<std::string> get_active() const;
+        void remove(const std::string &identifier);
+        std::vector<std::string> get_active();
         std::vector<VisualizerInfo> get_available();
+
+        void add_observer(IVisualizerManagerObserver *observer);
+        void remove_observer(IVisualizerManagerObserver *observer);
 
     private:
         static std::unique_ptr<pluginlib::ClassLoader<VisualizerPluginBase>> s_plugin_loader;
         static std::mutex s_mutex;
 
-        std::map<std::string, std::unique_ptr<Visualizer>> m_visualizers;
+        std::mutex m_mutex;
         rclcpp::Node *m_node;
+        std::unordered_map<std::string, std::unique_ptr<Visualizer>> m_visualizers;
+        std::vector<IVisualizerManagerObserver *> m_observers;
     };
 }
 

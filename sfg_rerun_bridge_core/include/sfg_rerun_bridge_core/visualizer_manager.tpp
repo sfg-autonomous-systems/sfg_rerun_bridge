@@ -3,8 +3,10 @@
 namespace sfg_rerun_bridge_core
 {
     template <typename... Args>
-    Visualizer *VisualizerManager::create(const std::string &plugin_name, const std::string &identifier, Args &&...args)
+    Visualizer *VisualizerManager::add(const std::string &plugin_name, const std::string &identifier, Args &&...args)
     {
+        std::lock_guard lock(m_mutex);
+
         if (m_visualizers.find(identifier) != m_visualizers.end())
         {
             throw std::runtime_error("A visualizer with identifier '" + identifier + "' already exists.");
@@ -23,6 +25,11 @@ namespace sfg_rerun_bridge_core
         }
 
         m_visualizers.emplace(identifier, std::unique_ptr<Visualizer>(new Visualizer(std::move(plugin), plugin_name, identifier, std::forward<Args>(args)...)));
+
+        for (auto *observer : m_observers)
+        {
+            observer->add_visualizer_callback(identifier);
+        }
         return m_visualizers[identifier].get();
     }
 }

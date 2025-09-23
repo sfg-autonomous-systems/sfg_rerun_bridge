@@ -56,7 +56,7 @@ namespace sfg_rerun_bridge_core
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             tf2_ros::Buffer *tf_buffer,
-            const std::map<std::string, rclcpp::ParameterValue> &initial_parameters = {});
+            const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters = {});
         virtual void cleanup();
         virtual void declare_parameters();
         virtual void parameter_changed_callback(const rclcpp::Parameter &parameter);
@@ -79,7 +79,7 @@ namespace sfg_rerun_bridge_core
         rclcpp::ParameterEventHandler *m_parameter_event_handler;
         rclcpp::ParameterEventCallbackHandle::SharedPtr m_parameter_event_callback_handle;
         tf2_ros::Buffer *m_tf_buffer;
-        std::map<std::string, rclcpp::ParameterValue> m_initial_parameters;
+        std::unordered_map<std::string, rclcpp::ParameterValue> m_initial_parameters;
         std::vector<std::string> m_declared_local_parameters;
     };
 }

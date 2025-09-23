@@ -9,7 +9,7 @@ namespace sfg_rerun_bridge_core
     std::unique_ptr<pluginlib::ClassLoader<VisualizerPluginBase>> VisualizerManager::s_plugin_loader = nullptr;
     std::mutex VisualizerManager::s_mutex;
 
-    VisualizerManager::VisualizerManager(rclcpp::Node *node)
+    VisualizerManager::VisualizerManager(rclcpp::Node *node) : m_node(node)
     {
         if (!s_plugin_loader)
         {
@@ -18,8 +18,6 @@ namespace sfg_rerun_bridge_core
                 STRINGIFY(sfg_rerun_bridge_core),
                 STRINGIFY(sfg_rerun_bridge_core::VisualizerPluginBase));
         }
-
-        m_node = node;
 
         m_node->declare_parameter(
             constants::tf_reference_frame_id_parameter_name,
@@ -50,12 +48,18 @@ namespace sfg_rerun_bridge_core
         m_node->undeclare_parameter(constants::sync_policy_queue_size_parameter_name);
     }
 
-    void VisualizerManager::destroy(const std::string &identifier)
+    void VisualizerManager::remove(const std::string &identifier)
     {
+        std::lock_guard lock(m_mutex);
         auto iterator = m_visualizers.find(identifier);
 
         if (iterator != m_visualizers.end())
         {
+            for (auto *observer : m_observers)
+            {
+                observer->remove_visualizer_callback(identifier);
+            }
+
             m_visualizers.erase(iterator);
         }
         else
@@ -64,8 +68,9 @@ namespace sfg_rerun_bridge_core
         }
     }
 
-    std::vector<std::string> VisualizerManager::get_active() const
+    std::vector<std::string> VisualizerManager::get_active()
     {
+        std::lock_guard lock(m_mutex);
         std::vector<std::string> identifiers;
 
         for (const auto &[id, visualizer] : m_visualizers)
@@ -77,8 +82,8 @@ namespace sfg_rerun_bridge_core
 
     std::vector<VisualizerManager::VisualizerInfo> VisualizerManager::get_available()
     {
+        std::lock_guard lock(m_mutex);
         std::vector<VisualizerInfo> available;
-        std::lock_guard lock(s_mutex);
 
         for (const auto &plugin_name : s_plugin_loader->getDeclaredClasses())
         {
@@ -86,6 +91,27 @@ namespace sfg_rerun_bridge_core
             available.push_back(VisualizerInfo{plugin_name, plugin_description});
         }
         return available;
+    }
+
+    void VisualizerManager::add_observer(IVisualizerManagerObserver *observer)
+    {
+        std::lock_guard lock(m_mutex);
+
+        if (std::find(m_observers.begin(), m_observers.end(), observer) == m_observers.end())
+        {
+            m_observers.push_back(observer);
+        }
+    }
+
+    void VisualizerManager::remove_observer(IVisualizerManagerObserver *observer)
+    {
+        std::lock_guard lock(m_mutex);
+        auto iterator = std::remove(m_observers.begin(), m_observers.end(), observer);
+
+        if (iterator != m_observers.end())
+        {
+            m_observers.erase(iterator, m_observers.end());
+        }
     }
 }
 

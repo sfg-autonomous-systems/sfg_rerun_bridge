@@ -21,11 +21,10 @@ find_package(sfg_utils REQUIRED)
 # ########################################################################################################
 # Add nodes and libraries.                                                                               #
 # ########################################################################################################
-sfg_utils__add_component("bridge" "${PROJECT_NAME}::Bridge"
+sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
   SOURCES
-  "src/bridge_component.cpp"
-  "src/bridge_gui.cpp"
-  "src/bridge.cpp"
+  "src/rerun_bridge_component.cpp"
+  "src/rerun_bridge.cpp"
   AMENT_DEPENDENCIES
   rclcpp
   rclcpp_components

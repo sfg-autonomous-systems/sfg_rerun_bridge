@@ -1,0 +1,21 @@
+#pragma once
+
+#include <cctype>
+#include <magic_enum_flags.hpp>
+
+namespace sfg_rerun_bridge_gui
+{
+    enum class ParameterGuiFlags : std::uint64_t
+    {
+        ReadOnly = 1 << 0,
+
+        None = 0,
+        All = ReadOnly
+    };
+}
+
+template <>
+struct magic_enum::customize::enum_range<sfg_rerun_bridge_gui::ParameterGuiFlags>
+{
+    static constexpr auto is_flags = true;
+};

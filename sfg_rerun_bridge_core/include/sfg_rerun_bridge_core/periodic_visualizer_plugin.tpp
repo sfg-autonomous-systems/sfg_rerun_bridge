@@ -10,7 +10,7 @@ namespace sfg_rerun_bridge_core
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         tf2_ros::Buffer *tf_buffer,
-        const std::map<std::string, rclcpp::ParameterValue> &initial_parameters)
+        const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
         VisualizerPluginTemplate<Derived>::initialize(
             plugin_name,
