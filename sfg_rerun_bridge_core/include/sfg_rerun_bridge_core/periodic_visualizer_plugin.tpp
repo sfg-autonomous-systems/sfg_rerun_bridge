@@ -3,7 +3,7 @@
 namespace sfg_rerun_bridge_core
 {
     template <typename Derived>
-    void PeriodicVisualizerPlugin<Derived>::initialize(
+    void PeriodicVisualizerPlugin<Derived>::initialize_internal(
         const std::string &plugin_name,
         const std::string &identifier,
         rerun::RecordingStream *recording_stream,
@@ -12,7 +12,7 @@ namespace sfg_rerun_bridge_core
         tf2_ros::Buffer *tf_buffer,
         const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
-        VisualizerPluginTemplate<Derived>::initialize(
+        VisualizerPluginTemplate<Derived>::initialize_internal(
             plugin_name,
             identifier,
             recording_stream,

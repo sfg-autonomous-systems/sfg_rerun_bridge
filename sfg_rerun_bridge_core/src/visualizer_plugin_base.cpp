@@ -48,7 +48,7 @@ namespace sfg_rerun_bridge_core
         m_recording_stream->set_time_timestamp("timestamp", std::chrono::time_point<std::chrono::nanoseconds>(std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanosecs)));
     }
 
-    void VisualizerPluginBase::initialize(
+    void VisualizerPluginBase::initialize_internal(
         const std::string &plugin_name,
         const std::string &identifier,
         rerun::RecordingStream *recording_stream,

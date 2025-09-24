@@ -33,7 +33,7 @@ namespace sfg_rerun_bridge_core
             std::unique_ptr<Synchronizer> m_synchronizer;
         };
 
-        void initialize(
+        void initialize_internal(
             const std::string &plugin_name,
             const std::string &identifier,
             rerun::RecordingStream *recording_stream,

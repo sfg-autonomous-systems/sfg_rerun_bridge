@@ -6,6 +6,6 @@ namespace sfg_rerun_bridge_core
     Visualizer::Visualizer(pluginlib::UniquePtr<VisualizerPluginBase> implementation, Args &&...args)
         : m_implementation(std::move(implementation))
     {
-        m_implementation->initialize(std::forward<Args>(args)...);
+        m_implementation->initialize_internal(std::forward<Args>(args)...);
     }
 }

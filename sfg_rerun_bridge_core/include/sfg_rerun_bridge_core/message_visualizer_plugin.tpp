@@ -24,7 +24,7 @@ namespace sfg_rerun_bridge_core
     };
 
     template <typename Derived, typename... MsgTypes>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize(
+    void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_internal(
         const std::string &plugin_name,
         const std::string &identifier,
         rerun::RecordingStream *recording_stream,
@@ -50,7 +50,7 @@ namespace sfg_rerun_bridge_core
             }
         }
 
-        VisualizerPluginTemplate<Derived>::initialize(
+        VisualizerPluginTemplate<Derived>::initialize_internal(
             plugin_name,
             identifier,
             recording_stream,

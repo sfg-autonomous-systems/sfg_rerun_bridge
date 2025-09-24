@@ -49,7 +49,7 @@ namespace sfg_rerun_bridge_core
         void rerun_log(Args &&...args) const;
 
     private:
-        virtual void initialize(
+        virtual void initialize_internal(
             const std::string &plugin_name,
             const std::string &identifier,
             rerun::RecordingStream *recording_stream,

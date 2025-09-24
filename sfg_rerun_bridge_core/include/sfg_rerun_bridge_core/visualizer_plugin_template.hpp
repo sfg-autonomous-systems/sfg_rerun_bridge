@@ -39,7 +39,7 @@ namespace sfg_rerun_bridge_core
             bool &m_flag;
         };
 
-        void cleanup() override;
+        void cleanup() override final;
         void declare_parameters() override;
         void parameter_changed_callback(const rclcpp::Parameter &parameter) override;
 
