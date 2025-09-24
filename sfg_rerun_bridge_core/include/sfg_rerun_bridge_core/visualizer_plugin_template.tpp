@@ -68,8 +68,21 @@ namespace sfg_rerun_bridge_core
     void VisualizerPluginTemplate<Derived>::declare_parameters()
     {
         VisualizerPluginBase::declare_parameters();
-        auto guard = DeclaringParametersGuard(m_declaring_plugin_parameters);
-        declare_plugin_parameters();
+
+        try
+        {
+            auto guard = DeclaringParametersGuard(m_declaring_plugin_parameters);
+            declare_plugin_parameters();
+        }
+        catch (const std::exception &exception)
+        {
+            RCLCPP_ERROR(
+                m_node->get_logger(),
+                "Visualizer '%s' of type '%s' threw an exception while declaring plugin parameters: %s",
+                get_identifier().c_str(),
+                m_plugin_name.c_str(),
+                exception.what());
+        }
     }
 
     template <typename Derived>

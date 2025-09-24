@@ -21,13 +21,11 @@ namespace sfg_rerun_bridge_core
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             tf2_ros::Buffer *tf_buffer,
-            const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters) override;
-        void declare_parameters() override;
-        void parameter_changed_callback(const rclcpp::Parameter &parameter) override;
+            const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters) override final;
+        void declare_parameters() override final;
+        void parameter_changed_callback(const rclcpp::Parameter &parameter) override final;
         void initialize_timer();
-
-        template <typename... Args>
-        void invoke_callback(Args &&...args);
+        void invoke_callback();
 
         rclcpp::TimerBase::SharedPtr m_timer;
     };

@@ -6,7 +6,7 @@
 
 namespace sfg_rerun_bridge_core_plugins
 {
-    class PointCloud2Visualizer : public sfg_rerun_bridge_core::MessageVisualizerPlugin<PointCloud2Visualizer, sensor_msgs::msg::PointCloud2>
+    class PointCloud2Visualizer final : public sfg_rerun_bridge_core::MessageVisualizerPlugin<PointCloud2Visualizer, sensor_msgs::msg::PointCloud2>
     {
     public:
         using sfg_rerun_bridge_core::MessageVisualizerPlugin<PointCloud2Visualizer, sensor_msgs::msg::PointCloud2>::MessageVisualizerPlugin;

@@ -57,6 +57,29 @@ namespace sfg_rerun_bridge_core
 
         m_timer = this->m_node->create_wall_timer(
             std::chrono::duration<double>(1.0 / this->get_parameter(constants::frequency_parameter_suffix).as_double()),
-            std::bind(&PeriodicVisualizerPlugin<Derived>::callback, this));
+            [this]()
+            {
+                invoke_callback();
+            });
+    }
+
+    template <typename Derived>
+    void PeriodicVisualizerPlugin<Derived>::invoke_callback()
+    {
+        try
+        {
+            callback();
+        }
+        catch (const std::exception &exception)
+        {
+            RCLCPP_ERROR_THROTTLE(
+                this->m_node->get_logger(),
+                *(this->m_node->get_clock()),
+                1000,
+                "Visualizer '%s' of type '%s' threw an exception while invoking callback: %s",
+                this->get_identifier().c_str(),
+                this->m_plugin_name.c_str(),
+                exception.what());
+        }
     }
 }

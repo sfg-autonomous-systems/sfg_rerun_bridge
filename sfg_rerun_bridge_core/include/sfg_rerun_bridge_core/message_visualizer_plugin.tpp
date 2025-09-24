@@ -11,7 +11,7 @@ namespace sfg_rerun_bridge_core
     const std::unordered_map<rclcpp::QosPolicyKind, rcl_interfaces::msg::ParameterDescriptor> MessageVisualizerPlugin<Derived, MsgTypes...>::s_qos_override_options = {
         {rclcpp::QosPolicyKind::Reliability, rcl_interfaces::msg::ParameterDescriptor()
                                                  .set__description("The reliability policy to use for the subscription.")
-                                                 .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::QosReliabilityParameterGui")},
+                                                 .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::QosReliabilityParameterValueGui")},
         {rclcpp::QosPolicyKind::Durability, rcl_interfaces::msg::ParameterDescriptor()
                                                 .set__description("The durability policy to use for the subscription.")
                                                 .set__additional_constraints("")},
@@ -105,9 +105,9 @@ namespace sfg_rerun_bridge_core
                 this->m_node->get_logger(),
                 *(this->m_node->get_clock()),
                 1000,
-                "%s '%s' failed to visualize message: %s",
-                typeid(Derived).name(),
+                "Visualizer '%s' of type '%s' threw an exception while invoking callback: %s",
                 this->get_identifier().c_str(),
+                this->m_plugin_name.c_str(),
                 exception.what());
         }
     }
@@ -116,6 +116,12 @@ namespace sfg_rerun_bridge_core
     std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_topic_parameter_sub_namespace(size_t index) const
     {
         return constants::topic_parameters_sub_namespace + ("." + Derived::s_topic_parameter_names[index]);
+    }
+
+    template <typename Derived, typename... MsgTypes>
+    std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_topic_qos_parameter_sub_namespace(size_t index) const
+    {
+        return get_topic_parameter_sub_namespace(index) + constants::topic_qos_parameters_sub_namespace;
     }
 
     template <typename Derived, typename... MsgTypes>
@@ -131,7 +137,7 @@ namespace sfg_rerun_bridge_core
 
         for (const auto &[policy, descriptor] : s_qos_override_options)
         {
-            const auto parameter_name = get_topic_parameter_sub_namespace(index) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
+            const auto parameter_name = get_topic_qos_parameter_sub_namespace(index) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
             const auto parameter_value = this->get_parameter(parameter_name).get_parameter_value();
             rclcpp::detail::apply_qos_override(policy, parameter_value, qos);
         }
@@ -146,7 +152,7 @@ namespace sfg_rerun_bridge_core
 
         for (const auto &[policy, descriptor] : s_qos_override_options)
         {
-            const auto parameter_name = get_topic_parameter_sub_namespace(index) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
+            const auto parameter_name = get_topic_qos_parameter_sub_namespace(index) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
             this->declare_parameter(parameter_name, rclcpp::detail::get_default_qos_param_value(policy, qos), descriptor);
         }
     }

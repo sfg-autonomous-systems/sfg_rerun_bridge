@@ -40,14 +40,15 @@ namespace sfg_rerun_bridge_core
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             tf2_ros::Buffer *tf_buffer,
-            const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters) override;
-        void declare_parameters() override;
-        void parameter_changed_callback(const rclcpp::Parameter &parameter) override;
+            const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters) override final;
+        void declare_parameters() override final;
+        void parameter_changed_callback(const rclcpp::Parameter &parameter) override final;
 
         template <typename... Args>
         void invoke_callback(Args &&...args);
 
         std::string get_topic_parameter_sub_namespace(size_t index) const;
+        std::string get_topic_qos_parameter_sub_namespace(size_t index) const;
         std::string get_default_topic_name(size_t index) const;
         rclcpp::QoS get_qos(size_t index) const;
 

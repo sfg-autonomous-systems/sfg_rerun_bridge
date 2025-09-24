@@ -7,7 +7,7 @@
 
 namespace sfg_rerun_bridge_core_plugins
 {
-    class CameraVisualizer : public sfg_rerun_bridge_core::MessageVisualizerPlugin<CameraVisualizer, sensor_msgs::msg::CameraInfo, sensor_msgs::msg::Image>
+    class CameraVisualizer final : public sfg_rerun_bridge_core::MessageVisualizerPlugin<CameraVisualizer, sensor_msgs::msg::CameraInfo, sensor_msgs::msg::Image>
     {
     public:
         using sfg_rerun_bridge_core::MessageVisualizerPlugin<CameraVisualizer, sensor_msgs::msg::CameraInfo, sensor_msgs::msg::Image>::MessageVisualizerPlugin;
