@@ -1,4 +1,4 @@
-#include "sfg_rerun_bridge_gui_plugins/qos_reliability_parameter_gui.hpp"
+#include "sfg_rerun_bridge_gui_plugins/qos_reliability_parameter_value_gui.hpp"
 
 #include <misc/cpp/imgui_stdlib.h>
 
@@ -6,12 +6,12 @@ namespace sfg_rerun_bridge_gui_plugins
 {
     // These strings must be parsable by rclcpp::detail::apply_qos_overrides:
     // - https://github.com/ros2/rclcpp/blob/humble/rclcpp/include/rclcpp/detail/qos_parameters.hpp#L235-L273
-    const std::vector<const char *> QosReliabilityParameterGui::s_reliability_policies = {
+    const std::vector<const char *> QosReliabilityParameterValueGui::s_reliability_policies = {
         "system_default",
         "best_effort",
         "reliable"};
 
-    bool QosReliabilityParameterGui::render_value()
+    bool QosReliabilityParameterValueGui::render_value()
     {
         auto display_index = -1;
 
@@ -42,4 +42,4 @@ namespace sfg_rerun_bridge_gui_plugins
 
 #include <pluginlib/class_list_macros.hpp>
 
-PLUGINLIB_EXPORT_CLASS(sfg_rerun_bridge_gui_plugins::QosReliabilityParameterGui, sfg_rerun_bridge_gui::ParameterGuiBase)
+PLUGINLIB_EXPORT_CLASS(sfg_rerun_bridge_gui_plugins::QosReliabilityParameterValueGui, sfg_rerun_bridge_gui::ParameterValueGuiBase)

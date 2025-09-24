@@ -21,7 +21,7 @@ namespace sfg_rerun_bridge_gui
 
         virtual void render() = 0;
 
-        std::mutex m_mutex;
+        std::recursive_mutex m_mutex;
 
     private:
         void run();

@@ -21,12 +21,12 @@ find_package(sfg_utils REQUIRED)
 # ########################################################################################################
 sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
-  "src/bool_parameter_gui.cpp"
-  "src/double_parameter_gui.cpp"
-  "src/int_parameter_gui.cpp"
-  "src/qos_reliability_parameter_gui.cpp"
-  "src/string_parameter_gui.cpp"
-  "src/unsupported_parameter_gui.cpp"
+  "src/bool_parameter_value_gui.cpp"
+  "src/double_parameter_value_gui.cpp"
+  "src/int_parameter_value_gui.cpp"
+  "src/qos_reliability_parameter_value_gui.cpp"
+  "src/string_parameter_value_gui.cpp"
+  "src/unsupported_parameter_value_gui.cpp"
   AMENT_DEPENDENCIES
   rclcpp
   sfg_rerun_bridge_gui

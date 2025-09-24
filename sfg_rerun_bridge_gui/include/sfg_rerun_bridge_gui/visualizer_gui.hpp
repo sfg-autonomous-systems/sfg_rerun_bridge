@@ -12,7 +12,8 @@ namespace sfg_rerun_bridge_gui
         VisualizerGui(
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
-            const std::string &identifier);
+            const std::string &identifier,
+            std::function<void()> remove_callback);
 
     protected:
         void render_internal() override;
@@ -20,7 +21,7 @@ namespace sfg_rerun_bridge_gui
     private:
         struct Node
         {
-            std::unique_ptr<GuiElement> m_parameter;
+            std::unique_ptr<GuiElement> m_parameter_value;
             std::map<std::string, Node> m_children;
         };
 
@@ -28,6 +29,7 @@ namespace sfg_rerun_bridge_gui
 
         rclcpp::Node *m_node;
         std::string m_identifier;
+        std::function<void()> m_remove_callback;
         Node m_root;
     };
 }

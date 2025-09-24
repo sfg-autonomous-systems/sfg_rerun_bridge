@@ -1,26 +1,25 @@
 #pragma once
 
-#include "sfg_rerun_bridge_gui/parameter_gui_base.hpp"
+#include "sfg_rerun_bridge_gui/parameter_value_gui_base.hpp"
 
 namespace sfg_rerun_bridge_gui
 {
     template <typename ValueType>
-    class ParameterGui : public ParameterGuiBase
+    class ParameterValueGui : public ParameterValueGuiBase
     {
     public:
-        ParameterGui();
-        virtual ~ParameterGui() override;
-        ParameterGui(const ParameterGui &) = delete;
-        ParameterGui &operator=(const ParameterGui &) = delete;
-        ParameterGui(ParameterGui &&) = default;
-        ParameterGui &operator=(ParameterGui &&) = default;
+        ParameterValueGui();
+        virtual ~ParameterValueGui() override;
+        ParameterValueGui(const ParameterValueGui &) = delete;
+        ParameterValueGui &operator=(const ParameterValueGui &) = delete;
+        ParameterValueGui(ParameterValueGui &&) = default;
+        ParameterValueGui &operator=(ParameterValueGui &&) = default;
 
         void initialize(
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             const rclcpp::Parameter &parameter,
-            const std::string &display_name,
-            ParameterGuiFlags flags) override;
+            ParameterValueGuiFlags flags) override final;
 
     protected:
         void render_internal() override final;
@@ -30,13 +29,13 @@ namespace sfg_rerun_bridge_gui
         rclcpp::Node *m_node;
         rclcpp::Parameter m_parameter;
         ValueType m_display_value;
+        std::mutex m_mutex;
 
     private:
         rclcpp::ParameterEventHandler *m_parameter_event_handler;
         rclcpp::ParameterCallbackHandle::SharedPtr m_parameter_callback_handle;
-        std::string m_display_name;
-        ParameterGuiFlags m_flags;
+        ParameterValueGuiFlags m_flags;
     };
 }
 
-#include "sfg_rerun_bridge_gui/parameter_gui.tpp"
+#include "sfg_rerun_bridge_gui/parameter_value_gui.tpp"

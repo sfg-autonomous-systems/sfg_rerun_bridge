@@ -1,4 +1,4 @@
-#include "sfg_rerun_bridge_gui/parameter_gui_factory.hpp"
+#include "sfg_rerun_bridge_gui/parameter_value_gui_factory.hpp"
 
 #include <regex>
 
@@ -6,29 +6,28 @@
 
 namespace sfg_rerun_bridge_gui
 {
-    const std::unordered_map<rclcpp::ParameterType, std::string> ParameterGuiFactory::s_default_plugins = {
-        {rclcpp::ParameterType::PARAMETER_BOOL, "sfg_rerun_bridge_gui_plugins::BoolParameterGui"},
-        {rclcpp::ParameterType::PARAMETER_DOUBLE, "sfg_rerun_bridge_gui_plugins::DoubleParameterGui"},
-        {rclcpp::ParameterType::PARAMETER_INTEGER, "sfg_rerun_bridge_gui_plugins::IntParameterGui"},
-        {rclcpp::ParameterType::PARAMETER_STRING, "sfg_rerun_bridge_gui_plugins::StringParameterGui"},
+    const std::unordered_map<rclcpp::ParameterType, std::string> ParameterValueGuiFactory::s_default_plugins = {
+        {rclcpp::ParameterType::PARAMETER_BOOL, "sfg_rerun_bridge_gui_plugins::BoolParameterValueGui"},
+        {rclcpp::ParameterType::PARAMETER_DOUBLE, "sfg_rerun_bridge_gui_plugins::DoubleParameterValueGui"},
+        {rclcpp::ParameterType::PARAMETER_INTEGER, "sfg_rerun_bridge_gui_plugins::IntParameterValueGui"},
+        {rclcpp::ParameterType::PARAMETER_STRING, "sfg_rerun_bridge_gui_plugins::StringParameterValueGui"},
     };
-    const std::regex ParameterGuiFactory::s_plugin_name_regex("plugin_name:=([^ ]+)");
-    const std::regex ParameterGuiFactory::s_plugin_flags_regex("plugin_flags:=([^ ]+)");
-    std::unique_ptr<pluginlib::ClassLoader<ParameterGuiBase>> ParameterGuiFactory::s_plugin_loader = nullptr;
-    std::mutex ParameterGuiFactory::s_mutex;
+    const std::regex ParameterValueGuiFactory::s_plugin_name_regex("plugin_name:=([^ ]+)");
+    const std::regex ParameterValueGuiFactory::s_plugin_flags_regex("plugin_flags:=([^ ]+)");
+    std::unique_ptr<pluginlib::ClassLoader<ParameterValueGuiBase>> ParameterValueGuiFactory::s_plugin_loader = nullptr;
+    std::mutex ParameterValueGuiFactory::s_mutex;
 
-    std::unique_ptr<GuiElement> ParameterGuiFactory::create(
+    std::unique_ptr<GuiElement> ParameterValueGuiFactory::create(
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
-        const rclcpp::Parameter &parameter,
-        const std::string &display_name)
+        const rclcpp::Parameter &parameter)
     {
         if (!s_plugin_loader)
         {
             std::lock_guard lock(s_mutex);
-            s_plugin_loader = std::make_unique<pluginlib::ClassLoader<ParameterGuiBase>>(
+            s_plugin_loader = std::make_unique<pluginlib::ClassLoader<ParameterValueGuiBase>>(
                 STRINGIFY(sfg_rerun_bridge_gui),
-                STRINGIFY(sfg_rerun_bridge_gui::ParameterGuiBase));
+                STRINGIFY(sfg_rerun_bridge_gui::ParameterValueGuiBase));
         }
 
         std::string plugin_name = "";
@@ -59,8 +58,8 @@ namespace sfg_rerun_bridge_gui
         // (3) still empty if the parameter type is unsupported.
         //
         // In any case, we try to create the plugin instance. If that fails,
-        // we fall back to the unsupported parameter GUI.
-        pluginlib::UniquePtr<ParameterGuiBase> instance;
+        // we fall back to the unsupported parameter value GUI.
+        pluginlib::UniquePtr<ParameterValueGuiBase> instance;
 
         try
         {
@@ -70,18 +69,18 @@ namespace sfg_rerun_bridge_gui
         catch (const pluginlib::PluginlibException &exception)
         {
             std::lock_guard lock(s_mutex);
-            instance = s_plugin_loader->createUniqueInstance("sfg_rerun_bridge_gui_plugins::UnsupportedParameterGui");
+            instance = s_plugin_loader->createUniqueInstance("sfg_rerun_bridge_gui_plugins::UnsupportedParameterValueGui");
         }
 
         // Extract any flags that were specified in the parameter description.
-        ParameterGuiFlags flags = ParameterGuiFlags::None;
+        ParameterValueGuiFlags flags = ParameterValueGuiFlags::None;
 
         if (std::regex_search(parameter_descriptor.additional_constraints, match, s_plugin_flags_regex) && match.size() == 2)
         {
-            flags = magic_enum::enum_cast<ParameterGuiFlags>(match[1].str()).value_or(ParameterGuiFlags::None);
+            flags = magic_enum::enum_cast<ParameterValueGuiFlags>(match[1].str()).value_or(ParameterValueGuiFlags::None);
         }
 
-        instance->initialize(node, parameter_event_handler, parameter, display_name, flags);
+        instance->initialize(node, parameter_event_handler, parameter, flags);
         return std::unique_ptr<GuiElement>(dynamic_cast<GuiElement *>(instance.release()));
     }
 }

@@ -37,5 +37,6 @@ namespace sfg_rerun_bridge_gui
         rclcpp::ParameterEventHandler *m_parameter_event_handler;
         sfg_rerun_bridge_core::VisualizerManager *m_visualizer_manager;
         std::map<std::string, VisualizerGui> m_visualizer_guis;
+        std::vector<std::string> m_visualizers_to_remove;
     };
 }

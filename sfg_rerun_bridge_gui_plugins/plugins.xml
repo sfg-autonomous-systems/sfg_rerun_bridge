@@ -1,26 +1,26 @@
 <library path="sfg_rerun_bridge_gui_plugins">
-    <class type="sfg_rerun_bridge_gui_plugins::BoolParameterGui"
-        base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
+    <class type="sfg_rerun_bridge_gui_plugins::BoolParameterValueGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterValueGuiBase">
         <description></description>
     </class>
-    <class type="sfg_rerun_bridge_gui_plugins::DoubleParameterGui"
-        base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
+    <class type="sfg_rerun_bridge_gui_plugins::DoubleParameterValueGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterValueGuiBase">
         <description></description>
     </class>
-    <class type="sfg_rerun_bridge_gui_plugins::IntParameterGui"
-        base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
+    <class type="sfg_rerun_bridge_gui_plugins::IntParameterValueGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterValueGuiBase">
         <description></description>
     </class>
-    <class type="sfg_rerun_bridge_gui_plugins::QosReliabilityParameterGui"
-        base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
+    <class type="sfg_rerun_bridge_gui_plugins::QosReliabilityParameterValueGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterValueGuiBase">
         <description></description>
     </class>
-    <class type="sfg_rerun_bridge_gui_plugins::StringParameterGui"
-        base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
+    <class type="sfg_rerun_bridge_gui_plugins::StringParameterValueGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterValueGuiBase">
         <description></description>
     </class>
-    <class type="sfg_rerun_bridge_gui_plugins::UnsupportedParameterGui"
-        base_class_type="sfg_rerun_bridge_gui::ParameterGuiBase">
+    <class type="sfg_rerun_bridge_gui_plugins::UnsupportedParameterValueGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterValueGuiBase">
         <description></description>
     </class>
 </library>

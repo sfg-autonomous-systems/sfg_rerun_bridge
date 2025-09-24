@@ -107,7 +107,7 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "src/visualizer_gui.cpp"
   "src/visualizer_manager_gui_base.cpp"
   "src/visualizer_manager_gui.cpp"
-  "src/parameter_gui_factory.cpp"
+  "src/parameter_value_gui_factory.cpp"
   AMENT_DEPENDENCIES
   pluginlib
   rclcpp
