@@ -27,13 +27,13 @@ namespace sfg_rerun_bridge_gui
         void parameter_changed_callback(const rclcpp::Parameter &parameter);
 
         rclcpp::Node *m_node;
-        rclcpp::Parameter m_parameter;
         ValueType m_display_value;
-        std::mutex m_mutex;
 
     private:
+        std::mutex m_mutex;
         rclcpp::ParameterEventHandler *m_parameter_event_handler;
         rclcpp::ParameterCallbackHandle::SharedPtr m_parameter_callback_handle;
+        rclcpp::Parameter m_parameter;
         ParameterValueGuiFlags m_flags;
     };
 }

@@ -15,6 +15,6 @@ namespace sfg_rerun_bridge_gui_plugins
         bool render_value() override;
 
     private:
-        static const std::vector<const char *> s_reliability_policies;
+        static const std::vector<const char *> s_policies;
     };
 }

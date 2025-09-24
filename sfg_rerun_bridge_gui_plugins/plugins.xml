@@ -11,11 +11,23 @@
         base_class_type="sfg_rerun_bridge_gui::ParameterValueGuiBase">
         <description></description>
     </class>
+    <class type="sfg_rerun_bridge_gui_plugins::QosDurabilityParameterValueGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterValueGuiBase">
+        <description></description>
+    </class>
+    <class type="sfg_rerun_bridge_gui_plugins::QosHistoryParameterValueGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterValueGuiBase">
+        <description></description>
+    </class>
     <class type="sfg_rerun_bridge_gui_plugins::QosReliabilityParameterValueGui"
         base_class_type="sfg_rerun_bridge_gui::ParameterValueGuiBase">
         <description></description>
     </class>
     <class type="sfg_rerun_bridge_gui_plugins::StringParameterValueGui"
+        base_class_type="sfg_rerun_bridge_gui::ParameterValueGuiBase">
+        <description></description>
+    </class>
+    <class type="sfg_rerun_bridge_gui_plugins::TopicNameParameterValueGui"
         base_class_type="sfg_rerun_bridge_gui::ParameterValueGuiBase">
         <description></description>
     </class>

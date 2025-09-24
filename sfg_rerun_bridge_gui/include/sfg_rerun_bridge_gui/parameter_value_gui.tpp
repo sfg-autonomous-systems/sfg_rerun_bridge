@@ -65,12 +65,12 @@ namespace sfg_rerun_bridge_gui
             }
             catch (const std::exception &exception)
             {
-                // RCLCPP_ERROR_THROTTLE(
-                //     m_node->get_logger(),
-                //     *m_node->get_clock(),
-                //     1000,
-                //     "Error during parameter GUI rendering for parameter '%s': %s",
-                //     m_parameter.get_name().c_str(), exception.what());
+                RCLCPP_ERROR_THROTTLE(
+                    m_node->get_logger(),
+                    *m_node->get_clock(),
+                    1000,
+                    "Exception during parameter GUI rendering for parameter '%s': %s",
+                    m_parameter.get_name().c_str(), exception.what());
             }
         }
 

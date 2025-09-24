@@ -14,10 +14,10 @@ namespace sfg_rerun_bridge_core
                                                  .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::QosReliabilityParameterValueGui")},
         {rclcpp::QosPolicyKind::Durability, rcl_interfaces::msg::ParameterDescriptor()
                                                 .set__description("The durability policy to use for the subscription.")
-                                                .set__additional_constraints("")},
+                                                .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::QosDurabilityParameterValueGui")},
         {rclcpp::QosPolicyKind::History, rcl_interfaces::msg::ParameterDescriptor()
                                              .set__description("The history policy to use for the subscription.")
-                                             .set__additional_constraints("")},
+                                             .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::QosHistoryParameterValueGui")},
         {rclcpp::QosPolicyKind::Depth, rcl_interfaces::msg::ParameterDescriptor()
                                            .set__description("The depth of the subscription's message queue.")
                                            .set__additional_constraints("")},
@@ -197,19 +197,32 @@ namespace sfg_rerun_bridge_core
             return;
         }
 
-        if constexpr (s_is_single_message)
+        try
         {
-            std::get<Index>(m_storage.m_subscribers) = this->m_node->template create_subscription<typename SingleSubscriberStorage::MsgType>(
-                topic_name,
-                qos,
-                [this](const typename SingleSubscriberStorage::MsgType::ConstSharedPtr &msg)
-                {
-                    invoke_callback(std::forward<decltype(msg)>(msg));
-                });
+            if constexpr (s_is_single_message)
+            {
+                std::get<Index>(m_storage.m_subscribers) = this->m_node->template create_subscription<typename SingleSubscriberStorage::MsgType>(
+                    topic_name,
+                    qos,
+                    [this](const typename SingleSubscriberStorage::MsgType::ConstSharedPtr &msg)
+                    {
+                        invoke_callback(std::forward<decltype(msg)>(msg));
+                    });
+            }
+            else
+            {
+                std::get<Index>(m_storage.m_subscribers).subscribe(this->m_node, topic_name, qos.get_rmw_qos_profile());
+            }
         }
-        else
+        catch (const std::exception &exception)
         {
-            std::get<Index>(m_storage.m_subscribers).subscribe(this->m_node, topic_name, qos.get_rmw_qos_profile());
+            RCLCPP_ERROR(
+                this->m_node->get_logger(),
+                "Visualizer '%s' of type '%s' threw an exception while subscribing to topic '%s': %s",
+                this->get_identifier().c_str(),
+                this->m_plugin_name.c_str(),
+                topic_name.c_str(),
+                exception.what());
         }
     }
 
@@ -261,7 +274,8 @@ namespace sfg_rerun_bridge_core
                 topic_parameter_name,
                 get_default_topic_name(index),
                 rcl_interfaces::msg::ParameterDescriptor()
-                    .set__description("The name of the topic to subscribe to. An empty string disables the subscriber."));
+                    .set__description("The name of the topic to subscribe to. An empty string disables the subscriber.")
+                    .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::TopicNameParameterValueGui"));
             declare_qos_parameters(index);
         };
 
