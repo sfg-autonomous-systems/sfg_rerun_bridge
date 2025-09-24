@@ -7,13 +7,18 @@
 
 namespace sfg_rerun_bridge_gui
 {
+    class ParameterValueGuiFactory;
+
     class ParameterValueGuiBase : public GuiElement
     {
-    public:
-        virtual void initialize(
+        friend class ParameterValueGuiFactory;
+
+    protected:
+        virtual void initialize_internal(
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             const rclcpp::Parameter &parameter,
+            const rcl_interfaces::msg::ParameterDescriptor &descriptor,
             ParameterValueGuiFlags flags = ParameterValueGuiFlags::None) = 0;
     };
 }

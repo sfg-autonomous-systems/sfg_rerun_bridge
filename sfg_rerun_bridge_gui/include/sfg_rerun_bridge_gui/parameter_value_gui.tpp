@@ -18,10 +18,11 @@ namespace sfg_rerun_bridge_gui
     }
 
     template <typename ValueType>
-    void ParameterValueGui<ValueType>::initialize(
+    void ParameterValueGui<ValueType>::initialize_internal(
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         const rclcpp::Parameter &parameter,
+        const rcl_interfaces::msg::ParameterDescriptor &descriptor,
         ParameterValueGuiFlags flags)
     {
         m_node = node;
@@ -41,6 +42,13 @@ namespace sfg_rerun_bridge_gui
         {
             RCLCPP_WARN(m_node->get_logger(), "Parameter '%s' not declared.", parameter.get_name().c_str());
         }
+
+        initialize(descriptor, flags);
+    }
+
+    template <typename ValueType>
+    void ParameterValueGui<ValueType>::initialize(const rcl_interfaces::msg::ParameterDescriptor &, ParameterValueGuiFlags)
+    {
     }
 
     template <typename ValueType>

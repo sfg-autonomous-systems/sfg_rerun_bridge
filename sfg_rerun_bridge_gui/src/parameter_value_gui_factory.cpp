@@ -80,7 +80,7 @@ namespace sfg_rerun_bridge_gui
             flags = magic_enum::enum_cast<ParameterValueGuiFlags>(match[1].str()).value_or(ParameterValueGuiFlags::None);
         }
 
-        instance->initialize(node, parameter_event_handler, parameter, flags);
+        instance->initialize_internal(node, parameter_event_handler, parameter, parameter_descriptor, flags);
         return std::unique_ptr<GuiElement>(dynamic_cast<GuiElement *>(instance.release()));
     }
 }

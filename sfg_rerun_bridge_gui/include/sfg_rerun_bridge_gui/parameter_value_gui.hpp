@@ -15,13 +15,14 @@ namespace sfg_rerun_bridge_gui
         ParameterValueGui(ParameterValueGui &&) = default;
         ParameterValueGui &operator=(ParameterValueGui &&) = default;
 
-        void initialize(
+    protected:
+        void initialize_internal(
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             const rclcpp::Parameter &parameter,
+            const rcl_interfaces::msg::ParameterDescriptor &descriptor,
             ParameterValueGuiFlags flags) override final;
-
-    protected:
+        virtual void initialize(const rcl_interfaces::msg::ParameterDescriptor &descriptor, ParameterValueGuiFlags flags);
         void render_internal() override final;
         virtual bool render_value() = 0;
         void parameter_changed_callback(const rclcpp::Parameter &parameter);
