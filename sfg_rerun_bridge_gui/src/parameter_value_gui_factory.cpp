@@ -12,8 +12,6 @@ namespace sfg_rerun_bridge_gui
         {rclcpp::ParameterType::PARAMETER_INTEGER, "sfg_rerun_bridge_gui_plugins::IntParameterValueGui"},
         {rclcpp::ParameterType::PARAMETER_STRING, "sfg_rerun_bridge_gui_plugins::StringParameterValueGui"},
     };
-    const std::regex ParameterValueGuiFactory::s_plugin_name_regex("plugin_name:=([^ ]+)");
-    const std::regex ParameterValueGuiFactory::s_plugin_flags_regex("plugin_flags:=([^ ]+)");
     std::unique_ptr<pluginlib::ClassLoader<ParameterValueGuiBase>> ParameterValueGuiFactory::s_plugin_loader = nullptr;
     std::mutex ParameterValueGuiFactory::s_mutex;
 
@@ -32,22 +30,23 @@ namespace sfg_rerun_bridge_gui
 
         std::string plugin_name = "";
         auto parameter_descriptor = node->describe_parameter(parameter.get_name());
+        auto additional_constraints = parse_additional_constraints(parameter_descriptor.additional_constraints);
 
         // First check if a specific plugin was requested.
-        std::smatch match;
+        auto plugin_name_iterator = additional_constraints.find("plugin_name");
 
-        if (std::regex_search(parameter_descriptor.additional_constraints, match, s_plugin_name_regex) && match.size() == 2)
+        if (plugin_name_iterator != additional_constraints.end())
         {
-            plugin_name = match[1];
+            plugin_name = plugin_name_iterator->second;
         }
         // If not, fall back to the default plugin for the parameter type.
         else
         {
-            auto iterator = s_default_plugins.find(parameter.get_type());
+            auto default_plugin_iterator = s_default_plugins.find(parameter.get_type());
 
-            if (iterator != s_default_plugins.end())
+            if (default_plugin_iterator != s_default_plugins.end())
             {
-                plugin_name = iterator->second;
+                plugin_name = default_plugin_iterator->second;
             }
         }
 
@@ -74,14 +73,49 @@ namespace sfg_rerun_bridge_gui
 
         // Extract any flags that were specified in the parameter description.
         ParameterValueGuiFlags flags = ParameterValueGuiFlags::None;
+        auto plugin_flags_iterator = additional_constraints.find("plugin_flags");
 
-        if (std::regex_search(parameter_descriptor.additional_constraints, match, s_plugin_flags_regex) && match.size() == 2)
+        if (plugin_flags_iterator != additional_constraints.end())
         {
-            flags = magic_enum::enum_cast<ParameterValueGuiFlags>(match[1].str()).value_or(ParameterValueGuiFlags::None);
+            flags = magic_enum::enum_cast<ParameterValueGuiFlags>(plugin_flags_iterator->second).value_or(ParameterValueGuiFlags::None);
         }
 
-        instance->initialize_internal(node, parameter_event_handler, parameter, parameter_descriptor, flags);
+        instance->initialize_internal(node, parameter_event_handler, parameter, additional_constraints, flags);
         return std::unique_ptr<GuiElement>(dynamic_cast<GuiElement *>(instance.release()));
+    }
+
+    std::unordered_map<std::string, std::string> ParameterValueGuiFactory::parse_additional_constraints(const std::string &additional_constraints)
+    {
+        // Regex featuring 4 capture groups:
+        // 4. Quoted value ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
+        // 3. Unquoted value ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓           ┃
+        // 2. Unquoted key ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓              ┃           ┃
+        // 1. Quoted key ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓           ┃              ┃           ┃
+        //                                                ┃           ┃              ┃           ┃
+        //                                          ┏━━━━━┻━━━━━━┓ ┏━━┻━━┓      ┏━━━━┻━━━━━┓ ┏━━━┻━━━┓
+        static const std::regex key_value_regex("(?:\"([^\":=]+)\"|([^ ]+)):=(?:\"([^\"]+)\"|([^\" ]+))");
+
+        std::unordered_map<std::string, std::string> result;
+        std::sregex_iterator begin(additional_constraints.begin(), additional_constraints.end(), key_value_regex);
+        std::sregex_iterator end;
+
+        for (auto iterator = begin; iterator != end; ++iterator)
+        {
+            if (iterator->size() != 5) // The full match + 4 capture groups
+            {
+                continue;
+            }
+
+            // The key is either in group 1 (quoted) or group 2 (unquoted).
+            std::string key = (*iterator)[1].matched ? (*iterator)[1].str() : (*iterator)[2].str();
+
+            // The value is either in group 3 (quoted) or group 4 (unquoted).
+            std::string value = (*iterator)[3].matched ? (*iterator)[3].str() : (*iterator)[4].str();
+
+            result.emplace(key, value);
+        }
+
+        return result;
     }
 }
 

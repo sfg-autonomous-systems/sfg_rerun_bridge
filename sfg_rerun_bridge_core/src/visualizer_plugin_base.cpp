@@ -14,13 +14,8 @@ namespace sfg_rerun_bridge_core
 
     rerun::Transform3D VisualizerPluginBase::rerun_get_transform(std::int32_t seconds, std::uint32_t nanosecs, const std::string &frame_id, const std::string &reference_frame_id) const
     {
-        std::string tf_reference_frame_id;
-        double tf_lookup_timeout;
-
-        {
-            tf_reference_frame_id = get_parameter(constants::tf_reference_frame_id_parameter_name).as_string();
-            tf_lookup_timeout = get_parameter(constants::tf_lookup_timeout_parameter_name).as_double();
-        }
+        auto tf_reference_frame_id = get_parameter(constants::tf_reference_frame_id_parameter_name).as_string();
+        auto tf_lookup_timeout = get_parameter(constants::tf_lookup_timeout_parameter_name).as_double();
 
         if (reference_frame_id != "")
         {

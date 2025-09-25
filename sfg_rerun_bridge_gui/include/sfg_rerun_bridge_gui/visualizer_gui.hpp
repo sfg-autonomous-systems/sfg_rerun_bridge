@@ -3,6 +3,7 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include "sfg_rerun_bridge_gui/gui_element.hpp"
+#include "sfg_rerun_bridge_gui/detail/tree_node.hpp"
 
 namespace sfg_rerun_bridge_gui
 {
@@ -19,17 +20,11 @@ namespace sfg_rerun_bridge_gui
         void render_internal() override;
 
     private:
-        struct Node
-        {
-            std::unique_ptr<GuiElement> m_parameter_value;
-            std::map<std::string, Node> m_children;
-        };
-
-        void render_node(const std::string &name, Node &node);
+        void render_node(const std::string &name, detail::TreeNode<std::unique_ptr<GuiElement>> &node);
 
         rclcpp::Node *m_node;
         std::string m_identifier;
         std::function<void()> m_remove_callback;
-        Node m_root;
+        detail::TreeNode<std::unique_ptr<GuiElement>> m_root;
     };
 }

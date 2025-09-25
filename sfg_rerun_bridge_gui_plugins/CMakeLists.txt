@@ -23,16 +23,15 @@ sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
   "src/bool_parameter_value_gui.cpp"
   "src/double_parameter_value_gui.cpp"
+  "src/dropdown_parameter_value_gui.cpp"
   "src/int_parameter_value_gui.cpp"
-  "src/qos_durability_parameter_value_gui.cpp"
-  "src/qos_history_parameter_value_gui.cpp"
-  "src/qos_reliability_parameter_value_gui.cpp"
   "src/string_parameter_value_gui.cpp"
   "src/topic_name_parameter_value_gui.cpp"
   "src/unsupported_parameter_value_gui.cpp"
   AMENT_DEPENDENCIES
   rclcpp
   sfg_rerun_bridge_gui
+  sfg_utils
 )
 pluginlib_export_plugin_description_file("sfg_rerun_bridge_gui" "plugins.xml")
 

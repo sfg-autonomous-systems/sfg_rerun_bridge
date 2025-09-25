@@ -24,7 +24,15 @@ namespace sfg_rerun_bridge_core
             throw std::runtime_error("Failed to create instance of plugin '" + plugin_name + "'.");
         }
 
-        m_visualizers.emplace(identifier, std::unique_ptr<Visualizer>(new Visualizer(std::move(plugin), plugin_name, identifier, std::forward<Args>(args)...)));
+        m_visualizers.emplace(identifier, std::unique_ptr<Visualizer>(new Visualizer(
+                                              std::move(plugin),
+                                              plugin_name,
+                                              identifier,
+                                              m_recording_stream,
+                                              m_node,
+                                              m_parameter_event_handler,
+                                              m_tf_buffer,
+                                              std::forward<Args>(args)...)));
 
         for (auto *observer : m_observers)
         {

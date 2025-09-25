@@ -44,12 +44,12 @@ namespace sfg_rerun_bridge
             std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Response> response);
 
         rerun::RecordingStream m_recording_stream;
-        sfg_rerun_bridge_core::VisualizerManager m_visualizer_manager;
-        std::unique_ptr<sfg_rerun_bridge_gui::VisualizerManagerGui> m_visualizer_manager_gui;
-
         rclcpp::ParameterEventHandler m_parameter_event_handler;
         tf2_ros::Buffer m_tf_buffer;
         tf2_ros::TransformListener m_tf_listener;
+
+        sfg_rerun_bridge_core::VisualizerManager m_visualizer_manager;
+        std::unique_ptr<sfg_rerun_bridge_gui::VisualizerManagerGui> m_visualizer_manager_gui;
 
         rclcpp::Service<sfg_rerun_bridge_msgs::srv::AddVisualizer>::SharedPtr m_add_visualizer_service;
         rclcpp::Service<sfg_rerun_bridge_msgs::srv::GetActiveVisualizers>::SharedPtr m_get_active_visualizers_service;

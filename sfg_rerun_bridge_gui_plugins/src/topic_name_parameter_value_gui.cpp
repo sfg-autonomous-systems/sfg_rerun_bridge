@@ -4,47 +4,70 @@
 
 namespace sfg_rerun_bridge_gui_plugins
 {
+    void TopicNameParameterValueGui::initialize(const std::unordered_map<std::string, std::string> &additional_constraints)
+    {
+        auto iterator = additional_constraints.find("msg_type");
+
+        if (iterator != additional_constraints.end())
+        {
+            m_msg_type = iterator->second;
+        }
+    }
+
     bool TopicNameParameterValueGui::render_value()
     {
-        bool value_changed = false;
-
         if (ImGui::BeginCombo("##combo", m_display_value.c_str()))
         {
             ImGui::SetNextItemWidth(-FLT_MIN);
 
             if (ImGui::InputText("##value", &m_display_value, ImGuiInputTextFlags_EnterReturnsTrue))
             {
-                value_changed = true;
+                ImGui::EndCombo();
+                return true;
             }
 
-            m_topic_names.clear();
-
-            for (const auto &topic_entry : m_node->get_topic_names_and_types())
-            {
-                m_topic_names.push_back(topic_entry.first);
-            }
-            std::sort(m_topic_names.begin(), m_topic_names.end());
+            m_topic_names = update_topic_names();
 
             for (const auto &topic_name : m_topic_names)
             {
-                const bool is_selected = (m_display_value == topic_name);
+                if (!ImGui::Selectable(topic_name.c_str(), m_display_value == topic_name))
+                {
+                    continue;
+                }
 
-                if (ImGui::Selectable(topic_name.c_str(), is_selected))
-                {
-                    m_display_value = topic_name;
-                    ImGui::SetItemDefaultFocus();
-                    ImGui::EndCombo();
-                    return true;
-                }
-                if (is_selected)
-                {
-                    ImGui::SetItemDefaultFocus();
-                }
+                m_display_value = topic_name;
+                ImGui::SetItemDefaultFocus();
+                ImGui::EndCombo();
+                return true;
             }
             ImGui::EndCombo();
         }
+        return false;
+    }
 
-        return value_changed;
+    std::vector<std::string> TopicNameParameterValueGui::update_topic_names()
+    {
+        std::vector<std::string> topic_names;
+
+        for (const auto &topic_entry : m_node->get_topic_names_and_types())
+        {
+            const auto &types = topic_entry.second;
+
+            if (!m_msg_type.empty() && std::find(types.begin(), types.end(), m_msg_type) == types.end())
+            {
+                continue;
+            }
+
+            if (topic_entry.first == m_display_value)
+            {
+                continue;
+            }
+
+            m_topic_names.push_back(topic_entry.first);
+        }
+        std::sort(m_topic_names.begin(), m_topic_names.end());
+
+        return topic_names;
     }
 }
 

@@ -13,10 +13,10 @@ namespace sfg_rerun_bridge
     RerunBridge::RerunBridge(const rclcpp::NodeOptions &options)
         : Node("rerun_bridge", options),
           m_recording_stream("rerun_bridge"),
-          m_visualizer_manager(this),
           m_parameter_event_handler(this),
           m_tf_buffer(this->get_clock()),
-          m_tf_listener(m_tf_buffer)
+          m_tf_listener(m_tf_buffer),
+          m_visualizer_manager(this, &m_recording_stream, &m_parameter_event_handler, &m_tf_buffer)
     {
         // Declare and retrieve ROS parameters.
         auto spawn_viewer = declare_parameter(
@@ -91,14 +91,7 @@ namespace sfg_rerun_bridge
 
         try
         {
-            m_visualizer_manager.add(
-                plugin_name,
-                identifier,
-                &m_recording_stream,
-                this,
-                &m_parameter_event_handler,
-                &m_tf_buffer,
-                parsed_parameters);
+            m_visualizer_manager.add(plugin_name, identifier, parsed_parameters);
         }
         catch (const std::exception &exception)
         {

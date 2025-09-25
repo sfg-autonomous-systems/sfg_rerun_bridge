@@ -30,7 +30,7 @@ namespace sfg_rerun_bridge_gui
         for (const auto &[name, parameter] : parameters)
         {
             auto *current = &m_root;
-            auto segments = sfg_utils::cpp_utils::split_string(name, '.');
+            auto segments = sfg_utils::cpp_utils::split_string(name, ".");
 
             for (size_t index = 0; index < segments.size(); index++)
             {
@@ -40,7 +40,7 @@ namespace sfg_rerun_bridge_gui
                 {
                     continue;
                 }
-                current->m_parameter_value = ParameterValueGuiFactory::create(m_node, parameter_event_handler, parameter);
+                current->m_value = ParameterValueGuiFactory::create(m_node, parameter_event_handler, parameter);
             }
         }
     }
@@ -76,7 +76,7 @@ namespace sfg_rerun_bridge_gui
         }
     }
 
-    void VisualizerGui::render_node(const std::string &name, VisualizerGui::Node &node)
+    void VisualizerGui::render_node(const std::string &name, detail::TreeNode<std::unique_ptr<GuiElement>> &node)
     {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
@@ -97,7 +97,7 @@ namespace sfg_rerun_bridge_gui
             }
         }
         // For leaf nodes (parameters), use a table to align the widgets.
-        else
+        else if (node.m_value.has_value())
         {
             ImGui::Indent();
             ImGui::Text("%s", name.c_str());
@@ -105,7 +105,7 @@ namespace sfg_rerun_bridge_gui
 
             ImGui::TableNextColumn();
             ImGui::PushItemWidth(-FLT_MIN);
-            node.m_parameter_value->render();
+            node.m_value.value()->render();
         }
     }
 }

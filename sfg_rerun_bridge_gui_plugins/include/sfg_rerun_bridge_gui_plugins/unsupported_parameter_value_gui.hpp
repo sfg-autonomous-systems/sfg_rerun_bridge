@@ -12,6 +12,6 @@ namespace sfg_rerun_bridge_gui_plugins
         using sfg_rerun_bridge_gui::ParameterValueGui<bool>::ParameterValueGui;
 
     protected:
-        bool render_value() override;
+        bool render_value() override final;
     };
 }

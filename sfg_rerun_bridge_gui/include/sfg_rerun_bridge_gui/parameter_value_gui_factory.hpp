@@ -2,7 +2,6 @@
 
 #include <pluginlib/class_loader.hpp>
 #include <rclcpp/rclcpp.hpp>
-#include <regex>
 
 #include "sfg_rerun_bridge_gui/gui_element.hpp"
 #include "sfg_rerun_bridge_gui/parameter_value_gui_base.hpp"
@@ -18,9 +17,9 @@ namespace sfg_rerun_bridge_gui
             const rclcpp::Parameter &parameter);
 
     private:
+        static std::unordered_map<std::string, std::string> parse_additional_constraints(const std::string &additional_constraints);
+
         static const std::unordered_map<rclcpp::ParameterType, std::string> s_default_plugins;
-        static const std::regex s_plugin_name_regex;
-        static const std::regex s_plugin_flags_regex;
         static std::unique_ptr<pluginlib::ClassLoader<ParameterValueGuiBase>> s_plugin_loader;
         static std::mutex s_mutex;
     };

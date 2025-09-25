@@ -11,13 +11,13 @@ namespace sfg_rerun_bridge_core
     const std::unordered_map<rclcpp::QosPolicyKind, rcl_interfaces::msg::ParameterDescriptor> MessageVisualizerPlugin<Derived, MsgTypes...>::s_qos_override_options = {
         {rclcpp::QosPolicyKind::Reliability, rcl_interfaces::msg::ParameterDescriptor()
                                                  .set__description("The reliability policy to use for the subscription.")
-                                                 .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::QosReliabilityParameterValueGui")},
+                                                 .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=system_default,reliable,best_effort")},
         {rclcpp::QosPolicyKind::Durability, rcl_interfaces::msg::ParameterDescriptor()
                                                 .set__description("The durability policy to use for the subscription.")
-                                                .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::QosDurabilityParameterValueGui")},
+                                                .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=system_default,transient_local,volatile")},
         {rclcpp::QosPolicyKind::History, rcl_interfaces::msg::ParameterDescriptor()
                                              .set__description("The history policy to use for the subscription.")
-                                             .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::QosHistoryParameterValueGui")},
+                                             .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=system_default,keep_last,keep_all")},
         {rclcpp::QosPolicyKind::Depth, rcl_interfaces::msg::ParameterDescriptor()
                                            .set__description("The depth of the subscription's message queue.")
                                            .set__additional_constraints("")},
@@ -266,20 +266,22 @@ namespace sfg_rerun_bridge_core
     template <size_t... Indices>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::declare_parameters_impl(std::index_sequence<Indices...>)
     {
-        auto function = [&](size_t index)
-        {
-            auto topic_parameter_name = get_topic_parameter_sub_namespace(index) + constants::topic_name_parameter_name_suffix;
 
-            this->declare_parameter(
-                topic_parameter_name,
-                get_default_topic_name(index),
-                rcl_interfaces::msg::ParameterDescriptor()
-                    .set__description("The name of the topic to subscribe to. An empty string disables the subscriber.")
-                    .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::TopicNameParameterValueGui"));
-            declare_qos_parameters(index);
-        };
+        (
+            [&]
+            {
+                auto topic_parameter_name = get_topic_parameter_sub_namespace(Indices) + constants::topic_name_parameter_name_suffix;
+                auto msg_type = std::string(rosidl_generator_traits::name<typename std::tuple_element<Indices, MsgTypesTuple>::type>());
 
-        (function(Indices), ...);
+                this->declare_parameter(
+                    topic_parameter_name,
+                    get_default_topic_name(Indices),
+                    rcl_interfaces::msg::ParameterDescriptor()
+                        .set__description("The name of the topic to subscribe to. An empty string disables the subscriber.")
+                        .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::TopicNameParameterValueGui msg_type:=" + msg_type));
+                declare_qos_parameters(Indices);
+            }(),
+            ...);
     }
 }
 

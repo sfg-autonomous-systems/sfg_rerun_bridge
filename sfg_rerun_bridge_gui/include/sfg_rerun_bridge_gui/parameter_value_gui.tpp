@@ -2,6 +2,8 @@
 
 #include <imgui.h>
 
+#include "sfg_rerun_bridge_gui/detail/imgui_disabled_guard.hpp"
+
 namespace sfg_rerun_bridge_gui
 {
     template <typename ValueType>
@@ -22,7 +24,7 @@ namespace sfg_rerun_bridge_gui
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         const rclcpp::Parameter &parameter,
-        const rcl_interfaces::msg::ParameterDescriptor &descriptor,
+        const std::unordered_map<std::string, std::string> &additional_constraints,
         ParameterValueGuiFlags flags)
     {
         m_node = node;
@@ -40,14 +42,29 @@ namespace sfg_rerun_bridge_gui
         }
         catch (const std::exception &exception)
         {
-            RCLCPP_WARN(m_node->get_logger(), "Parameter '%s' not declared.", parameter.get_name().c_str());
+            RCLCPP_ERROR(
+                m_node->get_logger(),
+                "Exception during parameter value GUI initialization for parameter '%s': %s",
+                parameter.get_name().c_str(),
+                exception.what());
         }
 
-        initialize(descriptor, flags);
+        try
+        {
+            initialize(additional_constraints);
+        }
+        catch (const std::exception &exception)
+        {
+            RCLCPP_ERROR(
+                m_node->get_logger(),
+                "Exception during parameter value GUI initialization for parameter '%s': %s",
+                parameter.get_name().c_str(),
+                exception.what());
+        }
     }
 
     template <typename ValueType>
-    void ParameterValueGui<ValueType>::initialize(const rcl_interfaces::msg::ParameterDescriptor &, ParameterValueGuiFlags)
+    void ParameterValueGui<ValueType>::initialize(const std::unordered_map<std::string, std::string> &additional_constraints)
     {
     }
 
@@ -56,42 +73,32 @@ namespace sfg_rerun_bridge_gui
     {
         using namespace magic_enum::bitwise_operators;
 
-        if ((m_flags & ParameterValueGuiFlags::ReadOnly) != ParameterValueGuiFlags::None)
-        {
-            ImGui::BeginDisabled();
-        }
+        std::lock_guard lock(m_mutex);
+        detail::ImGuiDisabledGuard guard((m_flags & ParameterValueGuiFlags::ReadOnly) != ParameterValueGuiFlags::None);
 
+        try
         {
-            std::lock_guard lock(m_mutex);
+            auto value_changed = render_value();
 
-            try
+            if (value_changed)
             {
-                if (render_value())
-                {
-                    m_node->set_parameter(rclcpp::Parameter(m_parameter.get_name(), m_display_value));
-                }
-            }
-            catch (const std::exception &exception)
-            {
-                RCLCPP_ERROR_THROTTLE(
-                    m_node->get_logger(),
-                    *m_node->get_clock(),
-                    1000,
-                    "Exception during parameter GUI rendering for parameter '%s': %s",
-                    m_parameter.get_name().c_str(), exception.what());
+                m_node->set_parameter(rclcpp::Parameter(m_parameter.get_name(), m_display_value));
             }
         }
-
-        if ((m_flags & ParameterValueGuiFlags::ReadOnly) != ParameterValueGuiFlags::None)
+        catch (const std::exception &exception)
         {
-            ImGui::EndDisabled();
+            RCLCPP_ERROR_THROTTLE(
+                m_node->get_logger(),
+                *m_node->get_clock(),
+                1000,
+                "Exception during parameter value GUI rendering for parameter '%s': %s",
+                m_parameter.get_name().c_str(), exception.what());
         }
     }
 
     template <typename ValueType>
     void ParameterValueGui<ValueType>::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
-        constexpr auto parameter_mismatch_error = "Parameter type mismatch";
         m_parameter = parameter;
 
         try
@@ -101,7 +108,11 @@ namespace sfg_rerun_bridge_gui
         }
         catch (const std::exception &exception)
         {
-            RCLCPP_ERROR(m_node->get_logger(), "%s: %s", parameter_mismatch_error, exception.what());
+            RCLCPP_ERROR(
+                m_node->get_logger(),
+                "Exception during parameter changed callback for parameter '%s': %s",
+                parameter.get_name().c_str(),
+                exception.what());
         }
     }
 }

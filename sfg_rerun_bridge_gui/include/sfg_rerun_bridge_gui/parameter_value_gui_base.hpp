@@ -18,7 +18,7 @@ namespace sfg_rerun_bridge_gui
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             const rclcpp::Parameter &parameter,
-            const rcl_interfaces::msg::ParameterDescriptor &descriptor,
+            const std::unordered_map<std::string, std::string> &additional_constraints,
             ParameterValueGuiFlags flags = ParameterValueGuiFlags::None) = 0;
     };
 }
