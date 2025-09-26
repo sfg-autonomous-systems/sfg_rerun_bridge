@@ -2,7 +2,7 @@
 
 #include <imgui.h>
 
-#include "sfg_rerun_bridge_gui/detail/imgui_disabled_guard.hpp"
+#include "sfg_imgui_vendor/disabled_guard.hpp"
 
 namespace sfg_rerun_bridge_gui
 {
@@ -74,7 +74,7 @@ namespace sfg_rerun_bridge_gui
         using namespace magic_enum::bitwise_operators;
 
         std::lock_guard lock(m_mutex);
-        detail::ImGuiDisabledGuard guard((m_flags & ParameterValueGuiFlags::ReadOnly) != ParameterValueGuiFlags::None);
+        sfg_imgui_vendor::DisabledGuard guard((m_flags & ParameterValueGuiFlags::ReadOnly) != ParameterValueGuiFlags::None);
 
         try
         {

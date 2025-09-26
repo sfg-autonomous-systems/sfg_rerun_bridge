@@ -2,7 +2,7 @@
 
 #include <misc/cpp/imgui_stdlib.h>
 
-#include "sfg_rerun_bridge_gui/detail/imgui_disabled_guard.hpp"
+#include "sfg_imgui_vendor/disabled_guard.hpp"
 #include "sfg_utils/cpp_utils.hpp"
 
 namespace sfg_rerun_bridge_gui
@@ -142,7 +142,7 @@ namespace sfg_rerun_bridge_gui
         m_add_pressed = ImGui::InputText("##identifier", &m_new_visualizer_identifier, ImGuiInputTextFlags_EnterReturnsTrue);
         ImGui::SameLine();
 
-        detail::ImGuiDisabledGuard guard(!can_add());
+        sfg_imgui_vendor::DisabledGuard guard(!can_add());
         m_add_pressed |= ImGui::Button(add_button_text);
     }
 

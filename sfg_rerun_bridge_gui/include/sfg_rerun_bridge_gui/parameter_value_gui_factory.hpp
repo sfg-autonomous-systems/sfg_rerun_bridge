@@ -3,7 +3,6 @@
 #include <pluginlib/class_loader.hpp>
 #include <rclcpp/rclcpp.hpp>
 
-#include "sfg_rerun_bridge_gui/gui_element.hpp"
 #include "sfg_rerun_bridge_gui/parameter_value_gui_base.hpp"
 
 namespace sfg_rerun_bridge_gui
@@ -11,7 +10,7 @@ namespace sfg_rerun_bridge_gui
     class ParameterValueGuiFactory
     {
     public:
-        static std::unique_ptr<GuiElement> create(
+        static std::unique_ptr<sfg_imgui_vendor::GuiElement> create(
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             const rclcpp::Parameter &parameter);

@@ -16,117 +16,33 @@ find_package(OpenGL REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(SDL2 REQUIRED)
+find_package(sfg_imgui_vendor REQUIRED)
 find_package(sfg_rerun_bridge_core REQUIRED)
 find_package(sfg_utils REQUIRED)
-
-find_library(UUID_LIBRARY NAMES uuid)
-
-include(CMakePackageConfigHelpers)
-include(FetchContent)
-include(GNUInstallDirs)
-
-set(IMGUI_VERSION "1.92.3")
-FetchContent_Declare(
-  imgui
-  GIT_REPOSITORY "https://github.com/ocornut/imgui.git"
-  GIT_TAG "v${IMGUI_VERSION}"
-  GIT_SHALLOW TRUE
-)
-FetchContent_Populate(imgui)
-add_library(imgui STATIC
-  "${imgui_SOURCE_DIR}/imgui.cpp"
-  "${imgui_SOURCE_DIR}/imgui_demo.cpp"
-  "${imgui_SOURCE_DIR}/imgui_draw.cpp"
-  "${imgui_SOURCE_DIR}/imgui_tables.cpp"
-  "${imgui_SOURCE_DIR}/imgui_widgets.cpp"
-  "${imgui_SOURCE_DIR}/backends/imgui_impl_sdl2.cpp"
-  "${imgui_SOURCE_DIR}/backends/imgui_impl_opengl3.cpp"
-  "${imgui_SOURCE_DIR}/misc/cpp/imgui_stdlib.cpp"
-)
-set_target_properties(imgui PROPERTIES POSITION_INDEPENDENT_CODE ON)
-target_include_directories(imgui PUBLIC
-  $<BUILD_INTERFACE:${imgui_SOURCE_DIR}>
-  $<INSTALL_INTERFACE:include>
-)
-target_link_libraries(imgui PUBLIC SDL2::SDL2 OpenGL::GL)
-install(
-  TARGETS imgui
-  EXPORT imguiTargets
-  ARCHIVE DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-  LIBRARY DESTINATION "${CMAKE_INSTALL_LIBDIR}"
-  RUNTIME DESTINATION "${CMAKE_INSTALL_BINDIR}"
-  INCLUDES DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
-)
-install(
-  DIRECTORY "${imgui_SOURCE_DIR}/"
-  DESTINATION "${CMAKE_INSTALL_INCLUDEDIR}"
-  FILES_MATCHING
-  PATTERN "*.h"
-  PATTERN ".git" EXCLUDE
-  PATTERN "examples" EXCLUDE
-  PATTERN "docs" EXCLUDE
-)
-install(
-  EXPORT imguiTargets
-  FILE "imguiTargets.cmake"
-  NAMESPACE "imgui::"
-  DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/imgui"
-)
-write_basic_package_version_file(
-  "${CMAKE_CURRENT_BINARY_DIR}/imguiConfigVersion.cmake"
-  VERSION ${IMGUI_VERSION}
-  COMPATIBILITY AnyNewerVersion
-)
-configure_package_config_file(
-  "cmake/imguiConfig.cmake.in"
-  "${CMAKE_CURRENT_BINARY_DIR}/imguiConfig.cmake"
-  INSTALL_DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/imgui"
-)
-install(
-  FILES
-  "${CMAKE_CURRENT_BINARY_DIR}/imguiConfig.cmake"
-  "${CMAKE_CURRENT_BINARY_DIR}/imguiConfigVersion.cmake"
-  DESTINATION "${CMAKE_INSTALL_LIBDIR}/cmake/imgui"
-)
-
-FetchContent_Declare(
-  stduuid
-  GIT_REPOSITORY "https://github.com/mariusbancila/stduuid.git"
-  GIT_TAG v1.2.3
-  GIT_SHALLOW TRUE
-)
-FetchContent_MakeAvailable(stduuid)
-target_compile_definitions(stduuid INTERFACE UUID_SYSTEM_GENERATOR)
 
 # ########################################################################################################
 # Add nodes and libraries.                                                                               #
 # ########################################################################################################
 sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
-  "src/gui_element.cpp"
   "src/visualizer_gui.cpp"
   "src/visualizer_manager_gui_base.cpp"
   "src/visualizer_manager_gui.cpp"
   "src/parameter_value_gui_factory.cpp"
-  "src/detail/imgui_disabled_guard.cpp"
   AMENT_DEPENDENCIES
   pluginlib
   rclcpp
+  sfg_imgui_vendor
   sfg_rerun_bridge_core
   sfg_utils
   SYSTEM_DEPENDENCIES
   PUBLIC
-  imgui
   magic_enum::magic_enum
   PRIVATE
-  stduuid
-  "${UUID_LIBRARY}"
   EXPORT_DEPENDENCIES
-  imgui
   magic_enum
+  sfg_imgui_vendor
   sfg_rerun_bridge_core
-  ADDITIONAL_INSTALL_TARGETS
-  imgui
 )
 
 if(BUILD_TESTING)

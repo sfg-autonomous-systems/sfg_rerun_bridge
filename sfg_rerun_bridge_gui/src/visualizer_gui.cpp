@@ -76,7 +76,7 @@ namespace sfg_rerun_bridge_gui
         }
     }
 
-    void VisualizerGui::render_node(const std::string &name, detail::TreeNode<std::unique_ptr<GuiElement>> &node)
+    void VisualizerGui::render_node(const std::string &name, detail::TreeNode<std::unique_ptr<sfg_imgui_vendor::GuiElement>> &node)
     {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();

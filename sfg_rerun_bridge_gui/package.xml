@@ -12,6 +12,7 @@
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
   <depend>sdl2</depend>
+  <depend>sfg_imgui_vendor</depend>
   <depend>sfg_rerun_bridge_core</depend>
   <depend>sfg_utils</depend>
   <depend>uuid</depend>
