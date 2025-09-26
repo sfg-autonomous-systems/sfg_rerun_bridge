@@ -3,7 +3,7 @@
 #include <rclcpp/rclcpp.hpp>
 
 #include "sfg_imgui_vendor/gui_element.hpp"
-#include "sfg_rerun_bridge_gui/detail/tree_node.hpp"
+#include "sfg_rerun_bridge_gui/parameter_tree_gui.hpp"
 
 namespace sfg_rerun_bridge_gui
 {
@@ -20,11 +20,8 @@ namespace sfg_rerun_bridge_gui
         void render_internal() override;
 
     private:
-        void render_node(const std::string &name, detail::TreeNode<std::unique_ptr<sfg_imgui_vendor::GuiElement>> &node);
-
-        rclcpp::Node *m_node;
         std::string m_identifier;
         std::function<void()> m_remove_callback;
-        detail::TreeNode<std::unique_ptr<sfg_imgui_vendor::GuiElement>> m_root;
+        ParameterTreeGui m_visualizer_parameter_values_tree;
     };
 }

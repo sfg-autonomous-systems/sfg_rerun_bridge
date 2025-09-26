@@ -25,10 +25,11 @@ find_package(sfg_utils REQUIRED)
 # ########################################################################################################
 sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
+  "src/parameter_tree_gui.cpp"
+  "src/parameter_value_gui_factory.cpp"
   "src/visualizer_gui.cpp"
   "src/visualizer_manager_gui_base.cpp"
   "src/visualizer_manager_gui.cpp"
-  "src/parameter_value_gui_factory.cpp"
   AMENT_DEPENDENCIES
   pluginlib
   rclcpp

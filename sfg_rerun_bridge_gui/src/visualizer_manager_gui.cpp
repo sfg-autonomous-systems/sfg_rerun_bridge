@@ -3,6 +3,8 @@
 #include <misc/cpp/imgui_stdlib.h>
 
 #include "sfg_imgui_vendor/disabled_guard.hpp"
+#include "sfg_rerun_bridge_core/constants.hpp"
+#include "sfg_rerun_bridge_gui/parameter_value_gui_factory.hpp"
 #include "sfg_utils/cpp_utils.hpp"
 
 namespace sfg_rerun_bridge_gui
@@ -14,7 +16,8 @@ namespace sfg_rerun_bridge_gui
         : VisualizerManagerGuiBase(node->get_name()),
           m_node(node),
           m_parameter_event_handler(parameter_event_handler),
-          m_visualizer_manager(visualizer_manager)
+          m_visualizer_manager(visualizer_manager),
+          m_visualizer_manager_parameter_values_tree(node, parameter_event_handler, sfg_rerun_bridge_core::constants::visualizer_manager_parameters_namespace)
     {
         m_visualizer_manager->add_observer(this);
 
@@ -22,18 +25,18 @@ namespace sfg_rerun_bridge_gui
         {
             auto plugin_name = visualizer_info.plugin_name;
             auto plugin_description = visualizer_info.plugin_description;
-            auto *current = &m_root;
+            auto *current_node = &m_available_visualizers_tree;
             auto segments = sfg_utils::cpp_utils::split_string(plugin_name, "::");
 
             for (size_t index = 0; index < segments.size(); index++)
             {
-                current = &current->m_children[segments[index]];
+                current_node = &current_node->m_children[segments[index]];
 
                 if (index < segments.size() - 1)
                 {
                     continue;
                 }
-                current->m_value = visualizer_info;
+                current_node->m_value = visualizer_info;
             }
         }
     }
@@ -87,12 +90,95 @@ namespace sfg_rerun_bridge_gui
             ImGui::TableNextColumn();
             render_available_visualizers();
             ImGui::TableNextColumn();
-            render_global_settings();
+            render_visualizer_manager_parameters();
             ImGui::Separator();
+            render_active_visualizers();
             ImGui::EndTable();
         }
         ImGui::End();
 
+        process_inputs();
+    }
+
+    void VisualizerManagerGui::render_available_visualizers()
+    {
+        ImGui::Text("Available Visualizers");
+
+        for (auto &[name, node] : m_available_visualizers_tree.m_children)
+        {
+            render_available_visualizers_tree(name, node);
+        }
+
+        ImGui::Separator();
+        ImGui::AlignTextToFramePadding();
+
+        constexpr auto add_button_text = "Add";
+        auto &style = ImGui::GetStyle();
+        auto button_width = ImGui::CalcTextSize(add_button_text).x + 2.0f * style.FramePadding.x;
+        auto input_text_width = ImGui::GetContentRegionAvail().x - button_width - style.ItemSpacing.x;
+        ImGui::PushItemWidth(input_text_width);
+        m_add_pressed = ImGui::InputText("##identifier", &m_new_visualizer_identifier, ImGuiInputTextFlags_EnterReturnsTrue);
+        ImGui::SameLine();
+
+        sfg_imgui_vendor::DisabledGuard guard(!can_add());
+        m_add_pressed |= ImGui::Button(add_button_text);
+    }
+
+    void VisualizerManagerGui::render_visualizer_manager_parameters()
+    {
+        ImGui::Text("Visualizer Manager Parameters");
+        m_visualizer_manager_parameter_values_tree.render();
+    }
+
+    void VisualizerManagerGui::render_active_visualizers()
+    {
+        ImGui::Text("Active Visualizers");
+        {
+            std::lock_guard lock(m_mutex);
+
+            for (auto &[identifier, visualizer_gui] : m_visualizer_guis)
+            {
+                visualizer_gui.render();
+            }
+        }
+    }
+
+    void VisualizerManagerGui::render_available_visualizers_tree(const std::string &name, TreeNode<sfg_rerun_bridge_core::VisualizerManager::VisualizerInfo> &node)
+    {
+        // We are rendering some internal node.
+        if (!node.m_children.empty())
+        {
+            bool expanded = ImGui::TreeNodeEx(name.c_str(), ImGuiTreeNodeFlags_DefaultOpen);
+
+            if (expanded)
+            {
+                for (auto &[child_name, child_node] : node.m_children)
+                {
+                    render_available_visualizers_tree(child_name, child_node);
+                }
+                ImGui::TreePop();
+            }
+        }
+        else if (node.m_value.has_value())
+        {
+            ImGui::Indent();
+
+            if (ImGui::Selectable(name.c_str(), m_new_visualizer_plugin_name == node.m_value->plugin_name))
+            {
+                m_new_visualizer_plugin_name = node.m_value->plugin_name;
+            }
+
+            if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && !node.m_value->plugin_description.empty())
+            {
+                ImGui::SetTooltip("%s", node.m_value->plugin_description.c_str());
+            }
+
+            ImGui::Unindent();
+        }
+    }
+
+    void VisualizerManagerGui::process_inputs()
+    {
         if (m_add_pressed && can_add())
         {
             try
@@ -122,84 +208,8 @@ namespace sfg_rerun_bridge_gui
         m_visualizers_to_remove.clear();
     }
 
-    void VisualizerManagerGui::render_available_visualizers()
-    {
-        ImGui::Text("Available Visualizers");
-
-        for (auto &[name, node] : m_root.m_children)
-        {
-            render_node(name, node);
-        }
-
-        ImGui::Separator();
-        ImGui::AlignTextToFramePadding();
-
-        constexpr auto add_button_text = "Add";
-        auto &style = ImGui::GetStyle();
-        auto button_width = ImGui::CalcTextSize(add_button_text).x + 2.0f * style.FramePadding.x;
-        auto input_text_width = ImGui::GetContentRegionAvail().x - button_width - style.ItemSpacing.x;
-        ImGui::PushItemWidth(input_text_width);
-        m_add_pressed = ImGui::InputText("##identifier", &m_new_visualizer_identifier, ImGuiInputTextFlags_EnterReturnsTrue);
-        ImGui::SameLine();
-
-        sfg_imgui_vendor::DisabledGuard guard(!can_add());
-        m_add_pressed |= ImGui::Button(add_button_text);
-    }
-
-    void VisualizerManagerGui::render_global_settings()
-    {
-        ImGui::Text("Global Settings");
-    }
-
-    void VisualizerManagerGui::render_active_visualizers()
-    {
-        ImGui::Text("Active Visualizers");
-        {
-            std::lock_guard lock(m_mutex);
-
-            for (auto &[identifier, visualizer_gui] : m_visualizer_guis)
-            {
-                visualizer_gui.render();
-            }
-        }
-    }
-
     bool VisualizerManagerGui::can_add() const
     {
         return !m_new_visualizer_plugin_name.empty() && !m_new_visualizer_identifier.empty();
-    }
-
-    void VisualizerManagerGui::render_node(const std::string &name, detail::TreeNode<sfg_rerun_bridge_core::VisualizerManager::VisualizerInfo> &node)
-    {
-        // We are rendering some internal node.
-        if (!node.m_children.empty())
-        {
-            bool expanded = ImGui::TreeNodeEx(name.c_str(), ImGuiTreeNodeFlags_DefaultOpen);
-
-            if (expanded)
-            {
-                for (auto &[child_name, child_node] : node.m_children)
-                {
-                    render_node(child_name, child_node);
-                }
-                ImGui::TreePop();
-            }
-        }
-        else if (node.m_value.has_value())
-        {
-            ImGui::Indent();
-
-            if (ImGui::Selectable(name.c_str(), m_new_visualizer_plugin_name == node.m_value->plugin_name))
-            {
-                m_new_visualizer_plugin_name = node.m_value->plugin_name;
-            }
-
-            if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && !node.m_value->plugin_description.empty())
-            {
-                ImGui::SetTooltip("%s", node.m_value->plugin_description.c_str());
-            }
-
-            ImGui::Unindent();
-        }
     }
 }

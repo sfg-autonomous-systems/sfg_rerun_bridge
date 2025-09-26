@@ -64,9 +64,7 @@ namespace sfg_rerun_bridge_gui
     }
 
     template <typename ValueType>
-    void ParameterValueGui<ValueType>::initialize(const std::unordered_map<std::string, std::string> &additional_constraints)
-    {
-    }
+    void ParameterValueGui<ValueType>::initialize(const std::unordered_map<std::string, std::string> &additional_constraints) {}
 
     template <typename ValueType>
     void ParameterValueGui<ValueType>::render_internal()

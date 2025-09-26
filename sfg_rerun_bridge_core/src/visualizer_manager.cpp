@@ -27,6 +27,7 @@ namespace sfg_rerun_bridge_core
                 STRINGIFY(sfg_rerun_bridge_core::VisualizerPluginBase));
         }
 
+        // Declare and retrieve ROS parameters.
         m_node->declare_parameter(
             constants::tf_reference_frame_id_parameter_name,
             "map",

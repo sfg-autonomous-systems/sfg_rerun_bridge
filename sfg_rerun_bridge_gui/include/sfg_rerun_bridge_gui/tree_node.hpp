@@ -1,6 +1,6 @@
 #pragma once
 
-namespace sfg_rerun_bridge_gui::detail
+namespace sfg_rerun_bridge_gui
 {
     template <typename LeafType>
     struct TreeNode
