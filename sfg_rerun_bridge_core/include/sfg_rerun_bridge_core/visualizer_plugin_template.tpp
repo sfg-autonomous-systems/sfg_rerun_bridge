@@ -28,20 +28,14 @@ namespace sfg_rerun_bridge_core
 
         const auto parameter_name = constants::plugin_parameters_sub_namespace + ("." + name);
 
-        m_plugin_parameter_updaters[get_parameter_name(parameter_name)] = [&](const rclcpp::Parameter &parameter)
-        {
-            static_cast<Derived *>(this)->*member = parameter.get_value<ValueType>();
-        };
-
-        rclcpp::ParameterValue default_parameter_value = rclcpp::ParameterValue(default_value);
-        auto iterator = m_initial_parameters.find(std::string(constants::plugin_parameters_sub_namespace).substr(1) + "." + name);
-
-        if (iterator != m_initial_parameters.end())
-        {
-            default_parameter_value = iterator->second;
-        }
-
-        return declare_parameter(parameter_name, default_parameter_value, descriptor);
+        return declare_parameter(
+            parameter_name,
+            default_value,
+            descriptor,
+            [&](const rclcpp::Parameter &parameter)
+            {
+                static_cast<Derived *>(this)->*member = parameter.get_value<ValueType>();
+            });
     }
 
     template <typename Derived>
@@ -58,17 +52,25 @@ namespace sfg_rerun_bridge_core
     }
 
     template <typename Derived>
-    void VisualizerPluginTemplate<Derived>::cleanup()
+    void VisualizerPluginTemplate<Derived>::initialize_internal(
+        const std::string &plugin_name,
+        const std::string &identifier,
+        rerun::RecordingStream *recording_stream,
+        rclcpp::Node *node,
+        rclcpp::ParameterEventHandler *parameter_event_handler,
+        tf2_ros::Buffer *tf_buffer,
+        const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
-        m_plugin_parameter_updaters.clear();
-        VisualizerPluginBase::cleanup();
-    }
+        VisualizerPluginBase::initialize_internal(
+            plugin_name,
+            identifier,
+            recording_stream,
+            node,
+            parameter_event_handler,
+            tf_buffer,
+            initial_parameters);
 
-    template <typename Derived>
-    void VisualizerPluginTemplate<Derived>::declare_parameters()
-    {
-        VisualizerPluginBase::declare_parameters();
-
+        // Declare and retrieve ROS parameters.
         try
         {
             auto guard = DeclaringParametersGuard(m_declaring_plugin_parameters);
@@ -82,19 +84,6 @@ namespace sfg_rerun_bridge_core
                 get_identifier().c_str(),
                 m_plugin_name.c_str(),
                 exception.what());
-        }
-    }
-
-    template <typename Derived>
-    void VisualizerPluginTemplate<Derived>::parameter_changed_callback(const rclcpp::Parameter &parameter)
-    {
-        VisualizerPluginBase::parameter_changed_callback(parameter);
-
-        auto iterator = m_plugin_parameter_updaters.find(parameter.get_name());
-
-        if (iterator != m_plugin_parameter_updaters.end())
-        {
-            iterator->second(parameter);
         }
     }
 }

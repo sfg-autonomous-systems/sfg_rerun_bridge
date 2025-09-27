@@ -66,39 +66,16 @@ namespace sfg_rerun_bridge_core
         m_parameter_event_callback_handle = m_parameter_event_handler->add_parameter_event_callback(std::bind(&VisualizerPluginBase::parameter_event_callback, this, std::placeholders::_1));
         m_initial_parameters = initial_parameters;
 
-        declare_parameters();
-    }
-
-    void VisualizerPluginBase::cleanup()
-    {
-        clear(true);
-
-        for (const auto &name : m_declared_local_parameters)
-        {
-            m_node->undeclare_parameter(get_parameter_name(name));
-        }
-
-        if (m_parameter_event_handler)
-        {
-            m_parameter_event_handler->remove_parameter_event_callback(m_parameter_event_callback_handle);
-        }
-
-        m_recording_stream = nullptr;
-        m_node = nullptr;
-        m_tf_buffer = nullptr;
-        m_parameter_event_handler = nullptr;
-        m_parameter_event_callback_handle = nullptr;
-        m_initial_parameters.clear();
-        m_declared_local_parameters.clear();
-    }
-
-    void VisualizerPluginBase::declare_parameters()
-    {
+        // Declare and retrieve ROS parameters.
         m_entity_base_path = declare_parameter(
                                  constants::entity_base_path_parameter_suffix,
                                  get_identifier(),
                                  rcl_interfaces::msg::ParameterDescriptor()
-                                     .set__description("The entity base path used for logging to Rerun."))
+                                     .set__description("The entity base path used for logging to Rerun."),
+                                 [this](const rclcpp::Parameter &parameter)
+                                 {
+                                     m_entity_base_path = parameter.get_value<std::string>();
+                                 })
                                  .get<std::string>();
 
         // Sadly we cannot make this parameter read-only because ROS2 Humble doesn't support undeclaring read-only parameters.
@@ -111,12 +88,32 @@ namespace sfg_rerun_bridge_core
                             .get<std::string>();
     }
 
+    void VisualizerPluginBase::cleanup()
+    {
+        clear(true);
+
+        for (const auto &[name, _] : m_declared_parameters)
+        {
+            m_node->undeclare_parameter(name);
+        }
+
+        m_parameter_event_handler->remove_parameter_event_callback(m_parameter_event_callback_handle);
+    }
+
     void VisualizerPluginBase::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
-        if (parameter.get_name() == get_parameter_name(constants::entity_base_path_parameter_suffix))
+        auto iterator = m_declared_parameters.find(parameter.get_name());
+
+        if (iterator == m_declared_parameters.end())
         {
-            m_entity_base_path = parameter.as_string();
+            return;
         }
+
+        if (!iterator->second)
+        {
+            return;
+        }
+        iterator->second(parameter);
     }
 
     void VisualizerPluginBase::parameter_event_callback(const rcl_interfaces::msg::ParameterEvent &event)

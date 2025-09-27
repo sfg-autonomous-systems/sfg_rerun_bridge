@@ -21,30 +21,18 @@ namespace sfg_rerun_bridge_core
             tf_buffer,
             initial_parameters);
 
-        initialize_timer();
-    }
-
-    template <typename Derived>
-    void PeriodicVisualizerPlugin<Derived>::declare_parameters()
-    {
-        VisualizerPluginTemplate<Derived>::declare_parameters();
-
+        // Declare and retrieve ROS parameters.
         this->declare_parameter(
             constants::frequency_parameter_suffix,
             20.0,
             rcl_interfaces::msg::ParameterDescriptor()
-                .set__description("The frequency [Hz] to call the callback function."));
-    }
+                .set__description("The frequency [Hz] to call the callback function."),
+            [this](const rclcpp::Parameter &parameter)
+            {
+                initialize_timer();
+            });
 
-    template <typename Derived>
-    void PeriodicVisualizerPlugin<Derived>::parameter_changed_callback(const rclcpp::Parameter &parameter)
-    {
-        VisualizerPluginTemplate<Derived>::parameter_changed_callback(parameter);
-
-        if (parameter.get_name() == this->get_parameter_name(constants::frequency_parameter_suffix))
-        {
-            initialize_timer();
-        }
+        initialize_timer();
     }
 
     template <typename Derived>

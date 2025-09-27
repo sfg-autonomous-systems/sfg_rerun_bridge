@@ -39,14 +39,15 @@ namespace sfg_rerun_bridge_core
             bool &m_flag;
         };
 
-        void cleanup() override final;
-        void declare_parameters() override;
-        void parameter_changed_callback(const rclcpp::Parameter &parameter) override;
+        virtual void initialize_internal(
+            const std::string &plugin_name,
+            const std::string &identifier,
+            rerun::RecordingStream *recording_stream,
+            rclcpp::Node *node,
+            rclcpp::ParameterEventHandler *parameter_event_handler,
+            tf2_ros::Buffer *tf_buffer,
+            const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters) override;
 
-        template <size_t... Indices>
-        void parameter_changed_callback_impl(std::index_sequence<Indices...>, const rclcpp::Parameter &parameter);
-
-        std::unordered_map<std::string, std::function<void(const rclcpp::Parameter &)>> m_plugin_parameter_updaters;
         bool m_declaring_plugin_parameters;
     };
 }

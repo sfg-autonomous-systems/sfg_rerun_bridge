@@ -59,6 +59,9 @@ namespace sfg_rerun_bridge_core
             tf_buffer,
             initial_parameters);
 
+        // Declare and retrieve ROS parameters.
+        declare_parameters(std::index_sequence_for<MsgTypes...>{});
+
         initialize_subscribers(std::index_sequence_for<MsgTypes...>{});
 
         if constexpr (!s_is_single_message)
@@ -78,97 +81,40 @@ namespace sfg_rerun_bridge_core
     }
 
     template <typename Derived, typename... MsgTypes>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::declare_parameters()
-    {
-        VisualizerPluginTemplate<Derived>::declare_parameters();
-        declare_parameters_impl(std::index_sequence_for<MsgTypes...>{});
-    }
-
-    template <typename Derived, typename... MsgTypes>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::parameter_changed_callback(const rclcpp::Parameter &parameter)
-    {
-        VisualizerPluginTemplate<Derived>::parameter_changed_callback(parameter);
-        parameter_changed_callback_impl(std::index_sequence_for<MsgTypes...>{}, parameter);
-    }
-
-    template <typename Derived, typename... MsgTypes>
-    template <typename... Args>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::invoke_callback(Args &&...args)
-    {
-        try
-        {
-            callback(std::forward<decltype(args)>(args)...);
-        }
-        catch (const std::exception &exception)
-        {
-            RCLCPP_ERROR_THROTTLE(
-                this->m_node->get_logger(),
-                *(this->m_node->get_clock()),
-                1000,
-                "Visualizer '%s' of type '%s' threw an exception while invoking callback: %s",
-                this->get_identifier().c_str(),
-                this->m_plugin_name.c_str(),
-                exception.what());
-        }
-    }
-
-    template <typename Derived, typename... MsgTypes>
-    std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_topic_parameter_sub_namespace(size_t index) const
-    {
-        return constants::topic_parameters_sub_namespace + ("." + Derived::s_topic_parameter_names[index]);
-    }
-
-    template <typename Derived, typename... MsgTypes>
-    std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_topic_qos_parameter_sub_namespace(size_t index) const
-    {
-        return get_topic_parameter_sub_namespace(index) + constants::topic_qos_parameters_sub_namespace;
-    }
-
-    template <typename Derived, typename... MsgTypes>
-    std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_default_topic_name(size_t) const
-    {
-        return "";
-    }
-
-    template <typename Derived, typename... MsgTypes>
-    rclcpp::QoS MessageVisualizerPlugin<Derived, MsgTypes...>::get_qos(size_t index) const
-    {
-        auto qos = rclcpp::SystemDefaultsQoS();
-
-        for (const auto &[policy, descriptor] : s_qos_override_options)
-        {
-            const auto parameter_name = get_topic_qos_parameter_sub_namespace(index) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
-            const auto parameter_value = this->get_parameter(parameter_name).get_parameter_value();
-            rclcpp::detail::apply_qos_override(policy, parameter_value, qos);
-        }
-
-        return qos;
-    }
-
-    template <typename Derived, typename... MsgTypes>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::declare_qos_parameters(size_t index)
-    {
-        auto qos = rclcpp::SystemDefaultsQoS();
-
-        for (const auto &[policy, descriptor] : s_qos_override_options)
-        {
-            const auto parameter_name = get_topic_qos_parameter_sub_namespace(index) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
-            this->declare_parameter(parameter_name, rclcpp::detail::get_default_qos_param_value(policy, qos), descriptor);
-        }
-    }
-
-    template <typename Derived, typename... MsgTypes>
     template <size_t... Indices>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::parameter_changed_callback_impl(std::index_sequence<Indices...>, const rclcpp::Parameter &parameter)
+    void MessageVisualizerPlugin<Derived, MsgTypes...>::declare_parameters(std::index_sequence<Indices...>)
     {
+
         (
             [&]
             {
-                const std::string topic_parameter_namespace = this->get_parameter_name(get_topic_parameter_sub_namespace(Indices));
+                auto topic_parameter_name = get_topic_parameter_sub_namespace(Indices) + constants::topic_name_parameter_name_suffix;
+                auto msg_type = std::string(rosidl_generator_traits::name<typename std::tuple_element<Indices, MsgTypesTuple>::type>());
 
-                if (parameter.get_name().find(topic_parameter_namespace, 0) == 0)
+                this->declare_parameter(
+                    topic_parameter_name,
+                    get_default_topic_name(Indices),
+                    rcl_interfaces::msg::ParameterDescriptor()
+                        .set__description("The name of the topic to subscribe to. An empty string disables the subscriber.")
+                        .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::TopicNameParameterValueGui msg_type:=" + msg_type),
+                    [this](const rclcpp::Parameter &parameter)
+                    {
+                        initialize_subscriber<Indices>();
+                    });
+
+                auto qos = rclcpp::SystemDefaultsQoS();
+
+                for (const auto &[policy, descriptor] : s_qos_override_options)
                 {
-                    initialize_subscriber<Indices>();
+                    const auto parameter_name = get_topic_qos_parameter_sub_namespace(Indices) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
+                    this->declare_parameter(
+                        parameter_name,
+                        rclcpp::detail::get_default_qos_param_value(policy, qos),
+                        descriptor,
+                        [this](const rclcpp::Parameter &parameter)
+                        {
+                            initialize_subscriber<Indices>();
+                        });
                 }
             }(),
             ...);
@@ -263,25 +209,57 @@ namespace sfg_rerun_bridge_core
     }
 
     template <typename Derived, typename... MsgTypes>
-    template <size_t... Indices>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::declare_parameters_impl(std::index_sequence<Indices...>)
+    template <typename... Args>
+    void MessageVisualizerPlugin<Derived, MsgTypes...>::invoke_callback(Args &&...args)
     {
+        try
+        {
+            callback(std::forward<decltype(args)>(args)...);
+        }
+        catch (const std::exception &exception)
+        {
+            RCLCPP_ERROR_THROTTLE(
+                this->m_node->get_logger(),
+                *(this->m_node->get_clock()),
+                1000,
+                "Visualizer '%s' of type '%s' threw an exception while invoking callback: %s",
+                this->get_identifier().c_str(),
+                this->m_plugin_name.c_str(),
+                exception.what());
+        }
+    }
 
-        (
-            [&]
-            {
-                auto topic_parameter_name = get_topic_parameter_sub_namespace(Indices) + constants::topic_name_parameter_name_suffix;
-                auto msg_type = std::string(rosidl_generator_traits::name<typename std::tuple_element<Indices, MsgTypesTuple>::type>());
+    template <typename Derived, typename... MsgTypes>
+    std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_topic_parameter_sub_namespace(size_t index) const
+    {
+        return constants::topic_parameters_sub_namespace + ("." + Derived::s_topic_parameter_names[index]);
+    }
 
-                this->declare_parameter(
-                    topic_parameter_name,
-                    get_default_topic_name(Indices),
-                    rcl_interfaces::msg::ParameterDescriptor()
-                        .set__description("The name of the topic to subscribe to. An empty string disables the subscriber.")
-                        .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::TopicNameParameterValueGui msg_type:=" + msg_type));
-                declare_qos_parameters(Indices);
-            }(),
-            ...);
+    template <typename Derived, typename... MsgTypes>
+    std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_topic_qos_parameter_sub_namespace(size_t index) const
+    {
+        return get_topic_parameter_sub_namespace(index) + constants::topic_qos_parameters_sub_namespace;
+    }
+
+    template <typename Derived, typename... MsgTypes>
+    std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_default_topic_name(size_t) const
+    {
+        return "";
+    }
+
+    template <typename Derived, typename... MsgTypes>
+    rclcpp::QoS MessageVisualizerPlugin<Derived, MsgTypes...>::get_qos(size_t index) const
+    {
+        auto qos = rclcpp::SystemDefaultsQoS();
+
+        for (const auto &[policy, descriptor] : s_qos_override_options)
+        {
+            const auto parameter_name = get_topic_qos_parameter_sub_namespace(index) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
+            const auto parameter_value = this->get_parameter(parameter_name).get_parameter_value();
+            rclcpp::detail::apply_qos_override(policy, parameter_value, qos);
+        }
+
+        return qos;
     }
 }
 

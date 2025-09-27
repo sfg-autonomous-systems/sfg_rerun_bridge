@@ -58,14 +58,17 @@ namespace sfg_rerun_bridge_core
             tf2_ros::Buffer *tf_buffer,
             const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters = {});
         virtual void cleanup();
-        virtual void declare_parameters();
-        virtual void parameter_changed_callback(const rclcpp::Parameter &parameter);
+        void parameter_changed_callback(const rclcpp::Parameter &parameter);
         void parameter_event_callback(const rcl_interfaces::msg::ParameterEvent &event);
         std::string get_parameter_name(const std::string &name) const;
         const std::string &get_identifier() const;
 
         template <typename ValueType>
-        rclcpp::ParameterValue declare_parameter(const std::string &name, const ValueType &default_value, rcl_interfaces::msg::ParameterDescriptor descriptor = {});
+        rclcpp::ParameterValue declare_parameter(
+            const std::string &name,
+            const ValueType &default_value,
+            rcl_interfaces::msg::ParameterDescriptor descriptor = {},
+            std::function<void(const rclcpp::Parameter &)> value_changed_callback = nullptr);
         void undeclare_parameter(const std::string &name);
         rclcpp::Parameter get_parameter(const std::string &name) const;
 
@@ -80,7 +83,7 @@ namespace sfg_rerun_bridge_core
         rclcpp::ParameterEventCallbackHandle::SharedPtr m_parameter_event_callback_handle;
         tf2_ros::Buffer *m_tf_buffer;
         std::unordered_map<std::string, rclcpp::ParameterValue> m_initial_parameters;
-        std::vector<std::string> m_declared_local_parameters;
+        std::unordered_map<std::string, std::function<void(const rclcpp::Parameter &)>> m_declared_parameters;
     };
 }
 
