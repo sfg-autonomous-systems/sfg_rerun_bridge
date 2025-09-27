@@ -95,6 +95,7 @@ namespace sfg_rerun_bridge_core
         tf2_ros::Buffer *m_tf_buffer;
         std::unordered_map<std::string, rclcpp::ParameterValue> m_initial_parameters;
         std::unordered_map<std::string, std::function<void(const rclcpp::Parameter &)>> m_declared_parameters;
+        std::recursive_mutex m_mutex;
         bool m_initializing;
     };
 }

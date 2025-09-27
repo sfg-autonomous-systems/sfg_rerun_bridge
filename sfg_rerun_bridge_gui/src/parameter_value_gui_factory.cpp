@@ -42,9 +42,9 @@ namespace sfg_rerun_bridge_gui
         }
         else if (parameter_descriptor.integer_range.size() > 0)
         {
-            additional_constraints[min_key] = rclcpp::ParameterValue(static_cast<double>(parameter_descriptor.integer_range[0].from_value));
-            additional_constraints[max_key] = rclcpp::ParameterValue(static_cast<double>(parameter_descriptor.integer_range[0].to_value));
-            additional_constraints[step_key] = rclcpp::ParameterValue(static_cast<double>(parameter_descriptor.integer_range[0].step));
+            additional_constraints[min_key] = rclcpp::ParameterValue(static_cast<std::int64_t>(parameter_descriptor.integer_range[0].from_value));
+            additional_constraints[max_key] = rclcpp::ParameterValue(static_cast<std::int64_t>(parameter_descriptor.integer_range[0].to_value));
+            additional_constraints[step_key] = rclcpp::ParameterValue(static_cast<std::int64_t>(parameter_descriptor.integer_range[0].step));
         }
 
         // First check if a specific plugin was requested.

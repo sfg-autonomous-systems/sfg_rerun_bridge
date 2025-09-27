@@ -13,6 +13,9 @@ namespace sfg_rerun_bridge_core
     template <typename Derived, typename... MsgTypes>
     class MessageVisualizerPlugin : public VisualizerPluginBase
     {
+    public:
+        MessageVisualizerPlugin();
+
     private:
         using MsgTypesTuple = typename std::tuple<MsgTypes...>;
 
@@ -49,14 +52,14 @@ namespace sfg_rerun_bridge_core
 
         std::string get_topic_parameter_sub_namespace(size_t index) const;
         std::string get_topic_qos_parameter_sub_namespace(size_t index) const;
-        std::string get_default_topic_name(size_t index) const;
-        rclcpp::QoS get_qos(size_t index) const;
 
         static constexpr auto s_max_supported_msg_types = 9;
         static constexpr auto s_is_single_message = (sizeof...(MsgTypes) == 1);
         static const std::unordered_map<rclcpp::QosPolicyKind, rcl_interfaces::msg::ParameterDescriptor> s_qos_override_options;
 
         std::conditional_t<s_is_single_message, SingleSubscriberStorage, MultiSubscriberStorage> m_storage;
+        std::array<std::string, sizeof...(MsgTypes)> m_topic_names;
+        std::array<rclcpp::QoS, sizeof...(MsgTypes)> m_qos;
     };
 }
 

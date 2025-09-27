@@ -32,21 +32,25 @@ namespace sfg_rerun_bridge_core
             descriptor,
             [this](const rclcpp::Parameter &parameter)
             {
+                std::lock_guard lock(m_visualizer_plugin_base->m_mutex);
                 m_value = parameter.template get_value<DefaultValueType>();
             });
 
+        std::lock_guard lock(m_visualizer_plugin_base->m_mutex);
         m_name = parameter.get_name();
         m_value = parameter.template get_value<DefaultValueType>();
-        m_node = visualizer_plugin_base.m_node;
+        m_visualizer_plugin_base = &visualizer_plugin_base;
     }
 
     template <typename ParameterType>
     ParameterType VisualizerPluginParameter<ParameterType>::get() const
     {
-        if (!m_node)
+        if (!m_visualizer_plugin_base)
         {
             throw std::runtime_error("You cannot get the value of an uninitialized plugin parameter.");
         }
+
+        std::lock_guard lock(m_visualizer_plugin_base->m_mutex);
         return m_value;
     }
 
@@ -54,15 +58,17 @@ namespace sfg_rerun_bridge_core
     template <typename ValueType>
     void VisualizerPluginParameter<ParameterType>::set(ValueType &&value)
     {
-        if (!m_node)
+        if (!m_visualizer_plugin_base)
         {
             throw std::runtime_error("You cannot set the value of an uninitialized plugin parameter.");
         }
+
+        std::lock_guard lock(m_visualizer_plugin_base->m_mutex);
         m_value = std::forward<ValueType>(value);
 
         // This will actually cause the parameter callback to be called, which will update m_value again.
         // We could omit the assigment above, but then m_value wouldn't immediately reflect the new value.
-        m_node->set_parameter(rclcpp::Parameter(m_name, std::forward<ValueType>(value)));
+        m_visualizer_plugin_base->m_node->set_parameter(rclcpp::Parameter(m_name, std::forward<ValueType>(value)));
     }
 }
 

@@ -22,7 +22,7 @@ namespace sfg_rerun_bridge_core
     private:
         std::string m_name;
         ParameterType m_value;
-        rclcpp::Node *m_node;
+        VisualizerPluginBase *m_visualizer_plugin_base;
     };
 }
 

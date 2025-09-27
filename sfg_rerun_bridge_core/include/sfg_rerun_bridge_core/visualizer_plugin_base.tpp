@@ -24,7 +24,10 @@ namespace sfg_rerun_bridge_core
             parameter_default_value = iterator->second;
         }
 
-        m_declared_parameters.try_emplace(parameter_name, value_changed_callback);
+        {
+            std::lock_guard lock(m_mutex);
+            m_declared_parameters.try_emplace(parameter_name, value_changed_callback);
+        }
 
         return rclcpp::Parameter(
             parameter_name,

@@ -12,12 +12,17 @@ namespace sfg_rerun_bridge_core
             constants::frequency_parameter_suffix,
             20.0,
             rcl_interfaces::msg::ParameterDescriptor()
-                .set__description("The frequency [Hz] to call the callback function."),
+                .set__description("The frequency [Hz] to call the callback function.")
+                .set__floating_point_range({rcl_interfaces::msg::FloatingPointRange()
+                                                .set__from_value(0.01)
+                                                .set__to_value(100.0)}),
             [this](const rclcpp::Parameter &parameter)
             {
+                std::lock_guard lock(m_mutex);
                 initialize_timer();
             });
 
+        std::lock_guard lock(m_mutex);
         initialize_timer();
     }
 

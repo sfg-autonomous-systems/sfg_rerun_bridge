@@ -40,14 +40,20 @@ namespace sfg_rerun_bridge_core
             0.1,
             rcl_interfaces::msg::ParameterDescriptor()
                 .set__dynamic_typing(true)
-                .set__description("The timeout duration for transform lookups."));
+                .set__description("The timeout duration for transform lookups.")
+                .set__floating_point_range({rcl_interfaces::msg::FloatingPointRange()
+                                                .set__from_value(0.0)
+                                                .set__to_value(1.0)}));
 
         m_node->declare_parameter(
             constants::sync_policy_queue_size_parameter_name,
             10,
             rcl_interfaces::msg::ParameterDescriptor()
                 .set__dynamic_typing(true)
-                .set__description("The size of the sync policy queue for synchronizing messages. This is used by message visualizers that subscribe to multiple topics."));
+                .set__description("The size of the sync policy queue for synchronizing messages. This is used by message visualizers that subscribe to multiple topics.")
+                .set__integer_range({rcl_interfaces::msg::IntegerRange()
+                                         .set__from_value(1)
+                                         .set__to_value(20)}));
     }
 
     VisualizerManager::~VisualizerManager()

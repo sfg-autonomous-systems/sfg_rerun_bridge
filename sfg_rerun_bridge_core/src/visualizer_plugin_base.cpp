@@ -110,9 +110,13 @@ namespace sfg_rerun_bridge_core
     {
         clear(true);
 
-        for (const auto &[name, _] : m_declared_parameters)
         {
-            m_node->undeclare_parameter(name);
+            std::lock_guard lock(m_mutex);
+
+            for (const auto &[name, _] : m_declared_parameters)
+            {
+                m_node->undeclare_parameter(name);
+            }
         }
 
         m_parameter_event_handler->remove_parameter_event_callback(m_parameter_event_callback_handle);
@@ -120,6 +124,7 @@ namespace sfg_rerun_bridge_core
 
     void VisualizerPluginBase::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
+        std::lock_guard lock(m_mutex);
         auto iterator = m_declared_parameters.find(parameter.get_name());
 
         if (iterator == m_declared_parameters.end())
