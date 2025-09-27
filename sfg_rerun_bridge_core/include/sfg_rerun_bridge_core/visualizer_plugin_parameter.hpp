@@ -8,8 +8,6 @@ namespace sfg_rerun_bridge_core
     struct VisualizerPluginParameter
     {
     public:
-        VisualizerPluginParameter() = default;
-
         template <typename DefaultValueType>
         void initialize(
             VisualizerPluginBase &visualizer_plugin_base,
