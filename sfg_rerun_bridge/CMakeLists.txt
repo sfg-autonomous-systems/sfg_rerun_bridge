@@ -21,6 +21,8 @@ find_package(sfg_utils REQUIRED)
 # Add nodes and libraries.                                                                               #
 # ########################################################################################################
 sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
+  EXECUTOR
+  "MultiThreadedExecutor"
   SOURCES
   "src/rerun_bridge_component.cpp"
   "src/rerun_bridge.cpp"
