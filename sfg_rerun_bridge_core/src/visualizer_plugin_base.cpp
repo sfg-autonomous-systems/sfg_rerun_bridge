@@ -7,6 +7,8 @@
 
 namespace sfg_rerun_bridge_core
 {
+    void VisualizerPluginBase::initialize() {}
+
     const std::string &VisualizerPluginBase::get_entity_base_path() const
     {
         return m_entity_base_path;
@@ -43,6 +45,16 @@ namespace sfg_rerun_bridge_core
         m_recording_stream->set_time_timestamp("timestamp", std::chrono::time_point<std::chrono::nanoseconds>(std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanosecs)));
     }
 
+    VisualizerPluginBase::PluginInitializationGuard::PluginInitializationGuard(bool &flag) : m_flag(flag)
+    {
+        m_flag = true;
+    }
+
+    VisualizerPluginBase::PluginInitializationGuard::~PluginInitializationGuard()
+    {
+        m_flag = false;
+    }
+
     void VisualizerPluginBase::initialize_internal(
         const std::string &plugin_name,
         const std::string &identifier,
@@ -69,14 +81,14 @@ namespace sfg_rerun_bridge_core
         // Declare and retrieve ROS parameters.
         m_entity_base_path = declare_parameter(
                                  constants::entity_base_path_parameter_suffix,
-                                 get_identifier(),
+                                 m_identifier,
                                  rcl_interfaces::msg::ParameterDescriptor()
                                      .set__description("The entity base path used for logging to Rerun."),
                                  [this](const rclcpp::Parameter &parameter)
                                  {
                                      m_entity_base_path = parameter.get_value<std::string>();
                                  })
-                                 .get<std::string>();
+                                 .get_value<std::string>();
 
         // Sadly we cannot make this parameter read-only because ROS2 Humble doesn't support undeclaring read-only parameters.
         m_plugin_name = declare_parameter(
@@ -85,8 +97,14 @@ namespace sfg_rerun_bridge_core
                             rcl_interfaces::msg::ParameterDescriptor()
                                 .set__description("The name of the plugin. Do not change this value.")
                                 .set__additional_constraints("plugin_flags:=ReadOnly"))
-                            .get<std::string>();
+                            .get_value<std::string>();
+
+        initialize_internal();
+        PluginInitializationGuard guard(m_initializing);
+        initialize();
     }
+
+    void VisualizerPluginBase::initialize_internal() {}
 
     void VisualizerPluginBase::cleanup()
     {
@@ -136,7 +154,7 @@ namespace sfg_rerun_bridge_core
 
     std::string VisualizerPluginBase::get_parameter_name(const std::string &name) const
     {
-        return get_visualizer_parameter_name(get_identifier(), name);
+        return get_visualizer_parameter_name(m_identifier, name);
     }
 
     void VisualizerPluginBase::undeclare_parameter(const std::string &name)
@@ -147,10 +165,5 @@ namespace sfg_rerun_bridge_core
     rclcpp::Parameter VisualizerPluginBase::get_parameter(const std::string &name) const
     {
         return m_node->get_parameter(get_parameter_name(name));
-    }
-
-    const std::string &VisualizerPluginBase::get_identifier() const
-    {
-        return m_identifier;
     }
 }

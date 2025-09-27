@@ -32,12 +32,27 @@ namespace sfg_rerun_bridge_gui
         auto parameter_descriptor = node->describe_parameter(parameter.get_name());
         auto additional_constraints = parse_additional_constraints(parameter_descriptor.additional_constraints);
 
+        constexpr auto min_key = "min", max_key = "max", step_key = "step";
+
+        if (parameter_descriptor.floating_point_range.size() > 0)
+        {
+            additional_constraints[min_key] = rclcpp::ParameterValue(parameter_descriptor.floating_point_range[0].from_value);
+            additional_constraints[max_key] = rclcpp::ParameterValue(parameter_descriptor.floating_point_range[0].to_value);
+            additional_constraints[step_key] = rclcpp::ParameterValue(parameter_descriptor.floating_point_range[0].step);
+        }
+        else if (parameter_descriptor.integer_range.size() > 0)
+        {
+            additional_constraints[min_key] = rclcpp::ParameterValue(static_cast<double>(parameter_descriptor.integer_range[0].from_value));
+            additional_constraints[max_key] = rclcpp::ParameterValue(static_cast<double>(parameter_descriptor.integer_range[0].to_value));
+            additional_constraints[step_key] = rclcpp::ParameterValue(static_cast<double>(parameter_descriptor.integer_range[0].step));
+        }
+
         // First check if a specific plugin was requested.
         auto plugin_name_iterator = additional_constraints.find("plugin_name");
 
         if (plugin_name_iterator != additional_constraints.end())
         {
-            plugin_name = plugin_name_iterator->second;
+            plugin_name = plugin_name_iterator->second.get<std::string>();
         }
         // If not, fall back to the default plugin for the parameter type.
         else
@@ -77,14 +92,14 @@ namespace sfg_rerun_bridge_gui
 
         if (plugin_flags_iterator != additional_constraints.end())
         {
-            flags = magic_enum::enum_cast<ParameterValueGuiFlags>(plugin_flags_iterator->second).value_or(ParameterValueGuiFlags::None);
+            flags = magic_enum::enum_cast<ParameterValueGuiFlags>(plugin_flags_iterator->second.get<std::string>()).value_or(ParameterValueGuiFlags::None);
         }
 
         instance->initialize_internal(node, parameter_event_handler, parameter, additional_constraints, flags);
         return std::unique_ptr<sfg_imgui_vendor::GuiElement>(dynamic_cast<sfg_imgui_vendor::GuiElement *>(instance.release()));
     }
 
-    std::unordered_map<std::string, std::string> ParameterValueGuiFactory::parse_additional_constraints(const std::string &additional_constraints)
+    std::unordered_map<std::string, rclcpp::ParameterValue> ParameterValueGuiFactory::parse_additional_constraints(const std::string &additional_constraints)
     {
         // Regex featuring 4 capture groups:
         // 4. Quoted value ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━┓
@@ -95,9 +110,11 @@ namespace sfg_rerun_bridge_gui
         //                                          ┏━━━━━┻━━━━━━┓ ┏━━┻━━┓      ┏━━━━┻━━━━━┓ ┏━━━┻━━━┓
         static const std::regex key_value_regex("(?:\"([^\":=]+)\"|([^ ]+)):=(?:\"([^\"]+)\"|([^\" ]+))");
 
-        std::unordered_map<std::string, std::string> result;
+        std::unordered_map<std::string, rclcpp::ParameterValue> result;
         std::sregex_iterator begin(additional_constraints.begin(), additional_constraints.end(), key_value_regex);
         std::sregex_iterator end;
+
+        auto allocator = rcl_get_default_allocator();
 
         for (auto iterator = begin; iterator != end; ++iterator)
         {
@@ -108,13 +125,22 @@ namespace sfg_rerun_bridge_gui
 
             // The key is either in group 1 (quoted) or group 2 (unquoted).
             std::string key = (*iterator)[1].matched ? (*iterator)[1].str() : (*iterator)[2].str();
-
             // The value is either in group 3 (quoted) or group 4 (unquoted).
             std::string value = (*iterator)[3].matched ? (*iterator)[3].str() : (*iterator)[4].str();
 
-            result.emplace(key, value);
-        }
+            auto params = rcl_yaml_node_struct_init_with_capacity(1, allocator);
 
+            if (!params)
+            {
+                continue;
+            }
+
+            if (rcl_parse_yaml_value("dummy", key.c_str(), value.c_str(), params) && params->num_nodes > 0 && params->params[0].num_params > 0)
+            {
+                result.emplace(key, rclcpp::parameter_value_from(&params->params[0].parameter_values[0]));
+            }
+            rcl_yaml_node_struct_fini(params);
+        }
         return result;
     }
 }

@@ -20,9 +20,9 @@ namespace sfg_rerun_bridge_gui
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             const rclcpp::Parameter &parameter,
-            const std::unordered_map<std::string, std::string> &additional_constraints,
+            const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints,
             ParameterValueGuiFlags flags) override final;
-        virtual void initialize(const std::unordered_map<std::string, std::string> &additional_constraints);
+        virtual void initialize(const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints);
         void render_internal() override final;
         virtual bool render_value() = 0;
         void parameter_changed_callback(const rclcpp::Parameter &parameter);

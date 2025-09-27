@@ -16,7 +16,7 @@ namespace sfg_rerun_bridge_gui
             const rclcpp::Parameter &parameter);
 
     private:
-        static std::unordered_map<std::string, std::string> parse_additional_constraints(const std::string &additional_constraints);
+        static std::unordered_map<std::string, rclcpp::ParameterValue> parse_additional_constraints(const std::string &additional_constraints);
 
         static const std::unordered_map<rclcpp::ParameterType, std::string> s_default_plugins;
         static std::unique_ptr<pluginlib::ClassLoader<ParameterValueGuiBase>> s_plugin_loader;

@@ -4,13 +4,13 @@
 
 namespace sfg_rerun_bridge_gui_plugins
 {
-    void TopicNameParameterValueGui::initialize(const std::unordered_map<std::string, std::string> &additional_constraints)
+    void TopicNameParameterValueGui::initialize(const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints)
     {
         auto iterator = additional_constraints.find("msg_type");
 
         if (iterator != additional_constraints.end())
         {
-            m_msg_type = iterator->second;
+            m_msg_type = iterator->second.get<std::string>();
         }
     }
 

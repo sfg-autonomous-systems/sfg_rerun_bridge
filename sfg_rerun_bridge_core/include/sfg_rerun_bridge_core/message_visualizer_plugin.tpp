@@ -1,6 +1,7 @@
-#pragma once
-
 #include "sfg_rerun_bridge_core/message_visualizer_plugin.hpp"
+
+#include <regex>
+
 #include "sfg_rerun_bridge_core/constants.hpp"
 
 #define STRINGIFY(x) #x
@@ -11,27 +12,20 @@ namespace sfg_rerun_bridge_core
     const std::unordered_map<rclcpp::QosPolicyKind, rcl_interfaces::msg::ParameterDescriptor> MessageVisualizerPlugin<Derived, MsgTypes...>::s_qos_override_options = {
         {rclcpp::QosPolicyKind::Reliability, rcl_interfaces::msg::ParameterDescriptor()
                                                  .set__description("The reliability policy to use for the subscription.")
-                                                 .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=system_default,reliable,best_effort")},
+                                                 .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=[system_default,reliable,best_effort]")},
         {rclcpp::QosPolicyKind::Durability, rcl_interfaces::msg::ParameterDescriptor()
                                                 .set__description("The durability policy to use for the subscription.")
-                                                .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=system_default,transient_local,volatile")},
+                                                .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=[system_default,transient_local,volatile]")},
         {rclcpp::QosPolicyKind::History, rcl_interfaces::msg::ParameterDescriptor()
                                              .set__description("The history policy to use for the subscription.")
-                                             .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=system_default,keep_last,keep_all")},
+                                             .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=[system_default,keep_last,keep_all]")},
         {rclcpp::QosPolicyKind::Depth, rcl_interfaces::msg::ParameterDescriptor()
                                            .set__description("The depth of the subscription's message queue.")
                                            .set__additional_constraints("")},
     };
 
     template <typename Derived, typename... MsgTypes>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_internal(
-        const std::string &plugin_name,
-        const std::string &identifier,
-        rerun::RecordingStream *recording_stream,
-        rclcpp::Node *node,
-        rclcpp::ParameterEventHandler *parameter_event_handler,
-        tf2_ros::Buffer *tf_buffer,
-        const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters)
+    void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_internal()
     {
         static_assert(
             std::is_same_v<decltype(Derived::s_topic_parameter_names), const std::array<std::string, sizeof...(MsgTypes)>>,
@@ -50,15 +44,6 @@ namespace sfg_rerun_bridge_core
             }
         }
 
-        VisualizerPluginTemplate<Derived>::initialize_internal(
-            plugin_name,
-            identifier,
-            recording_stream,
-            node,
-            parameter_event_handler,
-            tf_buffer,
-            initial_parameters);
-
         // Declare and retrieve ROS parameters.
         declare_parameters(std::index_sequence_for<MsgTypes...>{});
 
@@ -72,7 +57,7 @@ namespace sfg_rerun_bridge_core
                     // Make the queue size configurable via a global parameter.
                     return std::make_unique<typename MultiSubscriberStorage::Synchronizer>(
                         typename MultiSubscriberStorage::SyncPolicy(
-                            this->get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()),
+                            get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()),
                         subscribers...);
                 },
                 m_storage.m_subscribers);
@@ -91,7 +76,7 @@ namespace sfg_rerun_bridge_core
                 auto topic_parameter_name = get_topic_parameter_sub_namespace(Indices) + constants::topic_name_parameter_name_suffix;
                 auto msg_type = std::string(rosidl_generator_traits::name<typename std::tuple_element<Indices, MsgTypesTuple>::type>());
 
-                this->declare_parameter(
+                declare_parameter(
                     topic_parameter_name,
                     get_default_topic_name(Indices),
                     rcl_interfaces::msg::ParameterDescriptor()
@@ -107,7 +92,7 @@ namespace sfg_rerun_bridge_core
                 for (const auto &[policy, descriptor] : s_qos_override_options)
                 {
                     const auto parameter_name = get_topic_qos_parameter_sub_namespace(Indices) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
-                    this->declare_parameter(
+                    declare_parameter(
                         parameter_name,
                         rclcpp::detail::get_default_qos_param_value(policy, qos),
                         descriptor,
@@ -135,7 +120,7 @@ namespace sfg_rerun_bridge_core
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_subscriber()
     {
         const auto topic_parameter_name = get_topic_parameter_sub_namespace(Index) + constants::topic_name_parameter_name_suffix;
-        const auto topic_name = this->get_parameter(topic_parameter_name).as_string();
+        const auto topic_name = get_parameter(topic_parameter_name).as_string();
         const auto qos = get_qos(Index);
 
         if (topic_name == get_default_topic_name(Index))
@@ -147,7 +132,7 @@ namespace sfg_rerun_bridge_core
         {
             if constexpr (s_is_single_message)
             {
-                std::get<Index>(m_storage.m_subscribers) = this->m_node->template create_subscription<typename SingleSubscriberStorage::MsgType>(
+                std::get<Index>(m_storage.m_subscribers) = m_node->template create_subscription<typename SingleSubscriberStorage::MsgType>(
                     topic_name,
                     qos,
                     [this](const typename SingleSubscriberStorage::MsgType::ConstSharedPtr &msg)
@@ -157,16 +142,16 @@ namespace sfg_rerun_bridge_core
             }
             else
             {
-                std::get<Index>(m_storage.m_subscribers).subscribe(this->m_node, topic_name, qos.get_rmw_qos_profile());
+                std::get<Index>(m_storage.m_subscribers).subscribe(m_node, topic_name, qos.get_rmw_qos_profile());
             }
         }
         catch (const std::exception &exception)
         {
             RCLCPP_ERROR(
-                this->m_node->get_logger(),
+                m_node->get_logger(),
                 "Visualizer '%s' of type '%s' threw an exception while subscribing to topic '%s': %s",
-                this->get_identifier().c_str(),
-                this->m_plugin_name.c_str(),
+                m_identifier.c_str(),
+                m_plugin_name.c_str(),
                 topic_name.c_str(),
                 exception.what());
         }
@@ -214,17 +199,19 @@ namespace sfg_rerun_bridge_core
     {
         try
         {
-            callback(std::forward<decltype(args)>(args)...);
+            // We use CRTP to call the derived class's callback instead of a virtual function
+            // because this way we save the overhead of a vtable lookup on every message.
+            static_cast<Derived *>(this)->callback(std::forward<decltype(args)>(args)...);
         }
         catch (const std::exception &exception)
         {
             RCLCPP_ERROR_THROTTLE(
-                this->m_node->get_logger(),
-                *(this->m_node->get_clock()),
+                m_node->get_logger(),
+                *(m_node->get_clock()),
                 1000,
                 "Visualizer '%s' of type '%s' threw an exception while invoking callback: %s",
-                this->get_identifier().c_str(),
-                this->m_plugin_name.c_str(),
+                m_identifier.c_str(),
+                m_plugin_name.c_str(),
                 exception.what());
         }
     }
@@ -255,7 +242,7 @@ namespace sfg_rerun_bridge_core
         for (const auto &[policy, descriptor] : s_qos_override_options)
         {
             const auto parameter_name = get_topic_qos_parameter_sub_namespace(index) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
-            const auto parameter_value = this->get_parameter(parameter_name).get_parameter_value();
+            const auto parameter_value = get_parameter(parameter_name).get_parameter_value();
             rclcpp::detail::apply_qos_override(policy, parameter_value, qos);
         }
 

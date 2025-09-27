@@ -3,25 +3,15 @@
 #include <rclcpp/rclcpp.hpp>
 #include <rerun.hpp>
 
-#include "sfg_rerun_bridge_core/visualizer_plugin_template.hpp"
+#include "sfg_rerun_bridge_core/visualizer_plugin_base.hpp"
 
 namespace sfg_rerun_bridge_core
 {
     template <typename Derived>
-    class PeriodicVisualizerPlugin : public VisualizerPluginTemplate<Derived>
+    class PeriodicVisualizerPlugin : public VisualizerPluginBase
     {
-    protected:
-        virtual void callback() = 0;
-
     private:
-        void initialize_internal(
-            const std::string &plugin_name,
-            const std::string &identifier,
-            rerun::RecordingStream *recording_stream,
-            rclcpp::Node *node,
-            rclcpp::ParameterEventHandler *parameter_event_handler,
-            tf2_ros::Buffer *tf_buffer,
-            const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters) override;
+        void initialize_internal() override;
         void initialize_timer();
         void invoke_callback();
 

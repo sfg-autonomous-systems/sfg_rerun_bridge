@@ -6,16 +6,13 @@
 #include <rclcpp/rclcpp.hpp>
 #include <rerun.hpp>
 
-#include "sfg_rerun_bridge_core/visualizer_plugin_template.hpp"
+#include "sfg_rerun_bridge_core/visualizer_plugin_base.hpp"
 
 namespace sfg_rerun_bridge_core
 {
     template <typename Derived, typename... MsgTypes>
-    class MessageVisualizerPlugin : public VisualizerPluginTemplate<Derived>
+    class MessageVisualizerPlugin : public VisualizerPluginBase
     {
-    protected:
-        virtual void callback(const typename MsgTypes::ConstSharedPtr &...msgs) = 0;
-
     private:
         using MsgTypesTuple = typename std::tuple<MsgTypes...>;
 
@@ -33,14 +30,7 @@ namespace sfg_rerun_bridge_core
             std::unique_ptr<Synchronizer> m_synchronizer;
         };
 
-        void initialize_internal(
-            const std::string &plugin_name,
-            const std::string &identifier,
-            rerun::RecordingStream *recording_stream,
-            rclcpp::Node *node,
-            rclcpp::ParameterEventHandler *parameter_event_handler,
-            tf2_ros::Buffer *tf_buffer,
-            const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters) override;
+        void initialize_internal() override;
 
         template <size_t... Indices>
         void declare_parameters(std::index_sequence<Indices...>);

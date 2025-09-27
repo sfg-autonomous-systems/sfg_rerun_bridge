@@ -1,28 +1,14 @@
 #include "sfg_rerun_bridge_core/periodic_visualizer_plugin.hpp"
 
+#include "sfg_rerun_bridge_core/constants.hpp"
+
 namespace sfg_rerun_bridge_core
 {
     template <typename Derived>
-    void PeriodicVisualizerPlugin<Derived>::initialize_internal(
-        const std::string &plugin_name,
-        const std::string &identifier,
-        rerun::RecordingStream *recording_stream,
-        rclcpp::Node *node,
-        rclcpp::ParameterEventHandler *parameter_event_handler,
-        tf2_ros::Buffer *tf_buffer,
-        const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters)
+    void PeriodicVisualizerPlugin<Derived>::initialize_internal()
     {
-        VisualizerPluginTemplate<Derived>::initialize_internal(
-            plugin_name,
-            identifier,
-            recording_stream,
-            node,
-            parameter_event_handler,
-            tf_buffer,
-            initial_parameters);
-
         // Declare and retrieve ROS parameters.
-        this->declare_parameter(
+        declare_parameter(
             constants::frequency_parameter_suffix,
             20.0,
             rcl_interfaces::msg::ParameterDescriptor()
@@ -43,8 +29,8 @@ namespace sfg_rerun_bridge_core
             m_timer->cancel();
         }
 
-        m_timer = this->m_node->create_wall_timer(
-            std::chrono::duration<double>(1.0 / this->get_parameter(constants::frequency_parameter_suffix).as_double()),
+        m_timer = m_node->create_wall_timer(
+            std::chrono::duration<double>(1.0 / get_parameter(constants::frequency_parameter_suffix).as_double()),
             [this]()
             {
                 invoke_callback();
@@ -56,17 +42,19 @@ namespace sfg_rerun_bridge_core
     {
         try
         {
-            callback();
+            // We use CRTP to call the derived class's callback instead of a virtual function
+            // because this way we save the overhead of a vtable lookup on every message.
+            static_cast<Derived *>(this)->callback();
         }
         catch (const std::exception &exception)
         {
             RCLCPP_ERROR_THROTTLE(
-                this->m_node->get_logger(),
-                *(this->m_node->get_clock()),
+                m_node->get_logger(),
+                *(m_node->get_clock()),
                 1000,
                 "Visualizer '%s' of type '%s' threw an exception while invoking callback: %s",
-                this->get_identifier().c_str(),
-                this->m_plugin_name.c_str(),
+                m_identifier.c_str(),
+                m_plugin_name.c_str(),
                 exception.what());
         }
     }

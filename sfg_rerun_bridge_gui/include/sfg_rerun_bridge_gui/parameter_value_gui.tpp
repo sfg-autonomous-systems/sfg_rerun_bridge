@@ -24,7 +24,7 @@ namespace sfg_rerun_bridge_gui
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         const rclcpp::Parameter &parameter,
-        const std::unordered_map<std::string, std::string> &additional_constraints,
+        const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints,
         ParameterValueGuiFlags flags)
     {
         m_node = node;
@@ -64,7 +64,7 @@ namespace sfg_rerun_bridge_gui
     }
 
     template <typename ValueType>
-    void ParameterValueGui<ValueType>::initialize(const std::unordered_map<std::string, std::string> &additional_constraints) {}
+    void ParameterValueGui<ValueType>::initialize(const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints) {}
 
     template <typename ValueType>
     void ParameterValueGui<ValueType>::render_internal()

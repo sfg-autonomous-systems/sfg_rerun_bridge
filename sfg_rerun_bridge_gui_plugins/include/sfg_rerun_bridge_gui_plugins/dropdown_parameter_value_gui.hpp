@@ -8,11 +8,8 @@ namespace sfg_rerun_bridge_gui_plugins
 {
     class DropdownParameterValueGui final : public sfg_rerun_bridge_gui::ParameterValueGui<std::string>
     {
-    public:
-        using sfg_rerun_bridge_gui::ParameterValueGui<std::string>::ParameterValueGui;
-
     protected:
-        void initialize(const std::unordered_map<std::string, std::string> &additional_constraints) override final;
+        void initialize(const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints) override final;
         bool render_value() override final;
 
     private:

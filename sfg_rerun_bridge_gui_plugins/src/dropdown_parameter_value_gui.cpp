@@ -6,13 +6,13 @@
 
 namespace sfg_rerun_bridge_gui_plugins
 {
-    void DropdownParameterValueGui::initialize(const std::unordered_map<std::string, std::string> &additional_constraints)
+    void DropdownParameterValueGui::initialize(const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints)
     {
         auto iterator = additional_constraints.find("dropdown_values");
 
         if (iterator != additional_constraints.end())
         {
-            m_dropdown_values = sfg_utils::cpp_utils::split_string(iterator->second, ",");
+            m_dropdown_values = iterator->second.get<std::vector<std::string>>();
         }
     }
 

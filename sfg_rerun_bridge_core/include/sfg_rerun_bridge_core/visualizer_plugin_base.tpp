@@ -8,10 +8,10 @@ namespace sfg_rerun_bridge_core
         m_recording_stream->log(std::forward<Args>(args)...);
     }
 
-    template <typename ValueType>
-    rclcpp::ParameterValue VisualizerPluginBase::declare_parameter(
+    template <typename DefaultValueType>
+    rclcpp::Parameter VisualizerPluginBase::declare_parameter(
         const std::string &name,
-        const ValueType &default_value,
+        const DefaultValueType &default_value,
         rcl_interfaces::msg::ParameterDescriptor descriptor,
         std::function<void(const rclcpp::Parameter &)> value_changed_callback)
     {
@@ -26,9 +26,11 @@ namespace sfg_rerun_bridge_core
 
         m_declared_parameters.try_emplace(parameter_name, value_changed_callback);
 
-        return m_node->declare_parameter(
+        return rclcpp::Parameter(
             parameter_name,
-            parameter_default_value,
-            descriptor.set__dynamic_typing(true));
+            m_node->declare_parameter(
+                parameter_name,
+                parameter_default_value,
+                descriptor.set__dynamic_typing(true)));
     }
 }
