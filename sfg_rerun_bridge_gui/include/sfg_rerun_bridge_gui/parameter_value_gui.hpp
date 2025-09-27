@@ -12,8 +12,8 @@ namespace sfg_rerun_bridge_gui
         virtual ~ParameterValueGui() override;
         ParameterValueGui(const ParameterValueGui &) = delete;
         ParameterValueGui &operator=(const ParameterValueGui &) = delete;
-        ParameterValueGui(ParameterValueGui &&) = default;
-        ParameterValueGui &operator=(ParameterValueGui &&) = default;
+        ParameterValueGui(ParameterValueGui &&) = delete;
+        ParameterValueGui &operator=(ParameterValueGui &&) = delete;
 
     protected:
         void initialize_internal(

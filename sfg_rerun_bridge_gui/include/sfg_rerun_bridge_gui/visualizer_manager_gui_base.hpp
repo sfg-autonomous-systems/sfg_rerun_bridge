@@ -16,8 +16,8 @@ namespace sfg_rerun_bridge_gui
         ~VisualizerManagerGuiBase();
         VisualizerManagerGuiBase(const VisualizerManagerGuiBase &) = delete;
         VisualizerManagerGuiBase &operator=(const VisualizerManagerGuiBase &) = delete;
-        VisualizerManagerGuiBase(VisualizerManagerGuiBase &&) = default;
-        VisualizerManagerGuiBase &operator=(VisualizerManagerGuiBase &&) = default;
+        VisualizerManagerGuiBase(VisualizerManagerGuiBase &&) = delete;
+        VisualizerManagerGuiBase &operator=(VisualizerManagerGuiBase &&) = delete;
 
         virtual void render() = 0;
 
