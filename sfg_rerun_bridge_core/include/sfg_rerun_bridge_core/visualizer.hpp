@@ -18,8 +18,8 @@ namespace sfg_rerun_bridge_core
         ~Visualizer();
         Visualizer(const Visualizer &) = delete;
         Visualizer &operator=(const Visualizer &) = delete;
-        Visualizer(Visualizer &&) = default;
-        Visualizer &operator=(Visualizer &&) = default;
+        Visualizer(Visualizer &&) = delete;
+        Visualizer &operator=(Visualizer &&) = delete;
 
         void clear(bool recursive = true);
 

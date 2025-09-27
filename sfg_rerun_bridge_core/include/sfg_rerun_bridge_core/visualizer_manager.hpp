@@ -26,8 +26,8 @@ namespace sfg_rerun_bridge_core
         ~VisualizerManager();
         VisualizerManager(const VisualizerManager &) = delete;
         VisualizerManager &operator=(const VisualizerManager &) = delete;
-        VisualizerManager(VisualizerManager &&) = default;
-        VisualizerManager &operator=(VisualizerManager &&) = default;
+        VisualizerManager(VisualizerManager &&) = delete;
+        VisualizerManager &operator=(VisualizerManager &&) = delete;
 
         template <typename... Args>
         Visualizer *add(const std::string &plugin_name, const std::string &identifier, Args &&...args);
