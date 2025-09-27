@@ -33,7 +33,7 @@ namespace sfg_rerun_bridge_core
             constants::frequency_parameter_suffix,
             20.0,
             rcl_interfaces::msg::ParameterDescriptor()
-                .set__description("The frequency in Hz to call the callback function."));
+                .set__description("The frequency [Hz] to call the callback function."));
     }
 
     template <typename Derived>
