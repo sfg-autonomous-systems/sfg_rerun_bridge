@@ -187,7 +187,7 @@ namespace sfg_rerun_bridge_gui
             }
             catch (const std::exception &exception)
             {
-                RCLCPP_INFO(
+                RCLCPP_ERROR(
                     m_node->get_logger(),
                     "Could not add visualizer '%s' with identifier '%s': %s",
                     m_new_visualizer_plugin_name.c_str(),
