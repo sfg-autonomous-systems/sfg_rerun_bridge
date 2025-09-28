@@ -99,10 +99,14 @@ namespace sfg_rerun_bridge_core
                                 .set__description("The name of the plugin. Do not change this value.")
                                 .set__additional_constraints("plugin_flags:=ReadOnly"))
                             .get_value<std::string>();
-
+        {
+            // We initialize the concrete plugin before we initialize the intermediate base class
+            // because once the intermediate base class is initialized, timer/subscription callbacks
+            // might already get called.
+            PluginInitializationGuard guard(m_initializing);
+            initialize();
+        }
         initialize_internal();
-        PluginInitializationGuard guard(m_initializing);
-        initialize();
     }
 
     void VisualizerPluginBase::initialize_internal() {}
