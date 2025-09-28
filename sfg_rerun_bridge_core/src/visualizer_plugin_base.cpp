@@ -2,7 +2,6 @@
 
 #include <regex>
 
-#include "sfg_rerun_bridge_core/parameter_utils.hpp"
 #include "sfg_rerun_bridge_core/constants.hpp"
 
 namespace sfg_rerun_bridge_core
@@ -17,8 +16,8 @@ namespace sfg_rerun_bridge_core
 
     rerun::Transform3D VisualizerPluginBase::rerun_get_transform(std::int32_t seconds, std::uint32_t nanosecs, const std::string &frame_id, const std::string &reference_frame_id) const
     {
-        auto tf_reference_frame_id = get_parameter(constants::tf_reference_frame_id_parameter_name).as_string();
-        auto tf_lookup_timeout = get_parameter(constants::tf_lookup_timeout_parameter_name).as_double();
+        auto tf_reference_frame_id = m_context.m_node->get_parameter(constants::tf_reference_frame_id_parameter_name).as_string();
+        auto tf_lookup_timeout = m_context.m_node->get_parameter(constants::tf_lookup_timeout_parameter_name).as_double();
 
         if (reference_frame_id != "")
         {
@@ -159,20 +158,5 @@ namespace sfg_rerun_bridge_core
         {
             parameter_changed_callback(rclcpp::Parameter::from_parameter_msg(parameter));
         }
-    }
-
-    std::string VisualizerPluginBase::get_parameter_name(const std::string &name) const
-    {
-        return get_visualizer_parameter_name(m_identifier, name);
-    }
-
-    void VisualizerPluginBase::undeclare_parameter(const std::string &name)
-    {
-        m_context.m_node->undeclare_parameter(get_parameter_name(name));
-    }
-
-    rclcpp::Parameter VisualizerPluginBase::get_parameter(const std::string &name) const
-    {
-        return m_context.m_node->get_parameter(get_parameter_name(name));
     }
 }

@@ -1,5 +1,7 @@
 #include "sfg_rerun_bridge_core/visualizer_plugin_base.hpp"
 
+#include "sfg_rerun_bridge_core/parameter_utils.hpp"
+
 namespace sfg_rerun_bridge_core
 {
     template <typename... Args>
@@ -15,7 +17,7 @@ namespace sfg_rerun_bridge_core
         rcl_interfaces::msg::ParameterDescriptor descriptor,
         std::function<void(const rclcpp::Parameter &)> value_changed_callback)
     {
-        auto parameter_name = get_parameter_name(name);
+        auto parameter_name = get_visualizer_parameter_name(m_identifier, name);
         auto parameter_default_value = rclcpp::ParameterValue(default_value);
         auto iterator = m_initial_parameters.find(name.substr(1));
 

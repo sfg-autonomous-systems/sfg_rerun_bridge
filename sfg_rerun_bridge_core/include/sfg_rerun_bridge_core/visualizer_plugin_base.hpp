@@ -67,7 +67,6 @@ namespace sfg_rerun_bridge_core
         void cleanup();
         void parameter_changed_callback(const rclcpp::Parameter &parameter);
         void parameter_event_callback(const rcl_interfaces::msg::ParameterEvent &event);
-        std::string get_parameter_name(const std::string &name) const;
 
         template <typename DefaultValueType>
         rclcpp::Parameter declare_parameter(
@@ -75,8 +74,6 @@ namespace sfg_rerun_bridge_core
             const DefaultValueType &default_value,
             rcl_interfaces::msg::ParameterDescriptor descriptor = {},
             std::function<void(const rclcpp::Parameter &)> value_changed_callback = nullptr);
-        void undeclare_parameter(const std::string &name);
-        rclcpp::Parameter get_parameter(const std::string &name) const;
 
         // ROS parameters
         std::string m_plugin_name;

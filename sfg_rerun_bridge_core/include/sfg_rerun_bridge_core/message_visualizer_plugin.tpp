@@ -62,7 +62,7 @@ namespace sfg_rerun_bridge_core
                     // Make the queue size configurable via a global parameter.
                     return std::make_unique<typename MultiSubscriberStorage::Synchronizer>(
                         typename MultiSubscriberStorage::SyncPolicy(
-                            get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()),
+                            m_context.m_node->get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()),
                         subscribers...);
                 },
                 m_storage.m_subscribers);

@@ -8,20 +8,27 @@ namespace sfg_rerun_bridge_core
     void PeriodicVisualizerPlugin<Derived>::initialize_internal()
     {
         // Declare and retrieve ROS parameters.
-        declare_parameter(
-            constants::frequency_parameter_suffix,
-            20.0,
-            rcl_interfaces::msg::ParameterDescriptor()
-                .set__description("The frequency [Hz] to call the callback function.")
-                .set__floating_point_range({rcl_interfaces::msg::FloatingPointRange()
-                                                .set__from_value(0.01)
-                                                .set__to_value(100.0)}),
-            [this](const rclcpp::Parameter &parameter)
-            {
-                initialize_timer();
-            })
-            .as_double();
-
+        auto frequency = declare_parameter(
+                             constants::frequency_parameter_suffix,
+                             20.0,
+                             rcl_interfaces::msg::ParameterDescriptor()
+                                 .set__description("The frequency [Hz] to call the callback function.")
+                                 .set__floating_point_range({rcl_interfaces::msg::FloatingPointRange()
+                                                                 .set__from_value(0.01)
+                                                                 .set__to_value(100.0)}),
+                             [this](const rclcpp::Parameter &parameter)
+                             {
+                                 {
+                                     std::lock_guard lock(m_periodic_mutex);
+                                     m_frequency = parameter.as_double();
+                                 }
+                                 initialize_timer();
+                             })
+                             .as_double();
+        {
+            std::lock_guard lock(m_periodic_mutex);
+            m_frequency = frequency;
+        }
         initialize_timer();
     }
 
@@ -36,7 +43,7 @@ namespace sfg_rerun_bridge_core
         }
 
         m_timer = m_context.m_node->create_wall_timer(
-            std::chrono::duration<double>(1.0 / get_parameter(constants::frequency_parameter_suffix).as_double()),
+            std::chrono::duration<double>(1.0 / m_frequency),
             [this]()
             {
                 invoke_callback();
