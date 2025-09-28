@@ -109,8 +109,6 @@ namespace sfg_rerun_bridge_core
         initialize_internal();
     }
 
-    void VisualizerPluginBase::initialize_internal() {}
-
     void VisualizerPluginBase::cleanup()
     {
         clear(true);
