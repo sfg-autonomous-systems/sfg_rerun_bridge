@@ -77,42 +77,53 @@ namespace sfg_rerun_bridge_core
         (
             [&]
             {
-                std::lock_guard lock(m_mutex);
                 auto topic_parameter_name = get_topic_parameter_sub_namespace(Indices) + constants::topic_name_parameter_name_suffix;
                 auto msg_type = std::string(rosidl_generator_traits::name<typename std::tuple_element<Indices, MsgTypesTuple>::type>());
 
-                m_topic_names[Indices] = declare_parameter(
-                                             topic_parameter_name,
-                                             "",
-                                             rcl_interfaces::msg::ParameterDescriptor()
-                                                 .set__description("The name of the topic to subscribe to. An empty string disables the subscriber.")
-                                                 .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::TopicNameParameterValueGui msg_type:=" + msg_type),
-                                             [this](const rclcpp::Parameter &parameter)
-                                             {
-                                                 std::lock_guard lock(m_mutex);
-                                                 m_topic_names[Indices] = parameter.get_value<std::string>();
-                                                 initialize_subscriber<Indices>();
-                                             })
-                                             .template get_value<std::string>();
+                auto topic_name = declare_parameter(
+                                      topic_parameter_name,
+                                      "",
+                                      rcl_interfaces::msg::ParameterDescriptor()
+                                          .set__description("The name of the topic to subscribe to. An empty string disables the subscriber.")
+                                          .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::TopicNameParameterValueGui msg_type:=" + msg_type),
+                                      [this](const rclcpp::Parameter &parameter)
+                                      {
+                                          {
+                                              std::lock_guard lock(m_mutex);
+                                              m_topic_names[Indices] = parameter.get_value<std::string>();
+                                          }
+                                          initialize_subscriber<Indices>();
+                                      })
+                                      .template get_value<std::string>();
+
+                {
+                    std::lock_guard lock(m_mutex);
+                    m_topic_names[Indices] = topic_name;
+                }
 
                 auto qos = rclcpp::SystemDefaultsQoS();
 
                 for (const auto &[policy, descriptor] : s_qos_override_options)
                 {
                     const auto parameter_name = get_topic_qos_parameter_sub_namespace(Indices) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
+                    auto parameter_value = declare_parameter(
+                                               parameter_name,
+                                               rclcpp::detail::get_default_qos_param_value(policy, qos),
+                                               descriptor,
+                                               [this, policy](const rclcpp::Parameter &parameter)
+                                               {
+                                                   {
+                                                       std::lock_guard lock(m_mutex);
+                                                       rclcpp::detail::apply_qos_override(policy, parameter.get_parameter_value(), m_qos[Indices]);
+                                                   }
+                                                   initialize_subscriber<Indices>();
+                                               })
+                                               .get_parameter_value();
+
+                    std::lock_guard lock(m_mutex);
                     rclcpp::detail::apply_qos_override(
                         policy,
-                        declare_parameter(
-                            parameter_name,
-                            rclcpp::detail::get_default_qos_param_value(policy, qos),
-                            descriptor,
-                            [this, policy](const rclcpp::Parameter &parameter)
-                            {
-                                std::lock_guard lock(m_mutex);
-                                rclcpp::detail::apply_qos_override(policy, parameter.get_parameter_value(), m_qos[Indices]);
-                                initialize_subscriber<Indices>();
-                            })
-                            .get_parameter_value(),
+                        parameter_value,
                         m_qos[Indices]);
                 }
             }(),

@@ -18,17 +18,17 @@ namespace sfg_rerun_bridge_core
                                                 .set__to_value(100.0)}),
             [this](const rclcpp::Parameter &parameter)
             {
-                std::lock_guard lock(m_mutex);
                 initialize_timer();
             });
 
-        std::lock_guard lock(m_mutex);
         initialize_timer();
     }
 
     template <typename Derived>
     void PeriodicVisualizerPlugin<Derived>::initialize_timer()
     {
+        std::lock_guard lock(m_mutex);
+
         if (m_timer)
         {
             m_timer->cancel();
