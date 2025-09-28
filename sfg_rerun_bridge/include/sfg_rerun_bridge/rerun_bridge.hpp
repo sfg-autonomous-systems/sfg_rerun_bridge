@@ -5,6 +5,7 @@
 #include <tf2_ros/buffer.h>
 #include <tf2_ros/transform_listener.h>
 
+#include "sfg_imgui_vendor/main_window.hpp"
 #include "sfg_rerun_bridge_core/visualizer_manager.hpp"
 #include "sfg_rerun_bridge_gui/visualizer_manager_gui.hpp"
 #include "sfg_rerun_bridge_msgs/srv/add_visualizer.hpp"
@@ -49,7 +50,7 @@ namespace sfg_rerun_bridge
         tf2_ros::TransformListener m_tf_listener;
 
         sfg_rerun_bridge_core::VisualizerManager m_visualizer_manager;
-        std::unique_ptr<sfg_rerun_bridge_gui::VisualizerManagerGui> m_visualizer_manager_gui;
+        std::unique_ptr<sfg_imgui_vendor::MainWindow> m_visualizer_manager_gui;
 
         rclcpp::Service<sfg_rerun_bridge_msgs::srv::AddVisualizer>::SharedPtr m_add_visualizer_service;
         rclcpp::Service<sfg_rerun_bridge_msgs::srv::GetActiveVisualizers>::SharedPtr m_get_active_visualizers_service;

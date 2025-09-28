@@ -4,13 +4,12 @@
 
 #include "sfg_rerun_bridge_core/visualizer_manager.hpp"
 #include "sfg_rerun_bridge_gui/parameter_tree_gui.hpp"
-#include "sfg_rerun_bridge_gui/visualizer_manager_gui_base.hpp"
 #include "sfg_rerun_bridge_gui/visualizer_gui.hpp"
 #include "sfg_rerun_bridge_gui/tree_node.hpp"
 
 namespace sfg_rerun_bridge_gui
 {
-    class VisualizerManagerGui : public VisualizerManagerGuiBase, private sfg_rerun_bridge_core::IVisualizerManagerObserver
+    class VisualizerManagerGui : public sfg_imgui_vendor::GuiElement, private sfg_rerun_bridge_core::IVisualizerManagerObserver
     {
     public:
         VisualizerManagerGui(
@@ -24,7 +23,7 @@ namespace sfg_rerun_bridge_gui
         VisualizerManagerGui &operator=(VisualizerManagerGui &&) = delete;
 
     protected:
-        void render() override;
+        void render_internal() override;
 
     private:
         void add_visualizer_callback(const std::string &identifier) override;
@@ -39,6 +38,7 @@ namespace sfg_rerun_bridge_gui
         rclcpp::Node *m_node;
         rclcpp::ParameterEventHandler *m_parameter_event_handler;
         sfg_rerun_bridge_core::VisualizerManager *m_visualizer_manager;
+        std::mutex m_mutex;
 
         // Members related to the available visualizers GUI.
         TreeNode<sfg_rerun_bridge_core::VisualizerManager::VisualizerInfo> m_available_visualizers_tree;

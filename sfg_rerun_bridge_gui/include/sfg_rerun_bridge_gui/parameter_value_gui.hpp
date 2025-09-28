@@ -31,11 +31,11 @@ namespace sfg_rerun_bridge_gui
         ValueType m_display_value;
 
     private:
-        std::mutex m_mutex;
         rclcpp::ParameterEventHandler *m_parameter_event_handler;
         rclcpp::ParameterCallbackHandle::SharedPtr m_parameter_callback_handle;
         rclcpp::Parameter m_parameter;
         ParameterValueGuiFlags m_flags;
+        std::mutex m_mutex;
     };
 }
 

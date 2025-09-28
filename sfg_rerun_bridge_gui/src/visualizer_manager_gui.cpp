@@ -1,5 +1,6 @@
 #include "sfg_rerun_bridge_gui/visualizer_manager_gui.hpp"
 
+#include <imgui.h>
 #include <misc/cpp/imgui_stdlib.h>
 
 #include "sfg_imgui_vendor/disabled_guard.hpp"
@@ -13,7 +14,7 @@ namespace sfg_rerun_bridge_gui
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         sfg_rerun_bridge_core::VisualizerManager *visualizer_manager)
-        : VisualizerManagerGuiBase(node->get_name()),
+        : GuiElement(),
           m_node(node),
           m_parameter_event_handler(parameter_event_handler),
           m_visualizer_manager(visualizer_manager),
@@ -44,12 +45,11 @@ namespace sfg_rerun_bridge_gui
     VisualizerManagerGui::~VisualizerManagerGui()
     {
         m_visualizer_manager->remove_observer(this);
-        VisualizerManagerGuiBase::~VisualizerManagerGuiBase();
     }
 
     void VisualizerManagerGui::add_visualizer_callback(const std::string &identifier)
     {
-        std::lock_guard lock(m_mutex);
+        // std::lock_guard lock(m_mutex);
 
         if (m_visualizer_guis.find(identifier) != m_visualizer_guis.end())
         {
@@ -69,7 +69,7 @@ namespace sfg_rerun_bridge_gui
 
     void VisualizerManagerGui::remove_visualizer_callback(const std::string &identifier)
     {
-        std::lock_guard lock(m_mutex);
+        // std::lock_guard lock(m_mutex);
 
         if (m_visualizer_guis.find(identifier) == m_visualizer_guis.end())
         {
@@ -78,7 +78,7 @@ namespace sfg_rerun_bridge_gui
         m_visualizer_guis.erase(identifier);
     }
 
-    void VisualizerManagerGui::render()
+    void VisualizerManagerGui::render_internal()
     {
         auto io = ImGui::GetIO();
         ImGui::SetNextWindowPos(ImVec2(0, 0));
@@ -199,7 +199,7 @@ namespace sfg_rerun_bridge_gui
         }
         m_add_pressed = false;
 
-        std::lock_guard lock(m_mutex);
+        // std::lock_guard lock(m_mutex);
 
         for (const auto &identifier : m_visualizers_to_remove)
         {

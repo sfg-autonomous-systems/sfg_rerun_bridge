@@ -74,17 +74,22 @@ namespace sfg_rerun_bridge_core
         m_initial_parameters = initial_parameters;
 
         // Declare and retrieve ROS parameters.
-        m_entity_base_path = declare_parameter(
-                                 constants::entity_base_path_parameter_suffix,
-                                 m_identifier,
-                                 rcl_interfaces::msg::ParameterDescriptor()
-                                     .set__description("The entity base path used for logging to Rerun."),
-                                 [this](const rclcpp::Parameter &parameter)
-                                 {
-                                     std::lock_guard lock(m_base_mutex);
-                                     m_entity_base_path = parameter.get_value<std::string>();
-                                 })
-                                 .get_value<std::string>();
+        auto entity_base_path = declare_parameter(
+                                    constants::entity_base_path_parameter_suffix,
+                                    m_identifier,
+                                    rcl_interfaces::msg::ParameterDescriptor()
+                                        .set__description("The entity base path used for logging to Rerun."),
+                                    [this](const rclcpp::Parameter &parameter)
+                                    {
+                                        std::lock_guard lock(m_base_mutex);
+                                        m_entity_base_path = parameter.get_value<std::string>();
+                                    })
+                                    .get_value<std::string>();
+
+        {
+            std::lock_guard lock(m_base_mutex);
+            m_entity_base_path = entity_base_path;
+        }
 
         // Sadly we cannot make this parameter read-only because ROS2 Humble doesn't support undeclaring read-only parameters.
         m_plugin_name = declare_parameter(
@@ -105,34 +110,34 @@ namespace sfg_rerun_bridge_core
     void VisualizerPluginBase::cleanup()
     {
         clear(true);
-
-        {
-            std::lock_guard lock(m_base_mutex);
-
-            for (const auto &[name, _] : m_declared_parameters)
-            {
-                m_context.m_node->undeclare_parameter(name);
-            }
-        }
-
         m_context.m_parameter_event_handler->remove_parameter_event_callback(m_parameter_event_callback_handle);
+        std::lock_guard lock(m_base_mutex);
+
+        for (const auto &[name, _] : m_declared_parameters)
+        {
+            m_context.m_node->undeclare_parameter(name);
+        }
     }
 
     void VisualizerPluginBase::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
-        std::lock_guard lock(m_base_mutex);
-        auto iterator = m_declared_parameters.find(parameter.get_name());
-
-        if (iterator == m_declared_parameters.end())
+        std::function<void(const rclcpp::Parameter &)> callback;
         {
-            return;
-        }
+            std::lock_guard lock(m_base_mutex);
+            auto iterator = m_declared_parameters.find(parameter.get_name());
 
-        if (!iterator->second)
-        {
-            return;
+            if (iterator == m_declared_parameters.end())
+            {
+                return;
+            }
+
+            if (!iterator->second)
+            {
+                return;
+            }
+            callback = iterator->second;
         }
-        iterator->second(parameter);
+        callback(parameter);
     }
 
     void VisualizerPluginBase::parameter_event_callback(const rcl_interfaces::msg::ParameterEvent &event)
