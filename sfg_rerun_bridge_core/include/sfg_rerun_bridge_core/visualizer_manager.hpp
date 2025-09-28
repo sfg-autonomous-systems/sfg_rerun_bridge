@@ -44,6 +44,7 @@ namespace sfg_rerun_bridge_core
         static std::mutex s_mutex;
 
         VisualizerPluginContext m_context;
+        rclcpp::SubscriptionOptions m_subscription_options;
         std::unordered_map<std::string, std::unique_ptr<Visualizer>> m_visualizers;
         std::vector<IVisualizerManagerObserver *> m_observers;
         std::mutex m_mutex;

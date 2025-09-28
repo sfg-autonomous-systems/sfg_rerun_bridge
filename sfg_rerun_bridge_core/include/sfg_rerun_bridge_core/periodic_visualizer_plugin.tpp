@@ -27,7 +27,7 @@ namespace sfg_rerun_bridge_core
     template <typename Derived>
     void PeriodicVisualizerPlugin<Derived>::initialize_timer()
     {
-        std::lock_guard lock(m_mutex);
+        std::lock_guard lock(m_periodic_mutex);
 
         if (m_timer)
         {
@@ -39,7 +39,8 @@ namespace sfg_rerun_bridge_core
             [this]()
             {
                 invoke_callback();
-            });
+            },
+            m_context.m_subscription_options->callback_group);
     }
 
     template <typename Derived>

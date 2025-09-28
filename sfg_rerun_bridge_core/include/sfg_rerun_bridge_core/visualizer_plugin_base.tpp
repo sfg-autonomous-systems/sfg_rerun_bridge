@@ -25,7 +25,7 @@ namespace sfg_rerun_bridge_core
         }
 
         {
-            std::lock_guard lock(m_declared_parameters_mutex);
+            std::lock_guard lock(m_base_mutex);
             m_declared_parameters.try_emplace(parameter_name, value_changed_callback);
         }
 

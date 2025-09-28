@@ -40,7 +40,7 @@ namespace sfg_rerun_bridge_core
 
     protected:
         virtual void initialize();
-        const std::string &get_entity_base_path() const;
+        std::string get_entity_base_path();
         rerun::Transform3D rerun_get_transform(std::int32_t seconds, std::uint32_t nanosecs, const std::string &frame_id, const std::string &reference_frame_id = "") const;
         void rerun_log_timestamp(std::int32_t seconds, std::uint32_t nanosecs) const;
 
@@ -87,7 +87,7 @@ namespace sfg_rerun_bridge_core
         rclcpp::ParameterEventCallbackHandle::SharedPtr m_parameter_event_callback_handle;
         std::unordered_map<std::string, rclcpp::ParameterValue> m_initial_parameters;
         std::unordered_map<std::string, std::function<void(const rclcpp::Parameter &)>> m_declared_parameters;
-        std::mutex m_declared_parameters_mutex;
+        std::mutex m_base_mutex;
         bool m_initializing;
     };
 }

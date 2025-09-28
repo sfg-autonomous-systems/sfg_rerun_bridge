@@ -16,7 +16,7 @@ namespace sfg_rerun_bridge_core
         void invoke_callback();
 
         rclcpp::TimerBase::SharedPtr m_timer;
-        std::mutex m_mutex;
+        std::mutex m_periodic_mutex;
     };
 }
 

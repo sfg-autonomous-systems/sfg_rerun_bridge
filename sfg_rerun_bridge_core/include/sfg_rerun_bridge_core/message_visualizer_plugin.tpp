@@ -89,7 +89,7 @@ namespace sfg_rerun_bridge_core
                                       [this](const rclcpp::Parameter &parameter)
                                       {
                                           {
-                                              std::lock_guard lock(m_mutex);
+                                              std::lock_guard lock(m_message_mutex);
                                               m_topic_names[Indices] = parameter.get_value<std::string>();
                                           }
                                           initialize_subscriber<Indices>();
@@ -97,7 +97,7 @@ namespace sfg_rerun_bridge_core
                                       .template get_value<std::string>();
 
                 {
-                    std::lock_guard lock(m_mutex);
+                    std::lock_guard lock(m_message_mutex);
                     m_topic_names[Indices] = topic_name;
                 }
 
@@ -113,14 +113,14 @@ namespace sfg_rerun_bridge_core
                                                [this, policy](const rclcpp::Parameter &parameter)
                                                {
                                                    {
-                                                       std::lock_guard lock(m_mutex);
+                                                       std::lock_guard lock(m_message_mutex);
                                                        rclcpp::detail::apply_qos_override(policy, parameter.get_parameter_value(), m_qos[Indices]);
                                                    }
                                                    initialize_subscriber<Indices>();
                                                })
                                                .get_parameter_value();
 
-                    std::lock_guard lock(m_mutex);
+                    std::lock_guard lock(m_message_mutex);
                     rclcpp::detail::apply_qos_override(
                         policy,
                         parameter_value,
@@ -144,7 +144,7 @@ namespace sfg_rerun_bridge_core
     template <size_t Index>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_subscriber()
     {
-        std::lock_guard lock(m_mutex);
+        std::lock_guard lock(m_message_mutex);
         const auto &topic_name = m_topic_names[Index];
         const auto &qos = m_qos[Index];
 
@@ -163,11 +163,12 @@ namespace sfg_rerun_bridge_core
                     [this](const typename SingleSubscriberStorage::MsgType::ConstSharedPtr &msg)
                     {
                         invoke_callback(std::forward<decltype(msg)>(msg));
-                    });
+                    },
+                    *m_context.m_subscription_options);
             }
             else
             {
-                std::get<Index>(m_storage.m_subscribers).subscribe(m_context.m_node, topic_name, qos.get_rmw_qos_profile());
+                std::get<Index>(m_storage.m_subscribers).subscribe(m_context.m_node, topic_name, qos.get_rmw_qos_profile(), *m_context.m_subscription_options);
             }
         }
         catch (const std::exception &exception)

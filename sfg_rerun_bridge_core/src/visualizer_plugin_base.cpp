@@ -9,8 +9,9 @@ namespace sfg_rerun_bridge_core
 {
     void VisualizerPluginBase::initialize() {}
 
-    const std::string &VisualizerPluginBase::get_entity_base_path() const
+    std::string VisualizerPluginBase::get_entity_base_path()
     {
+        std::lock_guard lock(m_base_mutex);
         return m_entity_base_path;
     }
 
@@ -80,6 +81,7 @@ namespace sfg_rerun_bridge_core
                                      .set__description("The entity base path used for logging to Rerun."),
                                  [this](const rclcpp::Parameter &parameter)
                                  {
+                                     std::lock_guard lock(m_base_mutex);
                                      m_entity_base_path = parameter.get_value<std::string>();
                                  })
                                  .get_value<std::string>();
@@ -105,7 +107,7 @@ namespace sfg_rerun_bridge_core
         clear(true);
 
         {
-            std::lock_guard lock(m_declared_parameters_mutex);
+            std::lock_guard lock(m_base_mutex);
 
             for (const auto &[name, _] : m_declared_parameters)
             {
@@ -118,7 +120,7 @@ namespace sfg_rerun_bridge_core
 
     void VisualizerPluginBase::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
-        std::lock_guard lock(m_declared_parameters_mutex);
+        std::lock_guard lock(m_base_mutex);
         auto iterator = m_declared_parameters.find(parameter.get_name());
 
         if (iterator == m_declared_parameters.end())
