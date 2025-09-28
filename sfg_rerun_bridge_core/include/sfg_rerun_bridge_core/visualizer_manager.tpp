@@ -28,10 +28,7 @@ namespace sfg_rerun_bridge_core
                                               std::move(plugin),
                                               plugin_name,
                                               identifier,
-                                              m_recording_stream,
-                                              m_node,
-                                              m_parameter_event_handler,
-                                              m_tf_buffer,
+                                              m_context,
                                               std::forward<Args>(args)...)));
 
         for (auto *observer : m_observers)

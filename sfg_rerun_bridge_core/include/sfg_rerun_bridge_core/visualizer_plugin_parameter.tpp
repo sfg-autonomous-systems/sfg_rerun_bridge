@@ -68,7 +68,7 @@ namespace sfg_rerun_bridge_core
 
         // This will actually cause the parameter callback to be called, which will update m_value again.
         // We could omit the assigment above, but then m_value wouldn't immediately reflect the new value.
-        m_visualizer_plugin_base->m_node->set_parameter(rclcpp::Parameter(m_name, std::forward<ValueType>(value)));
+        m_visualizer_plugin_base->m_context.m_node->set_parameter(rclcpp::Parameter(m_name, std::forward<ValueType>(value)));
     }
 }
 

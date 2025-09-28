@@ -26,7 +26,7 @@ namespace sfg_rerun_bridge_core
 
         auto time_point = tf2::TimePoint(std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanosecs));
         auto timeout = tf2::durationFromSec(tf_lookup_timeout);
-        auto transform = m_tf_buffer->lookupTransform(tf_reference_frame_id, frame_id, time_point, timeout).transform;
+        auto transform = m_context.m_tf_buffer->lookupTransform(tf_reference_frame_id, frame_id, time_point, timeout).transform;
 
         return rerun::Transform3D(
             rerun::components::Translation3D(
@@ -42,7 +42,7 @@ namespace sfg_rerun_bridge_core
 
     void VisualizerPluginBase::rerun_log_timestamp(std::int32_t seconds, std::uint32_t nanosecs) const
     {
-        m_recording_stream->set_time_timestamp("timestamp", std::chrono::time_point<std::chrono::nanoseconds>(std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanosecs)));
+        m_context.m_recording_stream->set_time_timestamp("timestamp", std::chrono::time_point<std::chrono::nanoseconds>(std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanosecs)));
     }
 
     VisualizerPluginBase::PluginInitializationGuard::PluginInitializationGuard(bool &flag) : m_flag(flag)
@@ -58,10 +58,7 @@ namespace sfg_rerun_bridge_core
     void VisualizerPluginBase::initialize_internal(
         const std::string &plugin_name,
         const std::string &identifier,
-        rerun::RecordingStream *recording_stream,
-        rclcpp::Node *node,
-        rclcpp::ParameterEventHandler *parameter_event_handler,
-        tf2_ros::Buffer *tf_buffer,
+        VisualizerPluginContext context,
         const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters)
     {
         if (!std::regex_match(identifier, std::regex(constants::identifier_regex)))
@@ -71,11 +68,8 @@ namespace sfg_rerun_bridge_core
 
         m_plugin_name = plugin_name;
         m_identifier = identifier;
-        m_recording_stream = recording_stream;
-        m_node = node;
-        m_tf_buffer = tf_buffer;
-        m_parameter_event_handler = parameter_event_handler;
-        m_parameter_event_callback_handle = m_parameter_event_handler->add_parameter_event_callback(std::bind(&VisualizerPluginBase::parameter_event_callback, this, std::placeholders::_1));
+        m_context = context;
+        m_parameter_event_callback_handle = m_context.m_parameter_event_handler->add_parameter_event_callback(std::bind(&VisualizerPluginBase::parameter_event_callback, this, std::placeholders::_1));
         m_initial_parameters = initial_parameters;
 
         // Declare and retrieve ROS parameters.
@@ -115,11 +109,11 @@ namespace sfg_rerun_bridge_core
 
             for (const auto &[name, _] : m_declared_parameters)
             {
-                m_node->undeclare_parameter(name);
+                m_context.m_node->undeclare_parameter(name);
             }
         }
 
-        m_parameter_event_handler->remove_parameter_event_callback(m_parameter_event_callback_handle);
+        m_context.m_parameter_event_handler->remove_parameter_event_callback(m_parameter_event_callback_handle);
     }
 
     void VisualizerPluginBase::parameter_changed_callback(const rclcpp::Parameter &parameter)
@@ -141,7 +135,7 @@ namespace sfg_rerun_bridge_core
 
     void VisualizerPluginBase::parameter_event_callback(const rcl_interfaces::msg::ParameterEvent &event)
     {
-        if (event.node != m_node->get_fully_qualified_name())
+        if (event.node != m_context.m_node->get_fully_qualified_name())
         {
             return;
         }
@@ -164,11 +158,11 @@ namespace sfg_rerun_bridge_core
 
     void VisualizerPluginBase::undeclare_parameter(const std::string &name)
     {
-        m_node->undeclare_parameter(get_parameter_name(name));
+        m_context.m_node->undeclare_parameter(get_parameter_name(name));
     }
 
     rclcpp::Parameter VisualizerPluginBase::get_parameter(const std::string &name) const
     {
-        return m_node->get_parameter(get_parameter_name(name));
+        return m_context.m_node->get_parameter(get_parameter_name(name));
     }
 }

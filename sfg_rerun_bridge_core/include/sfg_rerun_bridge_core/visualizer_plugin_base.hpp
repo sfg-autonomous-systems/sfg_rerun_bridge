@@ -1,8 +1,6 @@
 #pragma once
 
-#include <rclcpp/rclcpp.hpp>
-#include <rerun.hpp>
-#include <tf2_ros/buffer.h>
+#include "sfg_rerun_bridge_core/visualizer_plugin_context.hpp"
 
 namespace sfg_rerun_bridge_core
 {
@@ -63,10 +61,7 @@ namespace sfg_rerun_bridge_core
         void initialize_internal(
             const std::string &plugin_name,
             const std::string &identifier,
-            rerun::RecordingStream *recording_stream,
-            rclcpp::Node *node,
-            rclcpp::ParameterEventHandler *parameter_event_handler,
-            tf2_ros::Buffer *tf_buffer,
+            VisualizerPluginContext context,
             const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters = {});
         virtual void initialize_internal();
         virtual void cleanup();
@@ -88,11 +83,8 @@ namespace sfg_rerun_bridge_core
         std::string m_identifier;
         std::string m_entity_base_path;
 
-        rerun::RecordingStream *m_recording_stream;
-        rclcpp::Node *m_node;
-        rclcpp::ParameterEventHandler *m_parameter_event_handler;
+        VisualizerPluginContext m_context;
         rclcpp::ParameterEventCallbackHandle::SharedPtr m_parameter_event_callback_handle;
-        tf2_ros::Buffer *m_tf_buffer;
         std::unordered_map<std::string, rclcpp::ParameterValue> m_initial_parameters;
         std::unordered_map<std::string, std::function<void(const rclcpp::Parameter &)>> m_declared_parameters;
         std::mutex m_declared_parameters_mutex;

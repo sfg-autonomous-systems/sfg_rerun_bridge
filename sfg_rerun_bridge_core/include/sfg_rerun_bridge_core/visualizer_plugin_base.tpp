@@ -5,7 +5,7 @@ namespace sfg_rerun_bridge_core
     template <typename... Args>
     void VisualizerPluginBase::rerun_log(Args &&...args) const
     {
-        m_recording_stream->log(std::forward<Args>(args)...);
+        m_context.m_recording_stream->log(std::forward<Args>(args)...);
     }
 
     template <typename DefaultValueType>
@@ -31,7 +31,7 @@ namespace sfg_rerun_bridge_core
 
         return rclcpp::Parameter(
             parameter_name,
-            m_node->declare_parameter(
+            m_context.m_node->declare_parameter(
                 parameter_name,
                 parameter_default_value,
                 descriptor.set__dynamic_typing(true)));

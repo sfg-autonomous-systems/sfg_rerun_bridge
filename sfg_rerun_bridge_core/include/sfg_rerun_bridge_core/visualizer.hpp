@@ -10,7 +10,7 @@ namespace sfg_rerun_bridge_core
 {
     class VisualizerManager;
 
-    class Visualizer
+    class Visualizer final
     {
         friend class VisualizerManager;
 

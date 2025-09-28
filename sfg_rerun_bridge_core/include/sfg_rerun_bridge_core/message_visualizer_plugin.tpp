@@ -157,7 +157,7 @@ namespace sfg_rerun_bridge_core
         {
             if constexpr (s_is_single_message)
             {
-                std::get<Index>(m_storage.m_subscribers) = m_node->template create_subscription<typename SingleSubscriberStorage::MsgType>(
+                std::get<Index>(m_storage.m_subscribers) = m_context.m_node->template create_subscription<typename SingleSubscriberStorage::MsgType>(
                     topic_name,
                     qos,
                     [this](const typename SingleSubscriberStorage::MsgType::ConstSharedPtr &msg)
@@ -167,13 +167,13 @@ namespace sfg_rerun_bridge_core
             }
             else
             {
-                std::get<Index>(m_storage.m_subscribers).subscribe(m_node, topic_name, qos.get_rmw_qos_profile());
+                std::get<Index>(m_storage.m_subscribers).subscribe(m_context.m_node, topic_name, qos.get_rmw_qos_profile());
             }
         }
         catch (const std::exception &exception)
         {
             RCLCPP_ERROR(
-                m_node->get_logger(),
+                m_context.m_node->get_logger(),
                 "Visualizer '%s' of type '%s' threw an exception while subscribing to topic '%s': %s",
                 m_identifier.c_str(),
                 m_plugin_name.c_str(),
@@ -231,8 +231,8 @@ namespace sfg_rerun_bridge_core
         catch (const std::exception &exception)
         {
             RCLCPP_ERROR_THROTTLE(
-                m_node->get_logger(),
-                *(m_node->get_clock()),
+                m_context.m_node->get_logger(),
+                *(m_context.m_node->get_clock()),
                 1000,
                 "Visualizer '%s' of type '%s' threw an exception while invoking callback: %s",
                 m_identifier.c_str(),

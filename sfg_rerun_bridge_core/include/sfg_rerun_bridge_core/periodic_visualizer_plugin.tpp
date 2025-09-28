@@ -34,7 +34,7 @@ namespace sfg_rerun_bridge_core
             m_timer->cancel();
         }
 
-        m_timer = m_node->create_wall_timer(
+        m_timer = m_context.m_node->create_wall_timer(
             std::chrono::duration<double>(1.0 / get_parameter(constants::frequency_parameter_suffix).as_double()),
             [this]()
             {
@@ -54,8 +54,8 @@ namespace sfg_rerun_bridge_core
         catch (const std::exception &exception)
         {
             RCLCPP_ERROR_THROTTLE(
-                m_node->get_logger(),
-                *(m_node->get_clock()),
+                m_context.m_node->get_logger(),
+                *(m_context.m_node->get_clock()),
                 1000,
                 "Visualizer '%s' of type '%s' threw an exception while invoking callback: %s",
                 m_identifier.c_str(),
