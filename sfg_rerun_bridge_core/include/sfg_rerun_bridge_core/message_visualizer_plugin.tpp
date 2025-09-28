@@ -90,11 +90,11 @@ namespace sfg_rerun_bridge_core
                                       {
                                           {
                                               std::lock_guard lock(m_message_mutex);
-                                              m_topic_names[Indices] = parameter.get_value<std::string>();
+                                              m_topic_names[Indices] = parameter.as_string();
                                           }
                                           initialize_subscriber<Indices>();
                                       })
-                                      .template get_value<std::string>();
+                                      .template as_string();
 
                 {
                     std::lock_guard lock(m_message_mutex);

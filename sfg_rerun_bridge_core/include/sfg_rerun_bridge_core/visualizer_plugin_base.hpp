@@ -64,7 +64,7 @@ namespace sfg_rerun_bridge_core
             VisualizerPluginContext context,
             const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters = {});
         virtual void initialize_internal() = 0;
-        virtual void cleanup();
+        void cleanup();
         void parameter_changed_callback(const rclcpp::Parameter &parameter);
         void parameter_event_callback(const rcl_interfaces::msg::ParameterEvent &event);
         std::string get_parameter_name(const std::string &name) const;

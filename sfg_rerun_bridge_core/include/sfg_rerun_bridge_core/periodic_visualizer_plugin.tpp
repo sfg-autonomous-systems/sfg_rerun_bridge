@@ -19,7 +19,8 @@ namespace sfg_rerun_bridge_core
             [this](const rclcpp::Parameter &parameter)
             {
                 initialize_timer();
-            });
+            })
+            .as_double();
 
         initialize_timer();
     }

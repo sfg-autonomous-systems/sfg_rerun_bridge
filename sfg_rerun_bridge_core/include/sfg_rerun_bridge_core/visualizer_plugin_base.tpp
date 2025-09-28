@@ -24,16 +24,18 @@ namespace sfg_rerun_bridge_core
             parameter_default_value = iterator->second;
         }
 
-        {
-            std::lock_guard lock(m_base_mutex);
-            m_declared_parameters.try_emplace(parameter_name, value_changed_callback);
-        }
-
-        return rclcpp::Parameter(
+        // We declare the parameter via the ROS API first before updating our
+        // internal bookkeeping because the ROS API might throw.
+        auto parameter = rclcpp::Parameter(
             parameter_name,
             m_context.m_node->declare_parameter(
                 parameter_name,
                 parameter_default_value,
                 descriptor.set__dynamic_typing(true)));
+        {
+            std::lock_guard lock(m_base_mutex);
+            m_declared_parameters.try_emplace(parameter_name, value_changed_callback);
+        }
+        return parameter;
     }
 }

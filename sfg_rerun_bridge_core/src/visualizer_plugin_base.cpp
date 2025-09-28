@@ -73,40 +73,46 @@ namespace sfg_rerun_bridge_core
         m_parameter_event_callback_handle = m_context.m_parameter_event_handler->add_parameter_event_callback(std::bind(&VisualizerPluginBase::parameter_event_callback, this, std::placeholders::_1));
         m_initial_parameters = initial_parameters;
 
-        // Declare and retrieve ROS parameters.
-        auto entity_base_path = declare_parameter(
-                                    constants::entity_base_path_parameter_suffix,
-                                    m_identifier,
-                                    rcl_interfaces::msg::ParameterDescriptor()
-                                        .set__description("The entity base path used for logging to Rerun."),
-                                    [this](const rclcpp::Parameter &parameter)
-                                    {
-                                        std::lock_guard lock(m_base_mutex);
-                                        m_entity_base_path = parameter.get_value<std::string>();
-                                    })
-                                    .get_value<std::string>();
-
+        try
         {
-            std::lock_guard lock(m_base_mutex);
-            m_entity_base_path = entity_base_path;
-        }
+            // Declare and retrieve ROS parameters.
+            auto entity_base_path = declare_parameter(
+                                        constants::entity_base_path_parameter_suffix,
+                                        m_identifier,
+                                        rcl_interfaces::msg::ParameterDescriptor()
+                                            .set__description("The entity base path used for logging to Rerun."),
+                                        [this](const rclcpp::Parameter &parameter)
+                                        {
+                                            std::lock_guard lock(m_base_mutex);
+                                            m_entity_base_path = parameter.as_string();
+                                        })
+                                        .as_string();
+            {
+                std::lock_guard lock(m_base_mutex);
+                m_entity_base_path = entity_base_path;
+            }
 
-        // Sadly we cannot make this parameter read-only because ROS2 Humble doesn't support undeclaring read-only parameters.
-        m_plugin_name = declare_parameter(
-                            constants::plugin_name_parameter_suffix,
-                            m_plugin_name,
-                            rcl_interfaces::msg::ParameterDescriptor()
-                                .set__description("The name of the plugin. Do not change this value.")
-                                .set__additional_constraints("plugin_flags:=ReadOnly"))
-                            .get_value<std::string>();
-        {
+            // Sadly we cannot make this parameter read-only because ROS2 Humble doesn't support undeclaring read-only parameters.
+            m_plugin_name = declare_parameter(
+                                constants::plugin_name_parameter_suffix,
+                                m_plugin_name,
+                                rcl_interfaces::msg::ParameterDescriptor()
+                                    .set__description("The name of the plugin. Do not change this value.")
+                                    .set__additional_constraints("plugin_flags:=ReadOnly"))
+                                .as_string();
+
+            PluginInitializationGuard guard(m_initializing);
             // We initialize the concrete plugin before we initialize the intermediate base class
             // because once the intermediate base class is initialized, timer/subscription callbacks
             // might already get called.
-            PluginInitializationGuard guard(m_initializing);
             initialize();
+            initialize_internal();
         }
-        initialize_internal();
+        catch (...)
+        {
+            cleanup();
+            throw;
+        }
     }
 
     void VisualizerPluginBase::cleanup()
@@ -147,11 +153,6 @@ namespace sfg_rerun_bridge_core
         if (event.node != m_context.m_node->get_fully_qualified_name())
         {
             return;
-        }
-
-        for (const auto &parameter : event.new_parameters)
-        {
-            parameter_changed_callback(rclcpp::Parameter::from_parameter_msg(parameter));
         }
 
         for (const auto &parameter : event.changed_parameters)
