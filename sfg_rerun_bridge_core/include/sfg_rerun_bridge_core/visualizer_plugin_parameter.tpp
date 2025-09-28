@@ -32,11 +32,11 @@ namespace sfg_rerun_bridge_core
             descriptor,
             [this](const rclcpp::Parameter &parameter)
             {
-                std::lock_guard lock(m_visualizer_plugin_base->m_mutex);
+                std::lock_guard lock(m_mutex);
                 m_value = parameter.template get_value<DefaultValueType>();
             });
 
-        std::lock_guard lock(m_visualizer_plugin_base->m_mutex);
+        std::lock_guard lock(m_mutex);
         m_name = parameter.get_name();
         m_value = parameter.template get_value<DefaultValueType>();
         m_visualizer_plugin_base = &visualizer_plugin_base;
@@ -50,7 +50,7 @@ namespace sfg_rerun_bridge_core
             throw std::runtime_error("You cannot get the value of an uninitialized plugin parameter.");
         }
 
-        std::lock_guard lock(m_visualizer_plugin_base->m_mutex);
+        std::lock_guard lock(m_mutex);
         return m_value;
     }
 
@@ -63,7 +63,7 @@ namespace sfg_rerun_bridge_core
             throw std::runtime_error("You cannot set the value of an uninitialized plugin parameter.");
         }
 
-        std::lock_guard lock(m_visualizer_plugin_base->m_mutex);
+        std::lock_guard lock(m_mutex);
         m_value = std::forward<ValueType>(value);
 
         // This will actually cause the parameter callback to be called, which will update m_value again.

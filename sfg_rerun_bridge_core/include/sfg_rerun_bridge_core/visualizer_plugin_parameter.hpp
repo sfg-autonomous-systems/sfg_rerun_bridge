@@ -23,6 +23,7 @@ namespace sfg_rerun_bridge_core
         std::string m_name;
         ParameterType m_value;
         VisualizerPluginBase *m_visualizer_plugin_base;
+        std::mutex m_mutex;
     };
 }
 

@@ -90,7 +90,7 @@ namespace sfg_rerun_bridge_gui
             ImGui::TableNextColumn();
             render_available_visualizers();
             ImGui::TableNextColumn();
-            render_visualizer_manager_parameters();
+            render_visualizer_manager();
             ImGui::Separator();
             render_active_visualizers();
             ImGui::EndTable();
@@ -124,9 +124,9 @@ namespace sfg_rerun_bridge_gui
         m_add_pressed |= ImGui::Button(add_button_text);
     }
 
-    void VisualizerManagerGui::render_visualizer_manager_parameters()
+    void VisualizerManagerGui::render_visualizer_manager()
     {
-        ImGui::Text("Visualizer Manager Parameters");
+        ImGui::Text("Visualizer Manager");
         m_visualizer_manager_parameter_values_tree.render();
     }
 

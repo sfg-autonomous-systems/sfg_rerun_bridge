@@ -30,7 +30,7 @@ namespace sfg_rerun_bridge_gui
         void add_visualizer_callback(const std::string &identifier) override;
         void remove_visualizer_callback(const std::string &identifier) override;
         void render_available_visualizers();
-        void render_visualizer_manager_parameters();
+        void render_visualizer_manager();
         void render_active_visualizers();
         void render_available_visualizers_tree(const std::string &name, TreeNode<sfg_rerun_bridge_core::VisualizerManager::VisualizerInfo> &node);
         void process_inputs();

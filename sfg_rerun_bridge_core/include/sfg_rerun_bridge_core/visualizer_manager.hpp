@@ -43,13 +43,13 @@ namespace sfg_rerun_bridge_core
         static std::unique_ptr<pluginlib::ClassLoader<VisualizerPluginBase>> s_plugin_loader;
         static std::mutex s_mutex;
 
-        std::mutex m_mutex;
         rclcpp::Node *m_node;
         rerun::RecordingStream *m_recording_stream;
         rclcpp::ParameterEventHandler *m_parameter_event_handler;
         tf2_ros::Buffer *m_tf_buffer;
         std::unordered_map<std::string, std::unique_ptr<Visualizer>> m_visualizers;
         std::vector<IVisualizerManagerObserver *> m_observers;
+        std::mutex m_mutex;
     };
 }
 
