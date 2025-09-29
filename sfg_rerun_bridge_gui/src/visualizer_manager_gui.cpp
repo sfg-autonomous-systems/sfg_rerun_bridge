@@ -82,10 +82,10 @@ namespace sfg_rerun_bridge_gui
     {
         auto io = ImGui::GetIO();
         ImGui::SetNextWindowPos(ImVec2(0, 0));
-        ImGui::SetNextWindowSize(ImVec2(io.DisplaySize.x, io.DisplaySize.y));
-        ImGui::Begin("main_window", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings);
+        ImGui::SetNextWindowSize(io.DisplaySize);
+        ImGui::Begin("main_window", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoResize | ImGuiWindowFlags_NoMove | ImGuiWindowFlags_NoCollapse | ImGuiWindowFlags_NoSavedSettings | ImGuiWindowFlags_NoScrollbar);
 
-        if (ImGui::BeginTable("main_layout", 2, ImGuiTableFlags_Borders | ImGuiTableFlags_Resizable))
+        if (ImGui::BeginTable("main_layout", 2, ImGuiTableFlags_Borders | ImGuiTableFlags_Resizable | ImGuiTableFlags_SizingStretchSame))
         {
             ImGui::TableNextColumn();
             render_available_visualizers();
@@ -102,12 +102,17 @@ namespace sfg_rerun_bridge_gui
 
     void VisualizerManagerGui::render_available_visualizers()
     {
+        const float footer_height = ImGui::GetFrameHeight() + 2.0f * ImGui::GetStyle().ItemSpacing.y + ImGui::GetStyle().SeparatorTextPadding.y;
+
         ImGui::Text("Available Visualizers");
+        ImGui::Spacing();
+        ImGui::BeginChild("available_visualizers", ImVec2(0, -footer_height), false, ImGuiWindowFlags_HorizontalScrollbar);
 
         for (auto &[name, node] : m_available_visualizers_tree.m_children)
         {
             render_available_visualizers_tree(name, node);
         }
+        ImGui::EndChild();
 
         ImGui::Separator();
         ImGui::AlignTextToFramePadding();
@@ -118,6 +123,7 @@ namespace sfg_rerun_bridge_gui
         auto input_text_width = ImGui::GetContentRegionAvail().x - button_width - style.ItemSpacing.x;
         ImGui::PushItemWidth(input_text_width);
         m_add_pressed = ImGui::InputText("##identifier", &m_new_visualizer_identifier, ImGuiInputTextFlags_EnterReturnsTrue);
+        ImGui::PopItemWidth();
         ImGui::SameLine();
 
         sfg_imgui_vendor::DisabledGuard guard(!can_add());
@@ -127,12 +133,21 @@ namespace sfg_rerun_bridge_gui
     void VisualizerManagerGui::render_visualizer_manager()
     {
         ImGui::Text("Visualizer Manager");
-        m_visualizer_manager_parameter_values_tree.render();
+        ImGui::Spacing();
+
+        if (ImGui::BeginChild("visualizer_manager", ImVec2(0, 0), ImGuiChildFlags_AutoResizeY))
+        {
+            m_visualizer_manager_parameter_values_tree.render();
+        }
+        ImGui::EndChild();
     }
 
     void VisualizerManagerGui::render_active_visualizers()
     {
         ImGui::Text("Active Visualizers");
+        ImGui::Spacing();
+
+        if (ImGui::BeginChild("bottom_left_cell"))
         {
             std::lock_guard lock(m_mutex);
 
@@ -141,6 +156,7 @@ namespace sfg_rerun_bridge_gui
                 visualizer_gui.render();
             }
         }
+        ImGui::EndChild();
     }
 
     void VisualizerManagerGui::render_available_visualizers_tree(const std::string &name, TreeNode<sfg_rerun_bridge_core::VisualizerManager::VisualizerInfo> &node)

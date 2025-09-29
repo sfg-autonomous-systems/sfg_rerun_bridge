@@ -38,9 +38,9 @@ namespace sfg_rerun_bridge_gui
 
     void ParameterTreeGui::render_internal()
     {
-        if (ImGui::BeginTable("##parameter_table", 2, ImGuiTableFlags_BordersInnerV | ImGuiTableFlags_Resizable))
+        if (ImGui::BeginTable("##parameter_table", 2, ImGuiTableFlags_Resizable | ImGuiTableFlags_SizingStretchSame))
         {
-            ImGui::TableSetupColumn("##name", ImGuiTableColumnFlags_WidthFixed, 200.0f);
+            ImGui::TableSetupColumn("##name");
             ImGui::TableSetupColumn("##value");
 
             for (const auto &[name, node] : m_tree.m_children)
