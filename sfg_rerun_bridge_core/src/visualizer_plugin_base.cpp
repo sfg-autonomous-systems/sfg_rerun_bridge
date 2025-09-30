@@ -116,7 +116,7 @@ namespace sfg_rerun_bridge_core
 
     void VisualizerPluginBase::cleanup()
     {
-        clear(true);
+        clear();
         m_context.m_parameter_event_handler->remove_parameter_event_callback(m_parameter_event_callback_handle);
         std::lock_guard lock(m_base_mutex);
 

@@ -9,9 +9,9 @@ namespace sfg_rerun_bridge_core_plugins
         // ToDo: Implement this.
     }
 
-    void TfTreeVisualizer::clear(bool recursive)
+    void TfTreeVisualizer::clear()
     {
-        rerun_log(get_entity_base_path(), rerun::archetypes::Clear(recursive));
+        rerun_log(get_entity_base_path(), rerun::archetypes::Clear(true));
     }
 }
 

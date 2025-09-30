@@ -12,6 +12,6 @@ namespace sfg_rerun_bridge_core_plugins
         static inline const std::array<std::string, 1> s_topic_parameter_names = {"point_cloud"};
 
         void callback(const sensor_msgs::msg::PointCloud2::ConstSharedPtr &msg);
-        void clear(bool recursive) override;
+        void clear() override;
     };
 }

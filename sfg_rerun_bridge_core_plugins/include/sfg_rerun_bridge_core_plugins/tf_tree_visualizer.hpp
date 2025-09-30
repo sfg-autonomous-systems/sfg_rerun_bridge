@@ -8,6 +8,6 @@ namespace sfg_rerun_bridge_core_plugins
     {
     public:
         void callback();
-        void clear(bool recursive) override;
+        void clear() override;
     };
 }

@@ -21,9 +21,9 @@ namespace sfg_rerun_bridge_core_plugins
         rerun_log(get_entity_base_path(), rerun_get_transform(msg->header.stamp.sec, msg->header.stamp.nanosec, msg->header.frame_id), rerun::Points3D(std::move(points)));
     }
 
-    void PointCloud2Visualizer::clear(bool recursive)
+    void PointCloud2Visualizer::clear()
     {
-        rerun_log(get_entity_base_path(), rerun::archetypes::Clear(recursive));
+        rerun_log(get_entity_base_path(), rerun::archetypes::Clear(true));
     }
 }
 

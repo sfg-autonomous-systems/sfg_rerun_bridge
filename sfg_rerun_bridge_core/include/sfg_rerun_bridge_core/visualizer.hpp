@@ -21,7 +21,7 @@ namespace sfg_rerun_bridge_core
         Visualizer(Visualizer &&) = delete;
         Visualizer &operator=(Visualizer &&) = delete;
 
-        void clear(bool recursive = true);
+        void clear();
 
     private:
         template <typename... Args>

@@ -14,6 +14,7 @@ find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(sfg_rerun_bridge_core REQUIRED)
 find_package(sfg_utils REQUIRED)
+find_package(std_msgs REQUIRED)
 
 # ########################################################################################################
 # Add nodes and libraries.                                                                               #
@@ -22,12 +23,14 @@ sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
   "src/camera_visualizer.cpp"
   "src/point_cloud2_visualizer.cpp"
+  "src/robot_description_visualizer.cpp"
   "src/tf_tree_visualizer.cpp"
   AMENT_DEPENDENCIES
   rclcpp
   sensor_msgs
   sfg_rerun_bridge_core
   sfg_utils
+  std_msgs
 )
 pluginlib_export_plugin_description_file("sfg_rerun_bridge_core" "plugins.xml")
 

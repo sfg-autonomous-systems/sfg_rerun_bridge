@@ -10,10 +10,8 @@ namespace sfg_rerun_bridge_core_plugins
         // ToDo: Implement this.
     }
 
-    void CameraVisualizer::clear(bool recursive)
+    void CameraVisualizer::clear()
     {
-        (void)recursive;
-
         // ToDo: Implement this.
     }
 }

@@ -36,7 +36,7 @@ namespace sfg_rerun_bridge_core
         VisualizerPluginBase(VisualizerPluginBase &&) = default;
         VisualizerPluginBase &operator=(VisualizerPluginBase &&) = default;
 
-        virtual void clear(bool recursive = true) = 0;
+        virtual void clear() = 0;
 
     protected:
         virtual void initialize();

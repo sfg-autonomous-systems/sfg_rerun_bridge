@@ -9,8 +9,8 @@ namespace sfg_rerun_bridge_core
         m_implementation->cleanup();
     }
 
-    void Visualizer::clear(bool recursive)
+    void Visualizer::clear()
     {
-        m_implementation->clear(recursive);
+        m_implementation->clear();
     }
 }
