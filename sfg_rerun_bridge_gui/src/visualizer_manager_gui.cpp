@@ -20,6 +20,10 @@ namespace sfg_rerun_bridge_gui
           m_visualizer_manager(visualizer_manager),
           m_visualizer_manager_parameter_values_tree(node, parameter_event_handler, sfg_rerun_bridge_core::constants::visualizer_manager_parameters_namespace)
     {
+        for (const auto &identifier : m_visualizer_manager->get_active())
+        {
+            add_visualizer_callback(identifier);
+        }
         m_visualizer_manager->add_observer(this);
 
         for (const auto &visualizer_info : m_visualizer_manager->get_available())
