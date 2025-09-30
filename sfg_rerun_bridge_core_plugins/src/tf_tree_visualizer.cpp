@@ -6,12 +6,48 @@ namespace sfg_rerun_bridge_core_plugins
 {
     void TfTreeVisualizer::callback()
     {
-        // ToDo: Implement this.
+        const auto reference_frame_id = get_reference_frame_id();
+        auto &tf_buffer = get_tf_buffer();
+
+        if (!tf_buffer._frameExists(reference_frame_id))
+        {
+            return;
+        }
+
+        m_parent_to_children.clear();
+        tf_buffer._getFrameStrings(m_frame_ids);
+
+        for (const auto &frame_id : m_frame_ids)
+        {
+            std::string parent;
+
+            if (!tf_buffer._getParent(frame_id, tf2::TimePointZero, parent))
+            {
+                continue;
+            }
+            m_parent_to_children[parent].push_back(frame_id);
+        }
+
+        for (const auto &child_frame_id : m_parent_to_children[reference_frame_id])
+        {
+            visualize_tree(get_entity_base_path() + reference_frame_id, reference_frame_id, child_frame_id);
+        }
     }
 
     void TfTreeVisualizer::clear()
     {
         rerun_log(get_entity_base_path(), rerun::archetypes::Clear(true));
+    }
+
+    void TfTreeVisualizer::visualize_tree(const std::string &entity_path, const std::string &parent_frame_id, const std::string &child_frame_id)
+    {
+        auto transform = rerun_get_transform(0, 0, child_frame_id, parent_frame_id);
+        rerun_log(entity_path + "/" + child_frame_id, transform);
+
+        for (const auto &grand_child_frame_id : m_parent_to_children[child_frame_id])
+        {
+            visualize_tree(entity_path + "/" + child_frame_id, child_frame_id, grand_child_frame_id);
+        }
     }
 }
 
