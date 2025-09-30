@@ -7,6 +7,7 @@
 #include "sfg_rerun_bridge_core/constants.hpp"
 #include "sfg_rerun_bridge_gui/parameter_value_gui_factory.hpp"
 #include "sfg_utils/cpp_utils.hpp"
+#include "sfg_utils/ros_utils.hpp"
 
 namespace sfg_rerun_bridge_gui
 {
@@ -53,7 +54,7 @@ namespace sfg_rerun_bridge_gui
 
     void VisualizerManagerGui::add_visualizer_callback(const std::string &identifier)
     {
-        // std::lock_guard lock(m_mutex);
+        std::lock_guard lock(m_mutex);
 
         if (m_visualizer_guis.find(identifier) != m_visualizer_guis.end())
         {
@@ -73,7 +74,7 @@ namespace sfg_rerun_bridge_gui
 
     void VisualizerManagerGui::remove_visualizer_callback(const std::string &identifier)
     {
-        // std::lock_guard lock(m_mutex);
+        std::lock_guard lock(m_mutex);
 
         if (m_visualizer_guis.find(identifier) == m_visualizer_guis.end())
         {
@@ -106,7 +107,14 @@ namespace sfg_rerun_bridge_gui
 
     void VisualizerManagerGui::render_available_visualizers()
     {
-        const float footer_height = ImGui::GetFrameHeight() + 2.0f * ImGui::GetStyle().ItemSpacing.y + ImGui::GetStyle().SeparatorTextPadding.y;
+        const auto new_visualizer_identifier_text_field_height = ImGui::GetTextLineHeight() + 2.0f * ImGui::GetStyle().FramePadding.y;
+        const auto new_visualizer_initial_parameters_text_field_height = 4.0f * ImGui::GetTextLineHeight() + 2.0f * ImGui::GetStyle().FramePadding.y;
+        const auto footer_height = ImGui::GetStyle().ItemSpacing.y +
+                                   ImGui::GetStyle().ItemSpacing.y +
+                                   new_visualizer_identifier_text_field_height +
+                                   ImGui::GetStyle().ItemSpacing.y +
+                                   new_visualizer_initial_parameters_text_field_height +
+                                   ImGui::GetStyle().FramePadding.y;
 
         ImGui::Text("Available Visualizers");
         ImGui::Spacing();
@@ -126,12 +134,17 @@ namespace sfg_rerun_bridge_gui
         auto button_width = ImGui::CalcTextSize(add_button_text).x + 2.0f * style.FramePadding.x;
         auto input_text_width = ImGui::GetContentRegionAvail().x - button_width - style.ItemSpacing.x;
         ImGui::PushItemWidth(input_text_width);
-        m_add_pressed = ImGui::InputText("##identifier", &m_new_visualizer_identifier, ImGuiInputTextFlags_EnterReturnsTrue);
+        m_add_pressed = ImGui::InputText("##new_visualizer_identifier", &m_new_visualizer_identifier, ImGuiInputTextFlags_EnterReturnsTrue);
         ImGui::PopItemWidth();
         ImGui::SameLine();
-
-        sfg_imgui_vendor::DisabledGuard guard(!can_add());
-        m_add_pressed |= ImGui::Button(add_button_text);
+        {
+            sfg_imgui_vendor::DisabledGuard guard(!can_add());
+            m_add_pressed |= ImGui::Button(add_button_text);
+        }
+        ImGui::InputTextMultiline(
+            "##new_visualizer_initial_parameters",
+            &m_new_visualizer_initial_parameters,
+            ImVec2(-1.0f, new_visualizer_initial_parameters_text_field_height));
     }
 
     void VisualizerManagerGui::render_visualizer_manager()
@@ -203,7 +216,8 @@ namespace sfg_rerun_bridge_gui
         {
             try
             {
-                m_visualizer_manager->add(m_new_visualizer_plugin_name, m_new_visualizer_identifier);
+                auto initial_parameters = sfg_utils::ros_utils::parse_parameters(m_new_visualizer_initial_parameters);
+                m_visualizer_manager->add(m_new_visualizer_plugin_name, m_new_visualizer_identifier, initial_parameters);
             }
             catch (const std::exception &exception)
             {
@@ -216,10 +230,9 @@ namespace sfg_rerun_bridge_gui
             }
             m_new_visualizer_plugin_name = "";
             m_new_visualizer_identifier = "";
+            m_new_visualizer_initial_parameters = "";
         }
         m_add_pressed = false;
-
-        // std::lock_guard lock(m_mutex);
 
         for (const auto &identifier : m_visualizers_to_remove)
         {

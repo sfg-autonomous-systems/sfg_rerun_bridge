@@ -44,6 +44,7 @@ namespace sfg_rerun_bridge_gui
         TreeNode<sfg_rerun_bridge_core::VisualizerManager::VisualizerInfo> m_available_visualizers_tree;
         std::string m_new_visualizer_plugin_name;
         std::string m_new_visualizer_identifier;
+        std::string m_new_visualizer_initial_parameters;
         bool m_add_pressed;
 
         // Members related to the visualizer manager parameter values GUI.
