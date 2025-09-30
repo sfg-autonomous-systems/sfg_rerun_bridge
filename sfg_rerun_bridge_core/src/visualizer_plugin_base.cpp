@@ -14,6 +14,16 @@ namespace sfg_rerun_bridge_core
         return m_entity_base_path;
     }
 
+    std::string VisualizerPluginBase::get_reference_frame_id() const
+    {
+        return m_context.m_node->get_parameter(constants::tf_reference_frame_id_parameter_name).as_string();
+    }
+
+    tf2_ros::Buffer &VisualizerPluginBase::get_tf_buffer() const
+    {
+        return *m_context.m_tf_buffer;
+    }
+
     rerun::Transform3D VisualizerPluginBase::rerun_get_transform(std::int32_t seconds, std::uint32_t nanosecs, const std::string &frame_id, const std::string &reference_frame_id) const
     {
         auto tf_reference_frame_id = m_context.m_node->get_parameter(constants::tf_reference_frame_id_parameter_name).as_string();
