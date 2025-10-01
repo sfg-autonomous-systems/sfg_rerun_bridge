@@ -15,6 +15,7 @@ find_package(sensor_msgs REQUIRED)
 find_package(sfg_rerun_bridge_core REQUIRED)
 find_package(sfg_utils REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(urdf REQUIRED)
 
 # ########################################################################################################
 # Add nodes and libraries.                                                                               #
@@ -31,6 +32,7 @@ sfg_utils__add_library("${PROJECT_NAME}"
   sfg_rerun_bridge_core
   sfg_utils
   std_msgs
+  urdf
 )
 pluginlib_export_plugin_description_file("sfg_rerun_bridge_core" "plugins.xml")
 
