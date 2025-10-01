@@ -27,7 +27,7 @@ namespace sfg_rerun_bridge_core
         }
 
         auto parameter = visualizer_plugin_base.declare_parameter(
-            name,
+            constants::plugin_parameters_sub_namespace + ("." + name),
             default_value,
             descriptor,
             [this](const rclcpp::Parameter &parameter)
@@ -43,7 +43,7 @@ namespace sfg_rerun_bridge_core
     }
 
     template <typename ParameterType>
-    ParameterType VisualizerPluginParameter<ParameterType>::get() const
+    ParameterType VisualizerPluginParameter<ParameterType>::get()
     {
         if (!m_visualizer_plugin_base)
         {

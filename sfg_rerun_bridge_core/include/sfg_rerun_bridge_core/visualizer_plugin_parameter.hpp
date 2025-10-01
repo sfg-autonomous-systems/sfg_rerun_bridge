@@ -14,7 +14,7 @@ namespace sfg_rerun_bridge_core
             const std::string &name,
             const DefaultValueType &default_value,
             rcl_interfaces::msg::ParameterDescriptor descriptor);
-        ParameterType get() const;
+        ParameterType get();
 
         template <typename ValueType>
         void set(ValueType &&value);
