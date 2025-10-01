@@ -26,7 +26,7 @@ namespace sfg_rerun_bridge_gui_plugins
                 return true;
             }
 
-            m_topic_names = update_topic_names();
+            update_topic_names();
 
             for (const auto &topic_name : m_topic_names)
             {
@@ -34,7 +34,6 @@ namespace sfg_rerun_bridge_gui_plugins
                 {
                     continue;
                 }
-
                 m_display_value = topic_name;
                 ImGui::SetItemDefaultFocus();
                 ImGui::EndCombo();
@@ -45,9 +44,9 @@ namespace sfg_rerun_bridge_gui_plugins
         return false;
     }
 
-    std::vector<std::string> TopicNameParameterValueGui::update_topic_names()
+    void TopicNameParameterValueGui::update_topic_names()
     {
-        std::vector<std::string> topic_names;
+        m_topic_names.clear();
 
         for (const auto &topic_entry : m_node->get_topic_names_and_types())
         {
@@ -62,12 +61,9 @@ namespace sfg_rerun_bridge_gui_plugins
             {
                 continue;
             }
-
             m_topic_names.push_back(topic_entry.first);
         }
         std::sort(m_topic_names.begin(), m_topic_names.end());
-
-        return topic_names;
     }
 }
 

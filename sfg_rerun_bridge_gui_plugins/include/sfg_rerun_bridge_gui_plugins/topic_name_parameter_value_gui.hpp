@@ -13,7 +13,7 @@ namespace sfg_rerun_bridge_gui_plugins
         bool render_value() override;
 
     private:
-        std::vector<std::string> update_topic_names();
+        void update_topic_names();
 
         std::string m_msg_type;
         std::vector<std::string> m_topic_names;
