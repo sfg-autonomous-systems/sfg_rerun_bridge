@@ -1,8 +1,10 @@
 #pragma once
 
 #include <std_msgs/msg/string.hpp>
+#include <urdf/model.h>
 
 #include "sfg_rerun_bridge_core/message_visualizer_plugin.hpp"
+#include "sfg_rerun_bridge_core/visualizer_plugin_parameter.hpp"
 
 namespace sfg_rerun_bridge_core_plugins
 {
@@ -11,7 +13,16 @@ namespace sfg_rerun_bridge_core_plugins
     public:
         static inline const std::array<std::string, 1> s_topic_parameter_names = {"robot_description"};
 
+        void initialize() override;
         void callback(const std_msgs::msg::String::ConstSharedPtr &msg);
         void clear() override;
+
+    private:
+        // ROS parameters
+        sfg_rerun_bridge_core::VisualizerPluginParameter<std::string> m_frame_id_prefix;
+
+        std::string get_entity_root_path(const std::string &root);
+        void visualize_robot_description(const std::string &entity_path, const urdf::LinkConstSharedPtr &link);
+        void visualize_link_visual(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
     };
 }
