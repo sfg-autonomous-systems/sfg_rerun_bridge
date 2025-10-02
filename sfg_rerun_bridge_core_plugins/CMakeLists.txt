@@ -9,6 +9,8 @@ endif()
 # Find dependencies.                                                                                     #
 # ########################################################################################################
 find_package(ament_cmake REQUIRED)
+find_package(ament_index_cpp REQUIRED)
+find_package(assimp REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
@@ -27,12 +29,18 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "src/robot_description_visualizer.cpp"
   "src/tf_tree_visualizer.cpp"
   AMENT_DEPENDENCIES
+  ament_index_cpp
+  assimp
   rclcpp
   sensor_msgs
   sfg_rerun_bridge_core
   sfg_utils
   std_msgs
   urdf
+  SYSTEM_DEPENDENCIES
+  assimp
+  EXPORT_DEPENDENCIES
+  assimp
 )
 pluginlib_export_plugin_description_file("sfg_rerun_bridge_core" "plugins.xml")
 

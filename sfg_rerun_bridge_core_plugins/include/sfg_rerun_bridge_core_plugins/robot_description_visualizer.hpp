@@ -1,5 +1,6 @@
 #pragma once
 
+#include <assimp/Importer.hpp>
 #include <std_msgs/msg/string.hpp>
 #include <urdf/model.h>
 
@@ -18,11 +19,13 @@ namespace sfg_rerun_bridge_core_plugins
         void clear() override;
 
     private:
-        // ROS parameters
-        sfg_rerun_bridge_core::VisualizerPluginParameter<std::string> m_frame_id_prefix;
-
         std::string get_entity_root_path(const std::string &root);
         void visualize_robot_description(const std::string &entity_path, const urdf::LinkConstSharedPtr &link);
         void visualize_link_visual(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
+
+        // ROS parameters
+        sfg_rerun_bridge_core::VisualizerPluginParameter<std::string> m_frame_id_prefix;
+
+        Assimp::Importer m_importer;
     };
 }

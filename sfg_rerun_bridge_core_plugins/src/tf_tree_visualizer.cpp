@@ -9,7 +9,7 @@ namespace sfg_rerun_bridge_core_plugins
         m_axis_length.initialize(
             *this,
             "axis_length",
-            0.1,
+            0.05,
             rcl_interfaces::msg::ParameterDescriptor()
                 .set__floating_point_range({rcl_interfaces::msg::FloatingPointRange().set__from_value(0.0).set__to_value(1.0)}));
     }
@@ -51,15 +51,47 @@ namespace sfg_rerun_bridge_core_plugins
         rerun_log(get_entity_base_path(), rerun::archetypes::Clear(true));
     }
 
-    void TfTreeVisualizer::visualize_tree(const std::string &entity_path, const std::string &parent_frame_id, const std::string &child_frame_id)
+    void TfTreeVisualizer::visualize_tree(std::string entity_path, const std::string &parent_frame_id, const std::string &child_frame_id)
     {
+        entity_path += "/" + get_child_entity_name(parent_frame_id, child_frame_id);
         auto transform = rerun_get_transform(0, 0, child_frame_id, parent_frame_id).with_axis_length(m_axis_length.get());
-        rerun_log(entity_path + "/" + child_frame_id, transform);
+        rerun_log(entity_path, transform);
 
         for (const auto &grand_child_frame_id : m_parent_to_children[child_frame_id])
         {
-            visualize_tree(entity_path + "/" + child_frame_id, child_frame_id, grand_child_frame_id);
+            visualize_tree(entity_path, child_frame_id, grand_child_frame_id);
         }
+    }
+
+    std::string TfTreeVisualizer::get_child_entity_name(const std::string &parent_frame_id, const std::string &child_frame_id)
+    {
+        // If the child frame id is the same as the reference frame id, we just return it as is.
+        // We can check for this by comparing the parent and child frame ids, since the reference frame id is
+        // always the parent frame id in the first call to visualize_tree.
+        if (child_frame_id == parent_frame_id)
+        {
+            return child_frame_id;
+        }
+
+        // If we have a tf prefix as part of our frame ids, e.g. when using a robot state publisher with
+        // a frame_prefix in a multi robot setup, we would end up with entity paths like:
+        //
+        // - /map/robot1/base/robot1/left_hip/robot1/left_thigh/robot1/left_calf/...
+        //
+        // To avoid this, we strip the common prefix from the child frame id if the parent frame id has the same prefix.
+        auto parent_slash_index = parent_frame_id.find_first_of('/');
+        auto child_slash_index = child_frame_id.find_first_of('/');
+
+        if (parent_slash_index == std::string::npos || child_slash_index == std::string::npos)
+        {
+            return child_frame_id;
+        }
+
+        if (parent_frame_id.substr(0, parent_slash_index) == child_frame_id.substr(0, child_slash_index))
+        {
+            return child_frame_id.substr(child_slash_index + 1);
+        }
+        return child_frame_id;
     }
 }
 
