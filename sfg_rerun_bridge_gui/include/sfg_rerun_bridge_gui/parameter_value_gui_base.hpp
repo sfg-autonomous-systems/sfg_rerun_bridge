@@ -13,7 +13,7 @@ namespace sfg_rerun_bridge_gui
     {
         friend class ParameterValueGuiFactory;
 
-    protected:
+    private:
         virtual void initialize_internal(
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,

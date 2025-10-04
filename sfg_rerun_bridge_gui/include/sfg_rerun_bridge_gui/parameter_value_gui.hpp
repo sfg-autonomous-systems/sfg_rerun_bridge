@@ -16,21 +16,23 @@ namespace sfg_rerun_bridge_gui
         ParameterValueGui &operator=(ParameterValueGui &&) = delete;
 
     protected:
-        void initialize_internal(
-            rclcpp::Node *node,
-            rclcpp::ParameterEventHandler *parameter_event_handler,
-            const rclcpp::Parameter &parameter,
-            const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints,
-            ParameterValueGuiFlags flags) override final;
         virtual void initialize(const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints);
-        void render_internal() override final;
         virtual bool render_value() = 0;
-        void parameter_changed_callback(const rclcpp::Parameter &parameter);
+        void reset_display_value();
 
         rclcpp::Node *m_node;
         ValueType m_display_value;
 
     private:
+        void initialize_internal(
+            rclcpp::Node *node,
+            rclcpp::ParameterEventHandler *parameter_event_handler,
+            const rclcpp::Parameter &parameter,
+            const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints,
+            ParameterValueGuiFlags flags) override;
+        void render_internal() override;
+        void parameter_changed_callback(const rclcpp::Parameter &parameter);
+
         rclcpp::ParameterEventHandler *m_parameter_event_handler;
         rclcpp::ParameterCallbackHandle::SharedPtr m_parameter_callback_handle;
         rclcpp::Parameter m_parameter;

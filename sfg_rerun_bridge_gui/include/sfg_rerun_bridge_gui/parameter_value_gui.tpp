@@ -7,8 +7,7 @@
 namespace sfg_rerun_bridge_gui
 {
     template <typename ValueType>
-    ParameterValueGui<ValueType>::ParameterValueGui()
-        : ParameterValueGuiBase() {}
+    ParameterValueGui<ValueType>::ParameterValueGui() : ParameterValueGuiBase() {}
 
     template <typename ValueType>
     ParameterValueGui<ValueType>::~ParameterValueGui()
@@ -17,6 +16,15 @@ namespace sfg_rerun_bridge_gui
         {
             m_parameter_event_handler->remove_parameter_callback(m_parameter_callback_handle);
         }
+    }
+
+    template <typename ValueType>
+    void ParameterValueGui<ValueType>::initialize(const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints) {}
+
+    template <typename ValueType>
+    void ParameterValueGui<ValueType>::reset_display_value()
+    {
+        m_display_value = m_parameter.get_value<ValueType>();
     }
 
     template <typename ValueType>
@@ -62,9 +70,6 @@ namespace sfg_rerun_bridge_gui
                 exception.what());
         }
     }
-
-    template <typename ValueType>
-    void ParameterValueGui<ValueType>::initialize(const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints) {}
 
     template <typename ValueType>
     void ParameterValueGui<ValueType>::render_internal()

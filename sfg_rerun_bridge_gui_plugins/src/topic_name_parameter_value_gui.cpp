@@ -19,8 +19,14 @@ namespace sfg_rerun_bridge_gui_plugins
         if (ImGui::BeginCombo("##combo", m_display_value.c_str()))
         {
             ImGui::SetNextItemWidth(-FLT_MIN);
+            auto value_changed = ImGui::InputText("##value", &m_display_value, ImGuiInputTextFlags_EnterReturnsTrue);
 
-            if (ImGui::InputText("##value", &m_display_value, ImGuiInputTextFlags_EnterReturnsTrue))
+            if (ImGui::IsItemDeactivatedAfterEdit() && !value_changed)
+            {
+                reset_display_value();
+            }
+
+            if (value_changed)
             {
                 ImGui::EndCombo();
                 return true;
@@ -53,11 +59,6 @@ namespace sfg_rerun_bridge_gui_plugins
             const auto &types = topic_entry.second;
 
             if (!m_msg_type.empty() && std::find(types.begin(), types.end(), m_msg_type) == types.end())
-            {
-                continue;
-            }
-
-            if (topic_entry.first == m_display_value)
             {
                 continue;
             }
