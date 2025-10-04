@@ -23,7 +23,7 @@ namespace sfg_rerun_bridge_core_plugins
 
     void PointCloud2Visualizer::clear()
     {
-        rerun_log(get_entity_base_path(), rerun::archetypes::Clear(true));
+        rerun_log(get_entity_base_path(), rerun::Points3D());
     }
 }
 
