@@ -1,6 +1,6 @@
 #pragma once
 
-#include <assimp/Importer.hpp>
+#include <assimp/scene.h>
 #include <std_msgs/msg/string.hpp>
 #include <urdf/model.h>
 
@@ -22,10 +22,13 @@ namespace sfg_rerun_bridge_core_plugins
         std::string get_entity_root_path(const std::string &root);
         void visualize_robot_description(const std::string &entity_path, const urdf::LinkConstSharedPtr &link);
         void visualize_link_visual(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
+        void visualize_primitive(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
+        void visualize_mesh(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
+        void visualize_assimp_node(const std::string &entity_path, std::uint32_t &mesh_id, const aiScene *scene, const aiNode *node, aiMatrix4x4 parent_transform);
+
+        rerun::archetypes::Transform3D to_rerun_transform(aiMatrix4x4 matrix);
 
         // ROS parameters
         sfg_rerun_bridge_core::VisualizerPluginParameter<std::string> m_frame_id_prefix;
-
-        Assimp::Importer m_importer;
     };
 }

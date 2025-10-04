@@ -1,8 +1,8 @@
 #include "sfg_rerun_bridge_core_plugins/robot_description_visualizer.hpp"
 
 #include <ament_index_cpp/get_package_share_directory.hpp>
+#include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
-#include <assimp/scene.h>
 #include <rerun/archetypes/clear.hpp>
 
 namespace sfg_rerun_bridge_core_plugins
@@ -76,6 +76,18 @@ namespace sfg_rerun_bridge_core_plugins
 
     void RobotDescriptionVisualizer::visualize_link_visual(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
     {
+        if (visual->geometry->type == urdf::Geometry::MESH)
+        {
+            visualize_mesh(entity_path, visual);
+        }
+        else
+        {
+            visualize_primitive(entity_path, visual);
+        }
+    }
+
+    void RobotDescriptionVisualizer::visualize_primitive(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
+    {
         auto position = rerun::components::PoseTranslation3D(
             static_cast<float>(visual->origin.position.x),
             static_cast<float>(visual->origin.position.y),
@@ -141,116 +153,161 @@ namespace sfg_rerun_bridge_core_plugins
                                        .with_colors({color}));
             break;
         }
-        case urdf::Geometry::MESH:
+        default:
+            break;
+        }
+    }
+    void RobotDescriptionVisualizer::visualize_mesh(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
+    {
+        auto geometry = visual->geometry;
+        auto mesh = std::dynamic_pointer_cast<urdf::Mesh>(geometry);
+        std::string mesh_filepath = mesh->filename;
+
+        if (mesh_filepath.empty())
         {
-            auto mesh = std::dynamic_pointer_cast<urdf::Mesh>(geometry);
-            std::string mesh_filepath = mesh->filename;
-
-            if (mesh_filepath.empty())
-            {
-                break;
-            }
-
-            if (mesh_filepath.rfind("package://", 0) == 0)
-            {
-                std::regex mesh_filename_regex(R"(package://([^/]+)/(.*))");
-                std::smatch match;
-
-                if (std::regex_search(mesh_filepath, match, mesh_filename_regex) && match.size() != 3)
-                {
-                    throw std::runtime_error("Could not parse mesh filename '" + mesh_filepath + "'.");
-                }
-                auto package_name = match[1].str();
-                auto package_relative_path = match[2].str();
-                auto package_share_directory = ament_index_cpp::get_package_share_directory(package_name);
-                mesh_filepath = package_share_directory + "/" + package_relative_path;
-            }
-
-            const aiScene *ai_scene = m_importer.ReadFile(mesh_filepath, aiProcess_Triangulate);
-
-            if (!ai_scene)
-            {
-                throw std::runtime_error("Could not load mesh from file '" + mesh_filepath + "': " + m_importer.GetErrorString());
-            }
-
-            rerun_log(entity_path,
-                      rerun::archetypes::Transform3D()
-                          .with_translation({position.x(), position.y(), position.z()})
-                          .with_rotation(rerun::Rotation3D(rotation)));
-
-            for (std::uint32_t mesh_index = 0; mesh_index < ai_scene->mNumMeshes; mesh_index++)
-            {
-                const aiMesh *ai_mesh = ai_scene->mMeshes[mesh_index];
-                const auto num_vertices = ai_mesh->mNumVertices;
-                const auto num_faces = ai_mesh->mNumFaces;
-
-                // Populate vertex attributes.
-                std::vector<rerun::components::Position3D> positions(num_vertices);
-                static_assert(sizeof(rerun::components::Position3D) == sizeof(aiVector3D));
-                std::memcpy(positions.data(), ai_mesh->mVertices, num_vertices * sizeof(aiVector3D));
-
-                std::vector<rerun::components::Vector3D> normals;
-                static_assert(sizeof(rerun::components::Vector3D) == sizeof(aiVector3D));
-
-                if (ai_mesh->HasNormals())
-                {
-                    normals.resize(num_vertices);
-                    std::memcpy(normals.data(), ai_mesh->mNormals, num_vertices * sizeof(aiVector3D));
-                }
-
-                std::vector<rerun::components::Color> colors;
-
-                if (ai_mesh->HasVertexColors(0))
-                {
-                    colors.resize(ai_mesh->mNumVertices);
-
-                    for (std::uint32_t vertex = 0; vertex < ai_mesh->mNumVertices; vertex++)
-                    {
-                        colors[vertex] = rerun::components::Color(
-                            static_cast<std::uint8_t>(ai_mesh->mColors[0][vertex].r * 255),
-                            static_cast<std::uint8_t>(ai_mesh->mColors[0][vertex].g * 255),
-                            static_cast<std::uint8_t>(ai_mesh->mColors[0][vertex].b * 255),
-                            static_cast<std::uint8_t>(ai_mesh->mColors[0][vertex].a * 255));
-                    }
-                }
-
-                std::vector<rerun::components::Texcoord2D> texcoords;
-
-                if (ai_mesh->HasTextureCoords(0))
-                {
-                    texcoords.reserve(num_vertices);
-
-                    for (std::uint32_t vertex = 0; vertex < ai_mesh->mNumVertices; vertex++)
-                    {
-                        texcoords.push_back(rerun::components::Texcoord2D(
-                            ai_mesh->mTextureCoords[0][vertex].x,
-                            ai_mesh->mTextureCoords[0][vertex].y));
-                    }
-                }
-
-                // Populate triangles.
-                std::vector<rerun::components::TriangleIndices> triangle_indices;
-                triangle_indices.reserve(num_faces);
-
-                for (std::uint32_t face = 0; face < num_faces; face++)
-                {
-                    triangle_indices.push_back(rerun::components::TriangleIndices(
-                        ai_mesh->mFaces[face].mIndices[0],
-                        ai_mesh->mFaces[face].mIndices[1],
-                        ai_mesh->mFaces[face].mIndices[2]));
-                }
-
-                rerun_log(entity_path + "/mesh_" + std::to_string(mesh_index),
-                          rerun::archetypes::Mesh3D()
-                              .with_vertex_positions(positions)
-                              .with_vertex_normals(normals)
-                              .with_vertex_colors(colors)
-                              .with_vertex_texcoords(texcoords)
-                              .with_triangle_indices(triangle_indices));
-            }
+            return;
         }
-        break;
+
+        if (mesh_filepath.rfind("package://", 0) == 0)
+        {
+            std::regex mesh_filename_regex(R"(package://([^/]+)/(.*))");
+            std::smatch match;
+
+            if (std::regex_search(mesh_filepath, match, mesh_filename_regex) && match.size() != 3)
+            {
+                throw std::runtime_error("Could not parse mesh filename '" + mesh_filepath + "'.");
+            }
+            auto package_name = match[1].str();
+            auto package_relative_path = match[2].str();
+            auto package_share_directory = ament_index_cpp::get_package_share_directory(package_name);
+            mesh_filepath = package_share_directory + "/" + package_relative_path;
         }
+
+        Assimp::Importer importer;
+        const aiScene *scene = importer.ReadFile(mesh_filepath, aiProcess_Triangulate);
+
+        if (!scene)
+        {
+            throw std::runtime_error("Could not load mesh from file '" + mesh_filepath + "': " + importer.GetErrorString());
+        }
+
+        auto position = rerun::components::Translation3D(
+            static_cast<float>(visual->origin.position.x),
+            static_cast<float>(visual->origin.position.y),
+            static_cast<float>(visual->origin.position.z));
+        auto rotation = rerun::Rotation3D(rerun::Quaternion::from_xyzw(
+            static_cast<float>(visual->origin.rotation.x),
+            static_cast<float>(visual->origin.rotation.y),
+            static_cast<float>(visual->origin.rotation.z),
+            static_cast<float>(visual->origin.rotation.w)));
+        auto scale = rerun::components::Scale3D(
+            static_cast<float>(mesh->scale.x),
+            static_cast<float>(mesh->scale.y),
+            static_cast<float>(mesh->scale.z));
+
+        std::uint32_t mesh_id = 0;
+        rerun_log(entity_path, rerun::archetypes::Transform3D().with_translation(position).with_rotation(rotation).with_scale(scale));
+        visualize_assimp_node(entity_path, mesh_id, scene, scene->mRootNode, aiMatrix4x4());
+    }
+
+    void RobotDescriptionVisualizer::visualize_assimp_node(const std::string &entity_path, std::uint32_t &mesh_id, const aiScene *scene, const aiNode *node, aiMatrix4x4 parent_transform)
+    {
+        auto transform = parent_transform * node->mTransformation;
+
+        for (std::uint32_t mesh_index = 0; mesh_index < node->mNumMeshes; mesh_index++)
+        {
+            const aiMesh *mesh = scene->mMeshes[node->mMeshes[mesh_index]];
+            const auto num_vertices = mesh->mNumVertices;
+            const auto num_faces = mesh->mNumFaces;
+
+            // Populate vertex attributes.
+            std::vector<rerun::components::Position3D> positions(num_vertices);
+            static_assert(sizeof(rerun::components::Position3D) == sizeof(aiVector3D));
+            std::memcpy(positions.data(), mesh->mVertices, num_vertices * sizeof(aiVector3D));
+
+            std::vector<rerun::components::Vector3D> normals;
+            static_assert(sizeof(rerun::components::Vector3D) == sizeof(aiVector3D));
+
+            if (mesh->HasNormals())
+            {
+                normals.resize(num_vertices);
+                std::memcpy(normals.data(), mesh->mNormals, num_vertices * sizeof(aiVector3D));
+            }
+
+            std::vector<rerun::components::Color> colors;
+
+            if (mesh->HasVertexColors(0))
+            {
+                colors.resize(mesh->mNumVertices);
+
+                for (std::uint32_t vertex = 0; vertex < mesh->mNumVertices; vertex++)
+                {
+                    colors[vertex] = rerun::components::Color(
+                        static_cast<std::uint8_t>(mesh->mColors[0][vertex].r * 255),
+                        static_cast<std::uint8_t>(mesh->mColors[0][vertex].g * 255),
+                        static_cast<std::uint8_t>(mesh->mColors[0][vertex].b * 255),
+                        static_cast<std::uint8_t>(mesh->mColors[0][vertex].a * 255));
+                }
+            }
+
+            std::vector<rerun::components::Texcoord2D> texcoords;
+
+            if (mesh->HasTextureCoords(0))
+            {
+                texcoords.reserve(num_vertices);
+
+                for (std::uint32_t vertex = 0; vertex < mesh->mNumVertices; vertex++)
+                {
+                    texcoords.push_back(rerun::components::Texcoord2D(
+                        mesh->mTextureCoords[0][vertex].x,
+                        mesh->mTextureCoords[0][vertex].y));
+                }
+            }
+
+            // Populate triangles.
+            std::vector<rerun::components::TriangleIndices> triangle_indices;
+            triangle_indices.reserve(num_faces);
+
+            for (std::uint32_t face = 0; face < num_faces; face++)
+            {
+                triangle_indices.push_back(rerun::components::TriangleIndices(
+                    mesh->mFaces[face].mIndices[0],
+                    mesh->mFaces[face].mIndices[1],
+                    mesh->mFaces[face].mIndices[2]));
+            }
+
+            rerun_log(entity_path + "/mesh_" + std::to_string(mesh_id++),
+                      to_rerun_transform(transform),
+                      rerun::archetypes::Mesh3D()
+                          .with_vertex_positions(positions)
+                          .with_vertex_normals(normals)
+                          .with_vertex_colors(colors)
+                          .with_vertex_texcoords(texcoords)
+                          .with_triangle_indices(triangle_indices));
+        }
+
+        for (std::uint32_t child_index = 0; child_index < node->mNumChildren; child_index++)
+        {
+            visualize_assimp_node(entity_path, mesh_id, scene, node->mChildren[child_index], transform);
+        }
+    }
+
+    rerun::archetypes::Transform3D RobotDescriptionVisualizer::to_rerun_transform(aiMatrix4x4 matrix)
+    {
+        // Convert from Y-up (Assimp) to Z-up (ROS/Rerun).
+        aiMatrix4x4 rotation_matrix;
+        aiMatrix4x4::RotationX(M_PI / 2.0f, rotation_matrix);
+        matrix = rotation_matrix * matrix;
+
+        aiVector3D scaling;
+        aiQuaternion rotation;
+        aiVector3D position;
+        matrix.Decompose(scaling, rotation, position);
+
+        return rerun::archetypes::Transform3D()
+            .with_translation({position.x, position.y, position.z})
+            .with_rotation(rerun::Rotation3D(rerun::Quaternion::from_xyzw(rotation.x, rotation.y, rotation.z, rotation.w)))
+            .with_scale({scaling.x, scaling.y, scaling.z});
     }
 }
 
