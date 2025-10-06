@@ -5,7 +5,7 @@
 #include "sfg_rerun_bridge_core/constants.hpp"
 #include "sfg_utils/cpp_utils.hpp"
 
-#define STRINGIFY(x) #x
+#define STRINGIFY(...) #__VA_ARGS__
 
 namespace sfg_rerun_bridge_core
 {
@@ -53,12 +53,11 @@ namespace sfg_rerun_bridge_core
     {
         static_assert(
             std::is_same_v<decltype(Derived::s_topic_infos), const std::array<TopicInfo, sizeof...(MsgTypes)>>,
-            STRINGIFY(Derived::s_topic_infos) " must be of type 'const std::array<TopicInfo, N>' where N is the number of message types.");
+            STRINGIFY(Derived::s_topic_infos) " must be of type '" STRINGIFY(const std::array<TopicInfo, sizeof...(MsgTypes)>) "'.");
 
-        if constexpr (sizeof...(MsgTypes) > s_max_supported_msg_types)
-        {
-            throw std::invalid_argument("A maximum of " + std::to_string(s_max_supported_msg_types) + " message types is supported.");
-        }
+        static_assert(
+            sizeof...(MsgTypes) <= s_max_supported_msg_types,
+            "A maximum of " STRINGIFY(s_max_supported_msg_types) " message types is supported.");
 
         for (const auto &topic_info : Derived::s_topic_infos)
         {

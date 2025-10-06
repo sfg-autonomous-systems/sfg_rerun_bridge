@@ -2,15 +2,21 @@
 
 #include "sfg_rerun_bridge_core/constants.hpp"
 
+#define STRINGIFY(x) #x
+
 namespace sfg_rerun_bridge_core
 {
     template <typename Derived>
     void PeriodicVisualizerPlugin<Derived>::initialize_internal()
     {
+        static_assert(
+            std::is_same_v<decltype(Derived::s_frequency), const double>,
+            STRINGIFY(Derived::s_frequency) " must be of type '" STRINGIFY(const double) "'.");
+
         // Declare and retrieve ROS parameters.
         auto frequency = declare_parameter(
                              constants::frequency_parameter_suffix,
-                             20.0,
+                             Derived::s_frequency,
                              rcl_interfaces::msg::ParameterDescriptor()
                                  .set__description("The frequency [Hz] to call the callback function.")
                                  .set__floating_point_range({rcl_interfaces::msg::FloatingPointRange()
@@ -73,3 +79,5 @@ namespace sfg_rerun_bridge_core
         }
     }
 }
+
+#undef STRINGIFY

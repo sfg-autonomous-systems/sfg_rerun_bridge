@@ -8,6 +8,8 @@ namespace sfg_rerun_bridge_core_plugins
     class TfTreeVisualizer : public sfg_rerun_bridge_core::PeriodicVisualizerPlugin<TfTreeVisualizer>
     {
     public:
+        static inline const double s_frequency = 20.0;
+
         void initialize() override;
         void callback();
         void clear() override;
