@@ -3,27 +3,46 @@
 #include <regex>
 
 #include "sfg_rerun_bridge_core/constants.hpp"
+#include "sfg_utils/cpp_utils.hpp"
 
 #define STRINGIFY(x) #x
 
 namespace sfg_rerun_bridge_core
 {
     template <typename Derived, typename... MsgTypes>
-    const std::unordered_map<rclcpp::QosPolicyKind, rcl_interfaces::msg::ParameterDescriptor> MessageVisualizerPlugin<Derived, MsgTypes...>::s_qos_override_options = {
-        {rclcpp::QosPolicyKind::Reliability, rcl_interfaces::msg::ParameterDescriptor()
-                                                 .set__description("The reliability policy to use for the subscription.")
-                                                 .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=[system_default,reliable,best_effort]")},
-        {rclcpp::QosPolicyKind::Durability, rcl_interfaces::msg::ParameterDescriptor()
-                                                .set__description("The durability policy to use for the subscription.")
-                                                .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=[system_default,transient_local,volatile]")},
-        {rclcpp::QosPolicyKind::History, rcl_interfaces::msg::ParameterDescriptor()
-                                             .set__description("The history policy to use for the subscription.")
-                                             .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=[system_default,keep_last,keep_all]")},
-        {rclcpp::QosPolicyKind::Depth, rcl_interfaces::msg::ParameterDescriptor()
-                                           .set__description("The depth of the subscription's message queue.")
-                                           .set__integer_range({rcl_interfaces::msg::IntegerRange()
-                                                                    .set__from_value(0)
-                                                                    .set__to_value(20)})},
+    const std::unordered_map<rclcpp::QosPolicyKind, typename MessageVisualizerPlugin<Derived, MsgTypes...>::QoSOverrideOptions> MessageVisualizerPlugin<Derived, MsgTypes...>::s_qos_override_options = {
+        {rclcpp::QosPolicyKind::Reliability,
+         {rcl_interfaces::msg::ParameterDescriptor()
+              .set__description("The reliability policy to use for the subscription.")
+              .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=[system_default,reliable,best_effort]"),
+          [](const TopicInfo &topic_info)
+          {
+              return rclcpp::ParameterValue(sfg_utils::cpp_utils::enum_value_to_snake_case_string(topic_info.m_reliability));
+          }}},
+        {rclcpp::QosPolicyKind::Durability,
+         {rcl_interfaces::msg::ParameterDescriptor()
+              .set__description("The durability policy to use for the subscription.")
+              .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=[system_default,transient_local,volatile]"),
+          [](const TopicInfo &topic_info)
+          {
+              return rclcpp::ParameterValue(sfg_utils::cpp_utils::enum_value_to_snake_case_string(topic_info.m_durability));
+          }}},
+        {rclcpp::QosPolicyKind::History,
+         {rcl_interfaces::msg::ParameterDescriptor()
+              .set__description("The history policy to use for the subscription.")
+              .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::DropdownParameterValueGui dropdown_values:=[system_default,keep_last,keep_all]"),
+          [](const TopicInfo &topic_info)
+          {
+              return rclcpp::ParameterValue(sfg_utils::cpp_utils::enum_value_to_snake_case_string(topic_info.m_history));
+          }}},
+        {rclcpp::QosPolicyKind::Depth,
+         {rcl_interfaces::msg::ParameterDescriptor()
+              .set__description("The depth of the subscription's message queue.")
+              .set__integer_range({rcl_interfaces::msg::IntegerRange().set__from_value(0).set__to_value(20)}),
+          [](const TopicInfo &topic_info)
+          {
+              return rclcpp::ParameterValue(topic_info.m_history_size);
+          }}},
     };
 
     template <typename Derived, typename... MsgTypes>
@@ -33,19 +52,19 @@ namespace sfg_rerun_bridge_core
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_internal()
     {
         static_assert(
-            std::is_same_v<decltype(Derived::s_topic_parameter_names), const std::array<std::string, sizeof...(MsgTypes)>>,
-            STRINGIFY(Derived::s_topic_parameter_names) " must be of type 'const std::array<std::string, N>' where N is the number of message types.");
+            std::is_same_v<decltype(Derived::s_topic_infos), const std::array<TopicInfo, sizeof...(MsgTypes)>>,
+            STRINGIFY(Derived::s_topic_infos) " must be of type 'const std::array<TopicInfo, N>' where N is the number of message types.");
 
         if constexpr (sizeof...(MsgTypes) > s_max_supported_msg_types)
         {
             throw std::invalid_argument("A maximum of " + std::to_string(s_max_supported_msg_types) + " message types is supported.");
         }
 
-        for (const auto &topic_parameter_name : Derived::s_topic_parameter_names)
+        for (const auto &topic_info : Derived::s_topic_infos)
         {
-            if (!std::regex_match(topic_parameter_name, std::regex(constants::topic_parameter_name_regex)))
+            if (!std::regex_match(topic_info.m_parameter_name, std::regex(constants::topic_parameter_name_regex)))
             {
-                throw std::invalid_argument("Topic parameter name '" + topic_parameter_name + "' is invalid. It has to match the regex '" + constants::topic_parameter_name_regex + "'.");
+                throw std::invalid_argument("Topic parameter name '" + topic_info.m_parameter_name + "' is invalid. It has to match the regex '" + constants::topic_parameter_name_regex + "'.");
             }
         }
 
@@ -77,39 +96,37 @@ namespace sfg_rerun_bridge_core
         (
             [&]
             {
-                auto topic_parameter_name = get_topic_parameter_sub_namespace(Indices) + constants::topic_name_parameter_name_suffix;
-                auto msg_type = std::string(rosidl_generator_traits::name<typename std::tuple_element<Indices, MsgTypesTuple>::type>());
-
-                auto topic_name = declare_parameter(
-                                      topic_parameter_name,
-                                      "",
-                                      rcl_interfaces::msg::ParameterDescriptor()
-                                          .set__description("The name of the topic to subscribe to. An empty string disables the subscriber.")
-                                          .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::TopicNameParameterValueGui msg_type:=" + msg_type),
-                                      [this](const rclcpp::Parameter &parameter)
-                                      {
-                                          {
-                                              std::lock_guard lock(m_message_mutex);
-                                              m_topic_names[Indices] = parameter.as_string();
-                                          }
-                                          initialize_subscriber<Indices>();
-                                      })
-                                      .template as_string();
-
+                const auto &topic_info = Derived::s_topic_infos[Indices];
+                const auto topic_parameter_sub_namespace = constants::topic_parameters_sub_namespace + ("." + topic_info.m_parameter_name);
+                const auto topic_parameter_name = topic_parameter_sub_namespace + constants::topic_name_parameter_name_suffix;
+                const auto msg_type = std::string(rosidl_generator_traits::name<typename std::tuple_element<Indices, MsgTypesTuple>::type>());
+                const auto topic_name = declare_parameter(
+                                            topic_parameter_name,
+                                            "",
+                                            rcl_interfaces::msg::ParameterDescriptor()
+                                                .set__description("The name of the topic to subscribe to. An empty string disables the subscriber.")
+                                                .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::TopicNameParameterValueGui msg_type:=" + msg_type),
+                                            [this](const rclcpp::Parameter &parameter)
+                                            {
+                                                {
+                                                    std::lock_guard lock(m_message_mutex);
+                                                    m_topic_names[Indices] = parameter.as_string();
+                                                }
+                                                initialize_subscriber<Indices>();
+                                            })
+                                            .template as_string();
                 {
                     std::lock_guard lock(m_message_mutex);
                     m_topic_names[Indices] = topic_name;
                 }
 
-                auto qos = rclcpp::SystemDefaultsQoS();
-
-                for (const auto &[policy, descriptor] : s_qos_override_options)
+                for (const auto &[policy, qos_override_options] : s_qos_override_options)
                 {
-                    const auto parameter_name = get_topic_qos_parameter_sub_namespace(Indices) + "." + rclcpp::qos_policy_kind_to_cstr(policy);
+                    const auto parameter_name = topic_parameter_sub_namespace + constants::topic_qos_parameters_sub_namespace + "." + rclcpp::qos_policy_kind_to_cstr(policy);
                     auto parameter_value = declare_parameter(
                                                parameter_name,
-                                               rclcpp::detail::get_default_qos_param_value(policy, qos),
-                                               descriptor,
+                                               qos_override_options.m_get_default_value(Derived::s_topic_infos[Indices]),
+                                               qos_override_options.m_parameter_descriptor,
                                                [this, policy](const rclcpp::Parameter &parameter)
                                                {
                                                    {
@@ -240,18 +257,6 @@ namespace sfg_rerun_bridge_core
                 m_plugin_name.c_str(),
                 exception.what());
         }
-    }
-
-    template <typename Derived, typename... MsgTypes>
-    std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_topic_parameter_sub_namespace(size_t index) const
-    {
-        return constants::topic_parameters_sub_namespace + ("." + Derived::s_topic_parameter_names[index]);
-    }
-
-    template <typename Derived, typename... MsgTypes>
-    std::string MessageVisualizerPlugin<Derived, MsgTypes...>::get_topic_qos_parameter_sub_namespace(size_t index) const
-    {
-        return get_topic_parameter_sub_namespace(index) + constants::topic_qos_parameters_sub_namespace;
     }
 }
 

@@ -9,7 +9,8 @@ namespace sfg_rerun_bridge_core_plugins
     class PointCloud2Visualizer final : public sfg_rerun_bridge_core::MessageVisualizerPlugin<PointCloud2Visualizer, sensor_msgs::msg::PointCloud2>
     {
     public:
-        static inline const std::array<std::string, 1> s_topic_parameter_names = {"point_cloud"};
+        static inline const std::array<TopicInfo, 1> s_topic_infos = {
+            {{"point_cloud", rclcpp::ReliabilityPolicy::BestEffort}}};
 
         void callback(const sensor_msgs::msg::PointCloud2::ConstSharedPtr &msg);
         void clear() override;

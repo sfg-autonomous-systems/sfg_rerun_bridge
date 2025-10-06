@@ -16,6 +16,16 @@ namespace sfg_rerun_bridge_core
     public:
         MessageVisualizerPlugin();
 
+    protected:
+        struct TopicInfo
+        {
+            std::string m_parameter_name;
+            rclcpp::ReliabilityPolicy m_reliability = rclcpp::ReliabilityPolicy::Reliable;
+            rclcpp::DurabilityPolicy m_durability = rclcpp::DurabilityPolicy::Volatile;
+            rclcpp::HistoryPolicy m_history = rclcpp::HistoryPolicy::KeepLast;
+            std::int64_t m_history_size = 10;
+        };
+
     private:
         using MsgTypesTuple = typename std::tuple<MsgTypes...>;
 
@@ -31,6 +41,12 @@ namespace sfg_rerun_bridge_core
             using Synchronizer = message_filters::Synchronizer<SyncPolicy>;
             std::tuple<message_filters::Subscriber<MsgTypes>...> m_subscribers;
             std::unique_ptr<Synchronizer> m_synchronizer;
+        };
+
+        struct QoSOverrideOptions
+        {
+            rcl_interfaces::msg::ParameterDescriptor m_parameter_descriptor;
+            std::function<rclcpp::ParameterValue(const TopicInfo &)> m_get_default_value;
         };
 
         void initialize_internal() override;
@@ -50,12 +66,9 @@ namespace sfg_rerun_bridge_core
         template <typename... Args>
         void invoke_callback(Args &&...args);
 
-        std::string get_topic_parameter_sub_namespace(size_t index) const;
-        std::string get_topic_qos_parameter_sub_namespace(size_t index) const;
-
         static constexpr auto s_max_supported_msg_types = 9;
         static constexpr auto s_is_single_message = (sizeof...(MsgTypes) == 1);
-        static const std::unordered_map<rclcpp::QosPolicyKind, rcl_interfaces::msg::ParameterDescriptor> s_qos_override_options;
+        static const std::unordered_map<rclcpp::QosPolicyKind, QoSOverrideOptions> s_qos_override_options;
 
         std::conditional_t<s_is_single_message, SingleSubscriberStorage, MultiSubscriberStorage> m_storage;
         std::array<std::string, sizeof...(MsgTypes)> m_topic_names;
