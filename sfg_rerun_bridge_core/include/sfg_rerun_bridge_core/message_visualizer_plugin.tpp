@@ -119,7 +119,6 @@ namespace sfg_rerun_bridge_core
                     std::lock_guard lock(m_message_mutex);
                     m_topic_names[Indices] = topic_name;
                 }
-
                 for (const auto &[policy, qos_override_options] : s_qos_override_options)
                 {
                     const auto parameter_name = topic_parameter_sub_namespace + constants::topic_qos_parameters_sub_namespace + "." + rclcpp::qos_policy_kind_to_cstr(policy);
