@@ -16,9 +16,15 @@ namespace sfg_rerun_bridge_gui
         ParameterValueGui &operator=(ParameterValueGui &&) = delete;
 
     protected:
+        enum class RenderValueAction
+        {
+            NoOp,
+            ResetDisplayValue,
+            ApplyDisplayValue
+        };
+
         virtual void initialize(const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints);
-        virtual bool render_value() = 0;
-        void reset_display_value();
+        virtual RenderValueAction render_value() = 0;
 
         rclcpp::Node *m_node;
         ValueType m_display_value;

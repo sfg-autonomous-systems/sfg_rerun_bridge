@@ -9,6 +9,6 @@ namespace sfg_rerun_bridge_gui_plugins
     class BoolParameterValueGui final : public sfg_rerun_bridge_gui::ParameterValueGui<bool>
     {
     protected:
-        bool render_value() override;
+        RenderValueAction render_value() override;
     };
 }

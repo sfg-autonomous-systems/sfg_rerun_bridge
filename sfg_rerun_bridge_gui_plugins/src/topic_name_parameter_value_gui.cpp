@@ -14,7 +14,7 @@ namespace sfg_rerun_bridge_gui_plugins
         }
     }
 
-    bool TopicNameParameterValueGui::render_value()
+    TopicNameParameterValueGui::RenderValueAction TopicNameParameterValueGui::render_value()
     {
         if (ImGui::BeginCombo("##combo", m_display_value.c_str()))
         {
@@ -23,13 +23,13 @@ namespace sfg_rerun_bridge_gui_plugins
 
             if (ImGui::IsItemDeactivatedAfterEdit() && !value_changed)
             {
-                reset_display_value();
+                return RenderValueAction::ResetDisplayValue;
             }
 
             if (value_changed)
             {
                 ImGui::EndCombo();
-                return true;
+                return RenderValueAction::ApplyDisplayValue;
             }
 
             update_topic_names();
@@ -43,11 +43,11 @@ namespace sfg_rerun_bridge_gui_plugins
                 m_display_value = topic_name;
                 ImGui::SetItemDefaultFocus();
                 ImGui::EndCombo();
-                return true;
+                return RenderValueAction::ApplyDisplayValue;
             }
             ImGui::EndCombo();
         }
-        return false;
+        return RenderValueAction::NoOp;
     }
 
     void TopicNameParameterValueGui::update_topic_names()

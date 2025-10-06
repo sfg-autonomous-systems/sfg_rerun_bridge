@@ -9,6 +9,6 @@ namespace sfg_rerun_bridge_gui_plugins
     class StringParameterValueGui final : public sfg_rerun_bridge_gui::ParameterValueGui<std::string>
     {
     protected:
-        bool render_value() override;
+        RenderValueAction render_value() override;
     };
 }

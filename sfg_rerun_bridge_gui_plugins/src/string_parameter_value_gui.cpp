@@ -4,15 +4,15 @@
 
 namespace sfg_rerun_bridge_gui_plugins
 {
-    bool StringParameterValueGui::render_value()
+    StringParameterValueGui::RenderValueAction StringParameterValueGui::render_value()
     {
         auto value_changed = ImGui::InputText("##value", &m_display_value, ImGuiInputTextFlags_EnterReturnsTrue);
 
         if (ImGui::IsItemDeactivatedAfterEdit() && !value_changed)
         {
-            reset_display_value();
+            return RenderValueAction::ResetDisplayValue;
         }
-        return value_changed;
+        return value_changed ? RenderValueAction::ApplyDisplayValue : RenderValueAction::NoOp;
     }
 }
 

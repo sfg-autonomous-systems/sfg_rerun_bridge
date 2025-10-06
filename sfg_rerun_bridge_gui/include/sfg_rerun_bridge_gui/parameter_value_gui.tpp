@@ -22,12 +22,6 @@ namespace sfg_rerun_bridge_gui
     void ParameterValueGui<ValueType>::initialize(const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints) {}
 
     template <typename ValueType>
-    void ParameterValueGui<ValueType>::reset_display_value()
-    {
-        m_display_value = m_parameter.get_value<ValueType>();
-    }
-
-    template <typename ValueType>
     void ParameterValueGui<ValueType>::initialize_internal(
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
@@ -81,11 +75,20 @@ namespace sfg_rerun_bridge_gui
 
         try
         {
-            auto value_changed = render_value();
+            auto render_value_action = render_value();
 
-            if (value_changed)
+            switch (render_value_action)
+            {
+            case RenderValueAction::ApplyDisplayValue:
             {
                 m_node->set_parameter(rclcpp::Parameter(m_parameter.get_name(), m_display_value));
+                break;
+            }
+            case RenderValueAction::ResetDisplayValue:
+            {
+                m_display_value = m_parameter.get_value<ValueType>();
+                break;
+            }
             }
         }
         catch (const std::exception &exception)

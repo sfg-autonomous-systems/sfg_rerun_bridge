@@ -16,7 +16,7 @@ namespace sfg_rerun_bridge_gui_plugins
         }
     }
 
-    bool DropdownParameterValueGui::render_value()
+    DropdownParameterValueGui::RenderValueAction DropdownParameterValueGui::render_value()
     {
         auto display_index = -1;
 
@@ -33,12 +33,12 @@ namespace sfg_rerun_bridge_gui_plugins
         if (display_index == -1 && m_dropdown_values.size() > 0)
         {
             m_display_value = m_dropdown_values[display_index = 0];
-            return true;
+            return RenderValueAction::ApplyDisplayValue;
         }
 
         if (display_index == -1)
         {
-            return false;
+            return RenderValueAction::NoOp;
         }
 
         if (ImGui::BeginCombo("##combo", m_display_value.c_str()))
@@ -53,11 +53,11 @@ namespace sfg_rerun_bridge_gui_plugins
                 m_display_value = dropdown_value;
                 ImGui::SetItemDefaultFocus();
                 ImGui::EndCombo();
-                return true;
+                return RenderValueAction::ApplyDisplayValue;
             }
             ImGui::EndCombo();
         }
-        return false;
+        return RenderValueAction::NoOp;
     }
 }
 

@@ -2,10 +2,10 @@
 
 namespace sfg_rerun_bridge_gui_plugins
 {
-    bool UnsupportedParameterValueGui::render_value()
+    UnsupportedParameterValueGui::RenderValueAction UnsupportedParameterValueGui::render_value()
     {
         ImGui::Text("Unsupported parameter type.");
-        return false;
+        return RenderValueAction::NoOp;
     }
 }
 

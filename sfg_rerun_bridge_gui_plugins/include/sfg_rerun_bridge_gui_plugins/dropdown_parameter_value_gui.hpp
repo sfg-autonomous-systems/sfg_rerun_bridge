@@ -10,7 +10,7 @@ namespace sfg_rerun_bridge_gui_plugins
     {
     protected:
         void initialize(const std::unordered_map<std::string, rclcpp::ParameterValue> &additional_constraints) override;
-        bool render_value() override;
+        RenderValueAction render_value() override;
 
     private:
         std::vector<std::string> m_dropdown_values;

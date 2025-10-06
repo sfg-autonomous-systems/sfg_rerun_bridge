@@ -15,23 +15,25 @@ namespace sfg_rerun_bridge_gui_plugins
         }
     }
 
-    bool IntParameterValueGui::render_value()
+    IntParameterValueGui::RenderValueAction IntParameterValueGui::render_value()
     {
         if (m_range.has_value())
         {
             auto step = m_range->step != 0 ? static_cast<float>(m_range->step) : (m_range->to_value - m_range->from_value) / 1000.0f;
 
             return ImGui::DragScalar(
-                "##value",
-                ImGuiDataType_S64,
-                &m_display_value,
-                step,
-                &m_range->from_value,
-                &m_range->to_value,
-                "%d",
-                ImGuiSliderFlags_AlwaysClamp);
+                       "##value",
+                       ImGuiDataType_S64,
+                       &m_display_value,
+                       step,
+                       &m_range->from_value,
+                       &m_range->to_value,
+                       "%d",
+                       ImGuiSliderFlags_AlwaysClamp)
+                       ? RenderValueAction::ApplyDisplayValue
+                       : RenderValueAction::NoOp;
         }
-        return ImGui::InputScalar("##value", ImGuiDataType_S64, &m_display_value);
+        return ImGui::InputScalar("##value", ImGuiDataType_S64, &m_display_value) ? RenderValueAction::ApplyDisplayValue : RenderValueAction::NoOp;
     }
 }
 
