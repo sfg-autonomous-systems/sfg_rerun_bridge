@@ -37,10 +37,9 @@ namespace sfg_rerun_bridge_core
 
         struct MultiSubscriberStorage
         {
-            using SyncPolicy = message_filters::sync_policies::ApproximateTime<MsgTypes...>;
-            using Synchronizer = message_filters::Synchronizer<SyncPolicy>;
+            using TypeErasedUniquePtr = std::unique_ptr<void, std::function<void(void *)>>;
             std::tuple<message_filters::Subscriber<MsgTypes>...> m_subscribers;
-            std::unique_ptr<Synchronizer> m_synchronizer;
+            TypeErasedUniquePtr m_synchronizer;
         };
 
         struct QoSOverrideOptions
@@ -59,9 +58,6 @@ namespace sfg_rerun_bridge_core
 
         template <size_t Index>
         void initialize_subscriber();
-
-        template <size_t... Indices>
-        void register_callback(std::index_sequence<Indices...>);
 
         template <typename... Args>
         void invoke_callback(Args &&...args);

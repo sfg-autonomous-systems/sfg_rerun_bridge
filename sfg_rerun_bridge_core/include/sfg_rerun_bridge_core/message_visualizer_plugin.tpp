@@ -1,5 +1,6 @@
 #include "sfg_rerun_bridge_core/message_visualizer_plugin.hpp"
 
+#include <message_filters/synchronizer.h>
 #include <regex>
 
 #include "sfg_rerun_bridge_core/constants.hpp"
@@ -69,23 +70,7 @@ namespace sfg_rerun_bridge_core
 
         // Declare and retrieve ROS parameters.
         declare_parameters(std::index_sequence_for<MsgTypes...>{});
-
         initialize_subscribers(std::index_sequence_for<MsgTypes...>{});
-
-        if constexpr (!s_is_single_message)
-        {
-            m_storage.m_synchronizer = std::apply(
-                [&](auto &...subscribers)
-                {
-                    // Make the queue size configurable via a global parameter.
-                    return std::make_unique<typename MultiSubscriberStorage::Synchronizer>(
-                        typename MultiSubscriberStorage::SyncPolicy(
-                            m_context.m_node->get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()),
-                        subscribers...);
-                },
-                m_storage.m_subscribers);
-            register_callback(std::index_sequence_for<MsgTypes...>{});
-        }
     }
 
     template <typename Derived, typename... MsgTypes>
@@ -153,6 +138,37 @@ namespace sfg_rerun_bridge_core
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_subscribers(std::index_sequence<Indices...>)
     {
         (initialize_subscriber<Indices>(), ...);
+
+        if constexpr (!s_is_single_message)
+        {
+            m_storage.m_synchronizer = std::apply(
+                [&](auto &...subscribers)
+                {
+                    constexpr auto placeholders = std::make_tuple(
+                        std::placeholders::_1, std::placeholders::_2, std::placeholders::_3,
+                        std::placeholders::_4, std::placeholders::_5, std::placeholders::_6,
+                        std::placeholders::_7, std::placeholders::_8, std::placeholders::_9);
+
+                    using Synchronizer = message_filters::Synchronizer<decltype(Derived::create_sync_policy(0))>;
+                    auto synchronizer = std::make_unique<Synchronizer>(
+                        Derived::create_sync_policy(m_context.m_node->get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()),
+                        subscribers...);
+                    synchronizer->registerCallback(std::bind(
+                        [this](const typename MsgTypes::ConstSharedPtr &...msgs)
+                        {
+                            invoke_callback(std::forward<decltype(msgs)>(msgs)...);
+                        },
+                        std::get<Indices>(placeholders)...));
+
+                    return typename MultiSubscriberStorage::TypeErasedUniquePtr(
+                        synchronizer.release(),
+                        [](void *ptr)
+                        {
+                            delete static_cast<Synchronizer *>(ptr);
+                        });
+                },
+                m_storage.m_subscribers);
+        }
     }
 
     template <typename Derived, typename... MsgTypes>
@@ -196,42 +212,6 @@ namespace sfg_rerun_bridge_core
                 topic_name.c_str(),
                 exception.what());
         }
-    }
-
-    // Normally you could just use a lambda to register the callback and save yourself
-    // the hassle of this template function mess, e.g.
-    //
-    // m_synchronizer->registerCallback(
-    //     [this](const typename MsgTypes::ConstSharedPtr &...msgs)
-    //     {
-    //         callback(msgs...);
-    //     });
-    //
-    // However, this does not work in ROS2 Humble because message_filters::Synchronizer internally
-    // always adds a callback with 9 parameters regardless of how many message parameters are actually used:
-    //
-    // - https://github.com/ros2/message_filters/blob/humble/include/message_filters/signal9.h#L169-L281
-    //
-    // This results in a compilation error due to the lambda
-    // not being callable with the wrong number of arguments.
-    //
-    // On the flip side, std::bind works because it accepts an arbitrary number
-    // of parameters and simply ignores the excess ones. Hence, this shit...
-    template <typename Derived, typename... MsgTypes>
-    template <size_t... Indices>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::register_callback(std::index_sequence<Indices...>)
-    {
-        constexpr auto placeholders = std::make_tuple(
-            std::placeholders::_1, std::placeholders::_2, std::placeholders::_3,
-            std::placeholders::_4, std::placeholders::_5, std::placeholders::_6,
-            std::placeholders::_7, std::placeholders::_8, std::placeholders::_9);
-
-        auto function = [this](const typename MsgTypes::ConstSharedPtr &...msgs)
-        {
-            invoke_callback(std::forward<decltype(msgs)>(msgs)...);
-        };
-
-        m_storage.m_synchronizer->registerCallback(std::bind(function, std::get<Indices>(placeholders)...));
     }
 
     template <typename Derived, typename... MsgTypes>
