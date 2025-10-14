@@ -23,6 +23,7 @@ namespace sfg_rerun_bridge_gui_plugins
 
             if (ImGui::IsItemDeactivatedAfterEdit() && !value_changed)
             {
+                ImGui::EndCombo();
                 return RenderValueAction::ResetDisplayValue;
             }
 
