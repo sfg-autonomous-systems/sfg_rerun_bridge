@@ -18,21 +18,28 @@ namespace sfg_rerun_bridge_core_plugins
 
     void RobotDescriptionVisualizer::callback(const std_msgs::msg::String::ConstSharedPtr &msg)
     {
-        urdf::Model model;
-
-        if (!model.initString(msg->data))
+        if (!m_model.initString(msg->data))
         {
             return;
         }
 
-        auto root = model.getRoot();
+        auto root = m_model.getRoot();
         auto entity_root_path = get_entity_root_path(root->name);
-        visualize_robot_description(entity_root_path, root);
+        log_robot_description(entity_root_path, root);
     }
 
     void RobotDescriptionVisualizer::clear()
     {
-        // ToDo: Implement this.
+        if (m_model.getRoot() == nullptr)
+        {
+            m_model.clear();
+            return;
+        }
+
+        auto root = m_model.getRoot();
+        auto entity_root_path = get_entity_root_path(root->name);
+        clear_robot_description(entity_root_path, root);
+        m_model.clear();
     }
 
     std::string RobotDescriptionVisualizer::get_entity_root_path(const std::string &root)
@@ -61,32 +68,32 @@ namespace sfg_rerun_bridge_core_plugins
         return get_entity_base_path() + "/" + reference_frame_id + (entity_path.empty() ? "" : "/" + entity_path);
     }
 
-    void RobotDescriptionVisualizer::visualize_robot_description(const std::string &entity_path, const urdf::LinkConstSharedPtr &link)
+    void RobotDescriptionVisualizer::log_robot_description(const std::string &entity_path, const urdf::LinkConstSharedPtr &link)
     {
         if (link->visual)
         {
-            visualize_link_visual(entity_path + "/_visuals", link->visual);
+            log_link_visual(get_visuals_entity_path(entity_path), link->visual);
         }
 
         for (const auto &child : link->child_links)
         {
-            visualize_robot_description(entity_path + "/" + child->name, child);
+            log_robot_description(entity_path + "/" + child->name, child);
         }
     }
 
-    void RobotDescriptionVisualizer::visualize_link_visual(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
+    void RobotDescriptionVisualizer::log_link_visual(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
     {
         if (visual->geometry->type == urdf::Geometry::MESH)
         {
-            visualize_mesh(entity_path, visual);
+            log_mesh(entity_path, visual);
         }
         else
         {
-            visualize_primitive(entity_path, visual);
+            log_primitive(entity_path, visual);
         }
     }
 
-    void RobotDescriptionVisualizer::visualize_primitive(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
+    void RobotDescriptionVisualizer::log_primitive(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
     {
         auto position = rerun::components::PoseTranslation3D(
             static_cast<float>(visual->origin.position.x),
@@ -117,11 +124,11 @@ namespace sfg_rerun_bridge_core_plugins
                 static_cast<float>(box->dim.y / 2.0),
                 static_cast<float>(box->dim.z / 2.0));
 
-            rerun_log(entity_path, rerun::archetypes::Boxes3D()
-                                       .with_centers({position})
-                                       .with_half_sizes({half_size})
-                                       .with_quaternions({rotation})
-                                       .with_colors({color}));
+            log(entity_path, rerun::archetypes::Boxes3D()
+                                 .with_centers({position})
+                                 .with_half_sizes({half_size})
+                                 .with_quaternions({rotation})
+                                 .with_colors({color}));
             break;
         }
         case urdf::Geometry::SPHERE:
@@ -132,11 +139,11 @@ namespace sfg_rerun_bridge_core_plugins
                 static_cast<float>(sphere->radius),
                 static_cast<float>(sphere->radius));
 
-            rerun_log(entity_path, rerun::archetypes::Ellipsoids3D()
-                                       .with_centers({position})
-                                       .with_half_sizes({half_size})
-                                       .with_quaternions({rotation})
-                                       .with_colors({color}));
+            log(entity_path, rerun::archetypes::Ellipsoids3D()
+                                 .with_centers({position})
+                                 .with_half_sizes({half_size})
+                                 .with_quaternions({rotation})
+                                 .with_colors({color}));
             break;
         }
         case urdf::Geometry::CYLINDER:
@@ -145,19 +152,19 @@ namespace sfg_rerun_bridge_core_plugins
             auto radius = static_cast<float>(cylinder->radius);
             auto length = static_cast<float>(cylinder->length);
 
-            rerun_log(entity_path, rerun::archetypes::Cylinders3D()
-                                       .with_centers({position})
-                                       .with_radii({radius})
-                                       .with_lengths({length})
-                                       .with_quaternions({rotation})
-                                       .with_colors({color}));
+            log(entity_path, rerun::archetypes::Cylinders3D()
+                                 .with_centers({position})
+                                 .with_radii({radius})
+                                 .with_lengths({length})
+                                 .with_quaternions({rotation})
+                                 .with_colors({color}));
             break;
         }
         default:
             break;
         }
     }
-    void RobotDescriptionVisualizer::visualize_mesh(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
+    void RobotDescriptionVisualizer::log_mesh(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
     {
         auto geometry = visual->geometry;
         auto mesh = std::dynamic_pointer_cast<urdf::Mesh>(geometry);
@@ -206,11 +213,11 @@ namespace sfg_rerun_bridge_core_plugins
             static_cast<float>(mesh->scale.z));
 
         std::uint32_t mesh_id = 0;
-        rerun_log(entity_path, rerun::archetypes::Transform3D().with_translation(position).with_rotation(rotation).with_scale(scale));
-        visualize_assimp_node(entity_path, mesh_id, scene, scene->mRootNode, aiMatrix4x4());
+        log(entity_path, rerun::archetypes::Transform3D().with_translation(position).with_rotation(rotation).with_scale(scale));
+        log_assimp_node(entity_path, mesh_id, scene, scene->mRootNode, aiMatrix4x4());
     }
 
-    void RobotDescriptionVisualizer::visualize_assimp_node(const std::string &entity_path, std::uint32_t &mesh_id, const aiScene *scene, const aiNode *node, aiMatrix4x4 parent_transform)
+    void RobotDescriptionVisualizer::log_assimp_node(const std::string &entity_path, std::uint32_t &mesh_id, const aiScene *scene, const aiNode *node, aiMatrix4x4 parent_transform)
     {
         auto transform = parent_transform * node->mTransformation;
 
@@ -276,23 +283,41 @@ namespace sfg_rerun_bridge_core_plugins
                     mesh->mFaces[face].mIndices[2]));
             }
 
-            rerun_log(entity_path + "/mesh_" + std::to_string(mesh_id++),
-                      to_rerun_transform(transform),
-                      rerun::archetypes::Mesh3D()
-                          .with_vertex_positions(positions)
-                          .with_vertex_normals(normals)
-                          .with_vertex_colors(colors)
-                          .with_vertex_texcoords(texcoords)
-                          .with_triangle_indices(triangle_indices));
+            log(entity_path + "/mesh_" + std::to_string(mesh_id++),
+                to_transform(transform),
+                rerun::archetypes::Mesh3D()
+                    .with_vertex_positions(positions)
+                    .with_vertex_normals(normals)
+                    .with_vertex_colors(colors)
+                    .with_vertex_texcoords(texcoords)
+                    .with_triangle_indices(triangle_indices));
         }
 
         for (std::uint32_t child_index = 0; child_index < node->mNumChildren; child_index++)
         {
-            visualize_assimp_node(entity_path, mesh_id, scene, node->mChildren[child_index], transform);
+            log_assimp_node(entity_path, mesh_id, scene, node->mChildren[child_index], transform);
         }
     }
 
-    rerun::archetypes::Transform3D RobotDescriptionVisualizer::to_rerun_transform(aiMatrix4x4 matrix)
+    void RobotDescriptionVisualizer::clear_robot_description(const std::string &entity_path, const urdf::LinkConstSharedPtr &link)
+    {
+        if (link->visual)
+        {
+            log(get_visuals_entity_path(entity_path), rerun::Clear(true));
+        }
+
+        for (const auto &child : link->child_links)
+        {
+            clear_robot_description(entity_path + "/" + child->name, child);
+        }
+    }
+
+    std::string RobotDescriptionVisualizer::get_visuals_entity_path(const std::string &entity_path)
+    {
+        return entity_path + "/_visuals";
+    }
+
+    rerun::archetypes::Transform3D RobotDescriptionVisualizer::to_transform(aiMatrix4x4 matrix)
     {
         // Convert from Y-up (Assimp) to Z-up (ROS/Rerun).
         aiMatrix4x4 rotation_matrix;

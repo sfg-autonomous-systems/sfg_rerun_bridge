@@ -11,6 +11,9 @@ endif()
 find_package(ament_cmake REQUIRED)
 find_package(ament_index_cpp REQUIRED)
 find_package(assimp REQUIRED)
+find_package(cv_bridge REQUIRED)
+find_package(eigen3_cmake_module REQUIRED)
+find_package(Eigen3 REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
@@ -26,11 +29,14 @@ sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
   "src/camera_visualizer.cpp"
   "src/point_cloud2_visualizer.cpp"
+  "src/rgbd_camera_visualizer.cpp"
   "src/robot_description_visualizer.cpp"
   "src/tf_tree_visualizer.cpp"
   AMENT_DEPENDENCIES
   ament_index_cpp
   assimp
+  cv_bridge
+  Eigen3
   rclcpp
   sensor_msgs
   sfg_rerun_bridge_core

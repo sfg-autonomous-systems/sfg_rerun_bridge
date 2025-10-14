@@ -7,23 +7,24 @@ namespace sfg_rerun_bridge_core_plugins
 {
     void PointCloud2Visualizer::callback(const sensor_msgs::msg::PointCloud2::ConstSharedPtr &msg)
     {
-        std::vector<rerun::Position3D> points;
-        points.reserve(msg->width * msg->height);
+        log_timestamp(msg->header.stamp.sec, msg->header.stamp.nanosec);
+
+        std::vector<rerun::Position3D> positions;
+        positions.reserve(msg->width * msg->height);
         sensor_msgs::PointCloud2ConstIterator<float> iter_x(*msg, "x"), iter_y(*msg, "y"), iter_z(*msg, "z");
 
         while (iter_x != iter_x.end())
         {
-            points.push_back({*iter_x, *iter_y, *iter_z});
+            positions.push_back({*iter_x, *iter_y, *iter_z});
             ++iter_x, ++iter_y, ++iter_z;
         }
 
-        rerun_log_timestamp(msg->header.stamp.sec, msg->header.stamp.nanosec);
-        rerun_log(get_entity_base_path(), rerun_get_transform(msg->header.stamp.sec, msg->header.stamp.nanosec, msg->header.frame_id), rerun::Points3D(std::move(points)));
+        log(get_entity_base_path(), get_transform(msg->header.stamp.sec, msg->header.stamp.nanosec, msg->header.frame_id), rerun::Points3D(std::move(positions)));
     }
 
     void PointCloud2Visualizer::clear()
     {
-        rerun_log(get_entity_base_path(), rerun::Points3D());
+        log(get_entity_base_path(), rerun::Points3D());
     }
 }
 

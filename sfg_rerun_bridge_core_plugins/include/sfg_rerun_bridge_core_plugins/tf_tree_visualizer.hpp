@@ -15,7 +15,7 @@ namespace sfg_rerun_bridge_core_plugins
         void clear() override;
 
     private:
-        void visualize_tree(std::string entity_path, const std::string &parent_frame_id, const std::string &child_frame_id);
+        void log_tree(std::string entity_path, const std::string &parent_frame_id, const std::string &child_frame_id);
         std::string get_child_entity_name(const std::string &parent_frame_id, const std::string &child_frame_id);
 
         // ROS parameters

@@ -43,23 +43,23 @@ namespace sfg_rerun_bridge_core_plugins
             }
             m_parent_to_children[parent].push_back(frame_id);
         }
-        visualize_tree(get_entity_base_path(), reference_frame_id, reference_frame_id);
+        log_tree(get_entity_base_path(), reference_frame_id, reference_frame_id);
     }
 
     void TfTreeVisualizer::clear()
     {
-        rerun_log(get_entity_base_path(), rerun::archetypes::Clear(true));
+        log(get_entity_base_path(), rerun::archetypes::Clear(true));
     }
 
-    void TfTreeVisualizer::visualize_tree(std::string entity_path, const std::string &parent_frame_id, const std::string &child_frame_id)
+    void TfTreeVisualizer::log_tree(std::string entity_path, const std::string &parent_frame_id, const std::string &child_frame_id)
     {
         entity_path += "/" + get_child_entity_name(parent_frame_id, child_frame_id);
-        auto transform = rerun_get_transform(0, 0, child_frame_id, parent_frame_id).with_axis_length(m_axis_length.get());
-        rerun_log(entity_path, transform);
+        auto transform = get_transform(0, 0, child_frame_id, parent_frame_id).with_axis_length(m_axis_length.get());
+        log(entity_path, transform);
 
         for (const auto &grand_child_frame_id : m_parent_to_children[child_frame_id])
         {
-            visualize_tree(entity_path, child_frame_id, grand_child_frame_id);
+            log_tree(entity_path, child_frame_id, grand_child_frame_id);
         }
     }
 
@@ -67,7 +67,7 @@ namespace sfg_rerun_bridge_core_plugins
     {
         // If the child frame id is the same as the reference frame id, we just return it as is.
         // We can check for this by comparing the parent and child frame ids, since the reference frame id is
-        // always the parent frame id in the first call to visualize_tree.
+        // always the parent frame id in the first call to log_tree.
         if (child_frame_id == parent_frame_id)
         {
             return child_frame_id;

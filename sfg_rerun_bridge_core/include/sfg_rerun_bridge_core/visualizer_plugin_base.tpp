@@ -5,7 +5,7 @@
 namespace sfg_rerun_bridge_core
 {
     template <typename... Args>
-    void VisualizerPluginBase::rerun_log(Args &&...args) const
+    void VisualizerPluginBase::log(Args &&...args) const
     {
         m_context.m_recording_stream->log(std::forward<Args>(args)...);
     }

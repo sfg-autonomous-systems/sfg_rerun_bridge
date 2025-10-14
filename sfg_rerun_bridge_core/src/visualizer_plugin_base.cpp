@@ -24,7 +24,7 @@ namespace sfg_rerun_bridge_core
         return *m_context.m_tf_buffer;
     }
 
-    rerun::Transform3D VisualizerPluginBase::rerun_get_transform(std::int32_t seconds, std::uint32_t nanosecs, const std::string &frame_id, const std::string &reference_frame_id) const
+    rerun::Transform3D VisualizerPluginBase::get_transform(std::int32_t seconds, std::uint32_t nanosecs, const std::string &frame_id, const std::string &reference_frame_id) const
     {
         auto tf_reference_frame_id = m_context.m_node->get_parameter(constants::tf_reference_frame_id_parameter_name).as_string();
         auto tf_lookup_timeout = m_context.m_node->get_parameter(constants::tf_lookup_timeout_parameter_name).as_double();
@@ -50,7 +50,7 @@ namespace sfg_rerun_bridge_core
                 transform.rotation.z));
     }
 
-    void VisualizerPluginBase::rerun_log_timestamp(std::int32_t seconds, std::uint32_t nanosecs) const
+    void VisualizerPluginBase::log_timestamp(std::int32_t seconds, std::uint32_t nanosecs) const
     {
         m_context.m_recording_stream->set_time_timestamp("timestamp", std::chrono::time_point<std::chrono::nanoseconds>(std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanosecs)));
     }

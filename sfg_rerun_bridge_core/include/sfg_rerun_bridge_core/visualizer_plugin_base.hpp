@@ -43,11 +43,11 @@ namespace sfg_rerun_bridge_core
         std::string get_entity_base_path();
         std::string get_reference_frame_id() const;
         tf2_ros::Buffer &get_tf_buffer() const;
-        rerun::Transform3D rerun_get_transform(std::int32_t seconds, std::uint32_t nanosecs, const std::string &frame_id, const std::string &reference_frame_id = "") const;
-        void rerun_log_timestamp(std::int32_t seconds, std::uint32_t nanosecs) const;
+        rerun::Transform3D get_transform(std::int32_t seconds, std::uint32_t nanosecs, const std::string &frame_id, const std::string &reference_frame_id = "") const;
+        void log_timestamp(std::int32_t seconds, std::uint32_t nanosecs) const;
 
         template <typename... Args>
-        void rerun_log(Args &&...args) const;
+        void log(Args &&...args) const;
 
     private:
         class PluginInitializationGuard

@@ -21,15 +21,19 @@ namespace sfg_rerun_bridge_core_plugins
 
     private:
         std::string get_entity_root_path(const std::string &root);
-        void visualize_robot_description(const std::string &entity_path, const urdf::LinkConstSharedPtr &link);
-        void visualize_link_visual(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
-        void visualize_primitive(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
-        void visualize_mesh(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
-        void visualize_assimp_node(const std::string &entity_path, std::uint32_t &mesh_id, const aiScene *scene, const aiNode *node, aiMatrix4x4 parent_transform);
+        void log_robot_description(const std::string &entity_path, const urdf::LinkConstSharedPtr &link);
+        void log_link_visual(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
+        void log_primitive(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
+        void log_mesh(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
+        void log_assimp_node(const std::string &entity_path, std::uint32_t &mesh_id, const aiScene *scene, const aiNode *node, aiMatrix4x4 parent_transform);
 
-        rerun::archetypes::Transform3D to_rerun_transform(aiMatrix4x4 matrix);
+        void clear_robot_description(const std::string &entity_path, const urdf::LinkConstSharedPtr &link);
+        std::string get_visuals_entity_path(const std::string &entity_path);
+        rerun::archetypes::Transform3D to_transform(aiMatrix4x4 matrix);
 
         // ROS parameters
         sfg_rerun_bridge_core::VisualizerPluginParameter<std::string> m_frame_id_prefix;
+
+        urdf::Model m_model;
     };
 }
