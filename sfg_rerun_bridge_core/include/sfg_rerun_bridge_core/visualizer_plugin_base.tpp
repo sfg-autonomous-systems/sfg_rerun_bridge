@@ -10,6 +10,12 @@ namespace sfg_rerun_bridge_core
         m_context.m_recording_stream->log(std::forward<Args>(args)...);
     }
 
+    template <typename... Args>
+    void VisualizerPluginBase::log_static(Args &&...args) const
+    {
+        m_context.m_recording_stream->log_static(std::forward<Args>(args)...);
+    }
+
     template <typename DefaultValueType>
     rclcpp::Parameter VisualizerPluginBase::declare_parameter(
         const std::string &name,

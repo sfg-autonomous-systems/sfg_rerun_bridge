@@ -75,7 +75,6 @@ namespace sfg_rerun_bridge_core
             {
                 observer->remove_visualizer_callback(identifier);
             }
-
             m_visualizers.erase(iterator);
         }
         else

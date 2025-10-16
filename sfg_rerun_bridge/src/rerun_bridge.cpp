@@ -19,9 +19,9 @@ namespace sfg_rerun_bridge
           m_visualizer_manager(this, &m_recording_stream, &m_parameter_event_handler, &m_tf_buffer)
     {
         // Declare and retrieve ROS parameters.
-        auto spawn_viewer = declare_parameter(
-            "spawn_viewer",
-            false,
+        auto viewer = declare_parameter(
+            "viewer",
+            true,
             rcl_interfaces::msg::ParameterDescriptor()
                 .set__description("Whether to spawn a Rerun viewer automatically."));
 
@@ -31,20 +31,20 @@ namespace sfg_rerun_bridge
             rcl_interfaces::msg::ParameterDescriptor()
                 .set__description("The listening port used by the Rerun viewer."));
 
-        if (spawn_viewer)
+        if (viewer)
         {
             rerun::SpawnOptions spawn_options;
             spawn_options.port = port > 0 ? port : spawn_options.port;
             m_recording_stream.spawn(spawn_options).exit_on_failure();
         }
 
-        auto bridge_gui = declare_parameter(
-            "bridge_gui",
-            false,
+        auto gui = declare_parameter(
+            "gui",
+            true,
             rcl_interfaces::msg::ParameterDescriptor()
                 .set__description("Whether to start the Rerun bridge GUI."));
 
-        if (bridge_gui)
+        if (gui)
         {
             m_visualizer_manager_gui = std::make_unique<sfg_imgui_vendor::MainWindow>(
                 get_name(), std::make_unique<sfg_rerun_bridge_gui::VisualizerManagerGui>(this, &m_parameter_event_handler, &m_visualizer_manager),

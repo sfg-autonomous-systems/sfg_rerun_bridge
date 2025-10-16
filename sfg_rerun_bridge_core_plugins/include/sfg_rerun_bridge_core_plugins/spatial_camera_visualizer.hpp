@@ -9,17 +9,24 @@
 
 namespace sfg_rerun_bridge_core_plugins
 {
-    class RgbdCameraVisualizer final : public sfg_rerun_bridge_core::MessageVisualizerPlugin<RgbdCameraVisualizer, sensor_msgs::msg::CameraInfo, sensor_msgs::msg::Image, sensor_msgs::msg::Image>
+    class SpatialCameraVisualizer final : public sfg_rerun_bridge_core::MessageVisualizerPlugin<SpatialCameraVisualizer, sensor_msgs::msg::CameraInfo, sensor_msgs::msg::Image, sensor_msgs::msg::Image>
     {
     public:
         static inline const std::array<TopicInfo, 3> s_topic_infos = {
             {{"camera_info", rclcpp::ReliabilityPolicy::BestEffort},
-             {"color_image", rclcpp::ReliabilityPolicy::BestEffort},
+             {"intensity_image", rclcpp::ReliabilityPolicy::BestEffort},
              {"depth_image", rclcpp::ReliabilityPolicy::BestEffort}}};
 
         static message_filters::sync_policies::ExactTime<sensor_msgs::msg::CameraInfo, sensor_msgs::msg::Image, sensor_msgs::msg::Image> create_sync_policy(std::uint32_t queue_size);
 
-        void callback(const sensor_msgs::msg::CameraInfo::ConstSharedPtr &camera_info_msg, const sensor_msgs::msg::Image::ConstSharedPtr &color_image_msg, const sensor_msgs::msg::Image::ConstSharedPtr &depth_image_msg);
+        void initialize() override;
+        void callback(const sensor_msgs::msg::CameraInfo::ConstSharedPtr &camera_info_msg, const sensor_msgs::msg::Image::ConstSharedPtr &intensity_image_msg, const sensor_msgs::msg::Image::ConstSharedPtr &depth_image_msg);
         void clear() override;
+
+    private:
+        std::string get_pinhole_entity_path();
+
+        // ROS parameters
+        sfg_rerun_bridge_core::VisualizerPluginParameter<double> m_depth_scale;
     };
 }

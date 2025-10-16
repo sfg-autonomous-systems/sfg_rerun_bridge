@@ -25,6 +25,7 @@ namespace sfg_rerun_bridge_core_plugins
 
         auto root = m_model.getRoot();
         auto entity_root_path = get_entity_root_path(root->name);
+        log_timestamp();
         log_robot_description(entity_root_path, root);
     }
 
@@ -38,6 +39,7 @@ namespace sfg_rerun_bridge_core_plugins
 
         auto root = m_model.getRoot();
         auto entity_root_path = get_entity_root_path(root->name);
+        log_timestamp();
         clear_robot_description(entity_root_path, root);
         m_model.clear();
     }
@@ -303,7 +305,7 @@ namespace sfg_rerun_bridge_core_plugins
     {
         if (link->visual)
         {
-            log(get_visuals_entity_path(entity_path), rerun::Clear(true));
+            log(get_visuals_entity_path(entity_path), rerun::Clear::RECURSIVE);
         }
 
         for (const auto &child : link->child_links)

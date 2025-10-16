@@ -43,12 +43,14 @@ namespace sfg_rerun_bridge_core_plugins
             }
             m_parent_to_children[parent].push_back(frame_id);
         }
+        log_timestamp();
         log_tree(get_entity_base_path(), reference_frame_id, reference_frame_id);
     }
 
     void TfTreeVisualizer::clear()
     {
-        log(get_entity_base_path(), rerun::archetypes::Clear(true));
+        log_timestamp();
+        log(get_entity_base_path(), rerun::Clear::RECURSIVE);
     }
 
     void TfTreeVisualizer::log_tree(std::string entity_path, const std::string &parent_frame_id, const std::string &child_frame_id)

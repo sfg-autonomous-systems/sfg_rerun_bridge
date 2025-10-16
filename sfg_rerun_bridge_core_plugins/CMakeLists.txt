@@ -27,10 +27,11 @@ find_package(urdf REQUIRED)
 # ########################################################################################################
 sfg_utils__add_library("${PROJECT_NAME}"
   SOURCES
-  "src/camera_visualizer.cpp"
-  "src/point_cloud2_visualizer.cpp"
-  "src/rgbd_camera_visualizer.cpp"
+  "src/depth_camera_visualizer.cpp"
+  "src/intensity_camera_visualizer.cpp"
+  "src/point_cloud_visualizer.cpp"
   "src/robot_description_visualizer.cpp"
+  "src/spatial_camera_visualizer.cpp"
   "src/tf_tree_visualizer.cpp"
   AMENT_DEPENDENCIES
   ament_index_cpp
