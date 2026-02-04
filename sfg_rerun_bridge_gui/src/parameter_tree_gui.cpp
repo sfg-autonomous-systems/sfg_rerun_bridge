@@ -10,7 +10,7 @@ namespace sfg_rerun_bridge_gui
     ParameterTreeGui::ParameterTreeGui(
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
-        const std::string &parameter_prefix)
+        const std::string &parameter_prefix) : GuiElement()
     {
         std::map<std::string, rclcpp::Parameter> parameters;
         node->get_node_parameters_interface()->get_parameters_by_prefix(

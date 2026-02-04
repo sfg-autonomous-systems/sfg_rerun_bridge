@@ -15,7 +15,8 @@ namespace sfg_rerun_bridge_gui
         rclcpp::ParameterEventHandler *parameter_event_handler,
         const std::string &identifier,
         std::function<void()> remove_callback)
-        : m_identifier(identifier),
+        : GuiElement(),
+          m_identifier(identifier),
           m_remove_callback(remove_callback),
           m_visualizer_parameter_values_tree(node, parameter_event_handler, sfg_rerun_bridge_core::get_visualizer_parameter_namespace(identifier))
     {
