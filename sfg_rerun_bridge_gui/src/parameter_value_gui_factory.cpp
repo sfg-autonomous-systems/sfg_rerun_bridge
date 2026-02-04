@@ -17,7 +17,7 @@ namespace sfg_rerun_bridge_gui
     std::unique_ptr<pluginlib::ClassLoader<ParameterValueGuiBase>> ParameterValueGuiFactory::s_plugin_loader = nullptr;
     std::mutex ParameterValueGuiFactory::s_mutex;
 
-    std::unique_ptr<sfg_imgui_vendor::GuiElement> ParameterValueGuiFactory::create(
+    std::shared_ptr<sfg_imgui_vendor::GuiElement> ParameterValueGuiFactory::create(
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         const rclcpp::Parameter &parameter)
@@ -98,7 +98,7 @@ namespace sfg_rerun_bridge_gui
         }
 
         instance->initialize_internal(node, parameter_event_handler, parameter, additional_constraints, flags);
-        return std::unique_ptr<sfg_imgui_vendor::GuiElement>(dynamic_cast<sfg_imgui_vendor::GuiElement *>(instance.release()));
+        return instance;
     }
 }
 
