@@ -10,7 +10,7 @@ namespace sfg_rerun_bridge_gui
     class ParameterValueGuiFactory
     {
     public:
-        static std::shared_ptr<sfg_imgui_vendor::GuiElement> create(
+        static pluginlib::UniquePtr<ParameterValueGuiBase> create(
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             const rclcpp::Parameter &parameter);

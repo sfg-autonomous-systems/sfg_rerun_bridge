@@ -51,7 +51,7 @@ namespace sfg_rerun_bridge_gui
         }
     }
 
-    void ParameterTreeGui::render_node(const std::string &name, const TreeNode<std::shared_ptr<sfg_imgui_vendor::GuiElement>> &node) const
+    void ParameterTreeGui::render_node(const std::string &name, const TreeNode<pluginlib::UniquePtr<ParameterValueGuiBase>> &node) const
     {
         ImGui::TableNextRow();
         ImGui::TableNextColumn();
