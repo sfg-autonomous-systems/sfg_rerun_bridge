@@ -3,8 +3,8 @@
 #include <pluginlib/class_loader.hpp>
 #include <rclcpp/rclcpp.hpp>
 
-#include "sfg_rerun_bridge_gui/tree_node.hpp"
 #include "sfg_rerun_bridge_gui/parameter_value_gui_base.hpp"
+#include "sfg_rerun_bridge_gui/tree_node.hpp"
 
 namespace sfg_rerun_bridge_gui
 {
