@@ -5,7 +5,7 @@
 namespace sfg_rerun_bridge_core
 {
     template <typename ParameterType>
-    struct VisualizerPluginParameter
+    class VisualizerPluginParameter
     {
     public:
         template <typename DefaultValueType>
