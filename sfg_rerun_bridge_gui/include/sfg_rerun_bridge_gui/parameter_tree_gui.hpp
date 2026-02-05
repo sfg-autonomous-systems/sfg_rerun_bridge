@@ -3,7 +3,7 @@
 #include <pluginlib/class_loader.hpp>
 #include <rclcpp/rclcpp.hpp>
 
-#include "sfg_rerun_bridge_gui/parameter_value_gui_base.hpp"
+#include "sfg_rerun_bridge_gui/parameter_value_gui_factory.hpp"
 #include "sfg_rerun_bridge_gui/tree_node.hpp"
 
 namespace sfg_rerun_bridge_gui
@@ -22,6 +22,7 @@ namespace sfg_rerun_bridge_gui
     private:
         void render_node(const std::string &name, const TreeNode<pluginlib::UniquePtr<ParameterValueGuiBase>> &node) const;
 
+        ParameterValueGuiFactory m_factory;
         TreeNode<pluginlib::UniquePtr<ParameterValueGuiBase>> m_tree;
     };
 }

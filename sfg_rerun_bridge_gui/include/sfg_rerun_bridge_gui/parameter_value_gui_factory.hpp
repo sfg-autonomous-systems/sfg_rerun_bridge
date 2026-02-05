@@ -10,14 +10,16 @@ namespace sfg_rerun_bridge_gui
     class ParameterValueGuiFactory
     {
     public:
-        static pluginlib::UniquePtr<ParameterValueGuiBase> create(
+        ParameterValueGuiFactory();
+
+        pluginlib::UniquePtr<ParameterValueGuiBase> create(
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             const rclcpp::Parameter &parameter);
 
     private:
         static const std::unordered_map<rclcpp::ParameterType, std::string> s_default_plugins;
-        static std::unique_ptr<pluginlib::ClassLoader<ParameterValueGuiBase>> s_plugin_loader;
-        static std::mutex s_mutex;
+
+        std::shared_ptr<pluginlib::ClassLoader<ParameterValueGuiBase>> m_plugin_loader;
     };
 }

@@ -1,29 +1,20 @@
 #include "sfg_rerun_bridge_core/visualizer_manager.hpp"
 
+#include "sfg_pluginlib/plugin_loader.hpp"
 #include "sfg_rerun_bridge_core/constants.hpp"
 
 #define STRINGIFY(x) #x
 
 namespace sfg_rerun_bridge_core
 {
-    std::unique_ptr<pluginlib::ClassLoader<VisualizerPluginBase>> VisualizerManager::s_plugin_loader = nullptr;
-    std::mutex VisualizerManager::s_mutex;
-
     VisualizerManager::VisualizerManager(
         rclcpp::Node *node,
         rerun::RecordingStream *recording_stream,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         tf2_ros::Buffer *tf_buffer)
-        : m_context{recording_stream, node, parameter_event_handler, tf_buffer, nullptr}
+        : m_context{recording_stream, node, parameter_event_handler, tf_buffer, nullptr},
+          m_plugin_loader(sfg_pluginlib::PluginLoader<VisualizerPluginBase>::get(STRINGIFY(sfg_rerun_bridge_core), STRINGIFY(sfg_rerun_bridge_core::VisualizerPluginBase)))
     {
-        if (!s_plugin_loader)
-        {
-            std::lock_guard lock(s_mutex);
-            s_plugin_loader = std::make_unique<pluginlib::ClassLoader<VisualizerPluginBase>>(
-                STRINGIFY(sfg_rerun_bridge_core),
-                STRINGIFY(sfg_rerun_bridge_core::VisualizerPluginBase));
-        }
-
         // Declare and retrieve ROS parameters.
         m_context.m_node->declare_parameter(
             constants::tf_reference_frame_id_parameter_name,
@@ -100,9 +91,9 @@ namespace sfg_rerun_bridge_core
         std::lock_guard lock(m_mutex);
         std::vector<VisualizerInfo> available;
 
-        for (const auto &plugin_name : s_plugin_loader->getDeclaredClasses())
+        for (const auto &plugin_name : m_plugin_loader->getDeclaredClasses())
         {
-            auto plugin_description = s_plugin_loader->getClassDescription(plugin_name);
+            auto plugin_description = m_plugin_loader->getClassDescription(plugin_name);
             available.push_back(VisualizerInfo{plugin_name, plugin_description});
         }
         return available;

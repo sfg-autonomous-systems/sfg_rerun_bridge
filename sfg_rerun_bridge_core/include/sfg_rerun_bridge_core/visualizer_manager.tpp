@@ -12,12 +12,7 @@ namespace sfg_rerun_bridge_core
             throw std::runtime_error("A visualizer with identifier '" + identifier + "' already exists.");
         }
 
-        pluginlib::UniquePtr<VisualizerPluginBase> plugin;
-
-        {
-            std::lock_guard lock(s_mutex);
-            plugin = s_plugin_loader->createUniqueInstance(plugin_name);
-        }
+        auto plugin = m_plugin_loader->createUniqueInstance(plugin_name);
 
         if (!plugin)
         {

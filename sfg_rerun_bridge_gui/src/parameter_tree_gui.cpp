@@ -2,7 +2,6 @@
 
 #include <imgui.h>
 
-#include "sfg_rerun_bridge_gui/parameter_value_gui_factory.hpp"
 #include "sfg_utils/cpp_utils.hpp"
 
 namespace sfg_rerun_bridge_gui
@@ -31,7 +30,7 @@ namespace sfg_rerun_bridge_gui
                 {
                     continue;
                 }
-                current_node->m_value = ParameterValueGuiFactory::create(node, parameter_event_handler, parameter);
+                current_node->m_value = m_factory.create(node, parameter_event_handler, parameter);
             }
         }
     }

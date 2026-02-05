@@ -12,6 +12,7 @@ find_package(ament_cmake REQUIRED)
 find_package(message_filters REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(sfg_pluginlib REQUIRED)
 find_package(sfg_utils REQUIRED)
 find_package(tf2_geometry_msgs REQUIRED)
 find_package(tf2_ros REQUIRED)
@@ -34,6 +35,7 @@ sfg_utils__add_library("${PROJECT_NAME}"
   AMENT_DEPENDENCIES
   message_filters
   pluginlib
+  sfg_pluginlib
   sfg_utils
   tf2_geometry_msgs
   tf2_ros
@@ -43,6 +45,7 @@ sfg_utils__add_library("${PROJECT_NAME}"
   message_filters
   pluginlib
   rerun_sdk
+  sfg_pluginlib
   tf2_geometry_msgs
   ADDITIONAL_INSTALL_TARGETS
   rerun_sdk

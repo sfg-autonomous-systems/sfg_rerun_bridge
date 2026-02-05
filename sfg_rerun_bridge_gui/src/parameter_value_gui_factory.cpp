@@ -2,6 +2,7 @@
 
 #include <regex>
 
+#include "sfg_pluginlib/plugin_loader.hpp"
 #include "sfg_utils/ros_utils.hpp"
 
 #define STRINGIFY(x) #x
@@ -14,22 +15,19 @@ namespace sfg_rerun_bridge_gui
         {rclcpp::ParameterType::PARAMETER_INTEGER, "sfg_rerun_bridge_gui_plugins::IntParameterValueGui"},
         {rclcpp::ParameterType::PARAMETER_STRING, "sfg_rerun_bridge_gui_plugins::StringParameterValueGui"},
     };
-    std::unique_ptr<pluginlib::ClassLoader<ParameterValueGuiBase>> ParameterValueGuiFactory::s_plugin_loader = nullptr;
-    std::mutex ParameterValueGuiFactory::s_mutex;
+
+    ParameterValueGuiFactory::ParameterValueGuiFactory()
+        : m_plugin_loader(sfg_pluginlib::PluginLoader<ParameterValueGuiBase>::get(
+              STRINGIFY(sfg_rerun_bridge_gui),
+              STRINGIFY(sfg_rerun_bridge_gui::ParameterValueGuiBase)))
+    {
+    }
 
     pluginlib::UniquePtr<ParameterValueGuiBase> ParameterValueGuiFactory::create(
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         const rclcpp::Parameter &parameter)
     {
-        if (!s_plugin_loader)
-        {
-            std::lock_guard lock(s_mutex);
-            s_plugin_loader = std::make_unique<pluginlib::ClassLoader<ParameterValueGuiBase>>(
-                STRINGIFY(sfg_rerun_bridge_gui),
-                STRINGIFY(sfg_rerun_bridge_gui::ParameterValueGuiBase));
-        }
-
         std::string plugin_name = "";
         auto parameter_descriptor = node->describe_parameter(parameter.get_name());
         auto additional_constraints = sfg_utils::ros_utils::parse_parameters(parameter_descriptor.additional_constraints);
@@ -79,13 +77,11 @@ namespace sfg_rerun_bridge_gui
 
         try
         {
-            std::lock_guard lock(s_mutex);
-            instance = s_plugin_loader->createUniqueInstance(plugin_name);
+            instance = m_plugin_loader->createUniqueInstance(plugin_name);
         }
         catch (const pluginlib::PluginlibException &exception)
         {
-            std::lock_guard lock(s_mutex);
-            instance = s_plugin_loader->createUniqueInstance("sfg_rerun_bridge_gui_plugins::UnsupportedParameterValueGui");
+            instance = m_plugin_loader->createUniqueInstance("sfg_rerun_bridge_gui_plugins::UnsupportedParameterValueGui");
         }
 
         // Extract any flags that were specified in the parameter description.

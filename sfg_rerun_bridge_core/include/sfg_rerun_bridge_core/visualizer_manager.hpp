@@ -40,11 +40,9 @@ namespace sfg_rerun_bridge_core
         void remove_observer(IVisualizerManagerObserver *observer);
 
     private:
-        static std::unique_ptr<pluginlib::ClassLoader<VisualizerPluginBase>> s_plugin_loader;
-        static std::mutex s_mutex;
-
         VisualizerPluginContext m_context;
         rclcpp::SubscriptionOptions m_subscription_options;
+        std::shared_ptr<pluginlib::ClassLoader<VisualizerPluginBase>> m_plugin_loader;
         std::unordered_map<std::string, std::unique_ptr<Visualizer>> m_visualizers;
         std::vector<IVisualizerManagerObserver *> m_observers;
         std::mutex m_mutex;
