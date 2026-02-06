@@ -10,6 +10,8 @@
 
 namespace sfg_rerun_bridge_gui
 {
+    static constexpr auto remove_button_text = "Remove";
+
     VisualizerGui::VisualizerGui(
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
@@ -24,20 +26,17 @@ namespace sfg_rerun_bridge_gui
 
     void VisualizerGui::render_internal()
     {
-        auto constexpr remove_button_text = "Remove";
-
         ImGui::AlignTextToFramePadding();
-        auto expand = ImGui::TreeNodeEx(m_identifier.c_str());
-        ImGui::SameLine();
-        ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - ImGui::CalcTextSize(remove_button_text).x - ImGui::GetStyle().FramePadding.x * 2);
 
-        if (ImGui::Button(remove_button_text))
+        if (ImGui::TreeNodeEx(m_identifier.c_str()))
         {
-            m_remove_callback();
-        }
+            ImGui::SameLine();
+            ImGui::SetCursorPosX(ImGui::GetCursorPosX() + ImGui::GetContentRegionAvail().x - ImGui::CalcTextSize(remove_button_text).x - 2 * ImGui::GetStyle().FramePadding.x);
 
-        if (expand)
-        {
+            if (ImGui::Button(remove_button_text))
+            {
+                m_remove_callback();
+            }
             m_visualizer_parameter_values_tree.render();
             ImGui::TreePop();
         }
