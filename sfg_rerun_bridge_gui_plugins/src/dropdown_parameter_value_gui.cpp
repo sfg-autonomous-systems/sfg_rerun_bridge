@@ -1,6 +1,6 @@
 #include "sfg_rerun_bridge_gui_plugins/dropdown_parameter_value_gui.hpp"
 
-#include <misc/cpp/imgui_stdlib.h>
+#include <imgui/misc/cpp/imgui_stdlib.h>
 
 #include "sfg_utils/cpp_utils.hpp"
 

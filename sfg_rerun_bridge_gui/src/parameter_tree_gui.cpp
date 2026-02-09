@@ -1,6 +1,6 @@
 #include "sfg_rerun_bridge_gui/parameter_tree_gui.hpp"
 
-#include <imgui.h>
+#include <imgui/imgui.h>
 
 #include "sfg_utils/cpp_utils.hpp"
 

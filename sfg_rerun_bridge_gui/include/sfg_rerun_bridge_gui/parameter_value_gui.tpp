@@ -1,6 +1,6 @@
 #include "sfg_rerun_bridge_gui/parameter_value_gui.hpp"
 
-#include <imgui.h>
+#include <imgui/imgui.h>
 
 #include "sfg_imgui_vendor/disabled_guard.hpp"
 

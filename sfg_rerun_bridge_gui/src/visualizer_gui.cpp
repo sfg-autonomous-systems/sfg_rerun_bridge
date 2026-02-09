@@ -5,8 +5,8 @@
 #include "sfg_rerun_bridge_core/constants.hpp"
 #include "sfg_utils/cpp_utils.hpp"
 
-#include <imgui.h>
-#include <misc/cpp/imgui_stdlib.h>
+#include <imgui/imgui.h>
+#include <imgui/misc/cpp/imgui_stdlib.h>
 
 namespace sfg_rerun_bridge_gui
 {

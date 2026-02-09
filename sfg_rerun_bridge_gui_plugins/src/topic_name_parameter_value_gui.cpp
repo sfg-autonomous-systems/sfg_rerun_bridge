@@ -1,6 +1,6 @@
 #include "sfg_rerun_bridge_gui_plugins/topic_name_parameter_value_gui.hpp"
 
-#include <misc/cpp/imgui_stdlib.h>
+#include <imgui/misc/cpp/imgui_stdlib.h>
 
 namespace sfg_rerun_bridge_gui_plugins
 {
