@@ -31,10 +31,10 @@ namespace sfg_rerun_bridge_core
     public:
         VisualizerPluginBase() = default;
         virtual ~VisualizerPluginBase() = default;
-        VisualizerPluginBase(const VisualizerPluginBase &) = default;
-        VisualizerPluginBase &operator=(const VisualizerPluginBase &) = default;
-        VisualizerPluginBase(VisualizerPluginBase &&) = default;
-        VisualizerPluginBase &operator=(VisualizerPluginBase &&) = default;
+        VisualizerPluginBase(const VisualizerPluginBase &) = delete;
+        VisualizerPluginBase &operator=(const VisualizerPluginBase &) = delete;
+        VisualizerPluginBase(VisualizerPluginBase &&) = delete;
+        VisualizerPluginBase &operator=(VisualizerPluginBase &&) = delete;
 
         virtual void clear() = 0;
 
