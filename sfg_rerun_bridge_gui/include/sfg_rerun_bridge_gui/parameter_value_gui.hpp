@@ -9,11 +9,11 @@ namespace sfg_rerun_bridge_gui
     {
     public:
         ParameterValueGui();
-        virtual ~ParameterValueGui() override;
         ParameterValueGui(const ParameterValueGui &) = delete;
         ParameterValueGui &operator=(const ParameterValueGui &) = delete;
         ParameterValueGui(ParameterValueGui &&) = delete;
         ParameterValueGui &operator=(ParameterValueGui &&) = delete;
+        virtual ~ParameterValueGui() override;
 
     protected:
         enum class RenderValueAction

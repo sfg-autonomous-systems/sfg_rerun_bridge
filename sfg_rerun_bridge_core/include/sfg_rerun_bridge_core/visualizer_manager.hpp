@@ -23,11 +23,11 @@ namespace sfg_rerun_bridge_core
             rerun::RecordingStream *recording_stream,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             tf2_ros::Buffer *tf_buffer);
-        ~VisualizerManager();
         VisualizerManager(const VisualizerManager &) = delete;
         VisualizerManager &operator=(const VisualizerManager &) = delete;
         VisualizerManager(VisualizerManager &&) = delete;
         VisualizerManager &operator=(VisualizerManager &&) = delete;
+        ~VisualizerManager();
 
         template <typename... Args>
         Visualizer *add(const std::string &plugin_name, const std::string &identifier, Args &&...args);

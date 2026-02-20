@@ -16,11 +16,11 @@ namespace sfg_rerun_bridge_gui
             rclcpp::Node *node,
             rclcpp::ParameterEventHandler *parameter_event_handler,
             sfg_rerun_bridge_core::VisualizerManager *visualizer_manager);
-        ~VisualizerManagerGui();
         VisualizerManagerGui(const VisualizerManagerGui &) = delete;
         VisualizerManagerGui &operator=(const VisualizerManagerGui &) = delete;
         VisualizerManagerGui(VisualizerManagerGui &&) = delete;
         VisualizerManagerGui &operator=(VisualizerManagerGui &&) = delete;
+        ~VisualizerManagerGui();
 
     protected:
         void render_internal() override;
