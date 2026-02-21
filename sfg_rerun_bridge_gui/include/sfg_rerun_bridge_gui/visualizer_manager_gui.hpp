@@ -4,8 +4,8 @@
 
 #include "sfg_rerun_bridge_core/visualizer_manager.hpp"
 #include "sfg_rerun_bridge_gui/parameter_tree_gui.hpp"
-#include "sfg_rerun_bridge_gui/visualizer_gui.hpp"
 #include "sfg_rerun_bridge_gui/tree_node.hpp"
+#include "sfg_rerun_bridge_gui/visualizer_gui.hpp"
 
 namespace sfg_rerun_bridge_gui
 {

@@ -1,8 +1,8 @@
 #include "sfg_rerun_bridge_gui/visualizer_gui.hpp"
 
-#include "sfg_rerun_bridge_gui/parameter_value_gui_factory.hpp"
-#include "sfg_rerun_bridge_core/parameter_utils.hpp"
 #include "sfg_rerun_bridge_core/constants.hpp"
+#include "sfg_rerun_bridge_core/parameter_utils.hpp"
+#include "sfg_rerun_bridge_gui/parameter_value_gui_factory.hpp"
 #include "sfg_utils/cpp_utils.hpp"
 
 #include <imgui/imgui.h>

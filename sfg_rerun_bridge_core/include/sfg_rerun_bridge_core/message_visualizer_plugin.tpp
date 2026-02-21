@@ -47,7 +47,9 @@ namespace sfg_rerun_bridge_core
     };
 
     template <typename Derived, typename... MsgTypes>
-    MessageVisualizerPlugin<Derived, MsgTypes...>::MessageVisualizerPlugin() : m_qos{((void)sizeof(MsgTypes), rclcpp::SystemDefaultsQoS{})...} {}
+    MessageVisualizerPlugin<Derived, MsgTypes...>::MessageVisualizerPlugin() : m_qos{((void)sizeof(MsgTypes), rclcpp::SystemDefaultsQoS{})...}
+    {
+    }
 
     template <typename Derived, typename... MsgTypes>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_internal()

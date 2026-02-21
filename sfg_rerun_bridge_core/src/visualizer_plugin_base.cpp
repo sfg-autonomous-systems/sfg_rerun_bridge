@@ -6,7 +6,9 @@
 
 namespace sfg_rerun_bridge_core
 {
-    void VisualizerPluginBase::initialize() {}
+    void VisualizerPluginBase::initialize()
+    {
+    }
 
     std::string VisualizerPluginBase::get_entity_base_path()
     {
