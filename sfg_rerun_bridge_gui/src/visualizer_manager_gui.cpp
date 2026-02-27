@@ -15,8 +15,7 @@ namespace sfg_rerun_bridge_gui
         rclcpp::Node *node,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         sfg_rerun_bridge_core::VisualizerManager *visualizer_manager)
-        : GuiElement(),
-          m_node(node),
+        : m_node(node),
           m_parameter_event_handler(parameter_event_handler),
           m_visualizer_manager(visualizer_manager),
           m_visualizer_manager_parameter_values_tree(node, parameter_event_handler, sfg_rerun_bridge_core::constants::visualizer_manager_parameters_namespace)
