@@ -52,8 +52,7 @@ namespace sfg_rerun_bridge
                 {
                     return std::make_unique<sfg_rerun_bridge_gui::VisualizerManagerGui>(this, &m_parameter_event_handler, &m_visualizer_manager);
                 },
-                ImVec2(800, 600),
-                ImVec4(0.0f, 0.0f, 0.0f, 1.0f));
+                sfg_imgui_vendor::MainWindow::Flags::Resizable);
         }
 
         using namespace sfg_utils::fqn;
