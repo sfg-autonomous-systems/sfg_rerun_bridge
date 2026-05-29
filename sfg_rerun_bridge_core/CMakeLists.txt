@@ -32,15 +32,14 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "src/visualizer_manager.cpp"
   "src/visualizer_plugin_base.cpp"
   "src/visualizer.cpp"
-  AMENT_DEPENDENCIES
-  message_filters
-  pluginlib
-  sfg_pluginlib
-  sfg_utils
-  tf2_geometry_msgs
-  tf2_ros
-  SYSTEM_DEPENDENCIES
+  DEPENDENCIES
+  message_filters::message_filters
+  pluginlib::pluginlib
   rerun_sdk
+  sfg_pluginlib::sfg_pluginlib
+  sfg_utils::sfg_utils
+  ${tf2_geometry_msgs_TARGETS}
+  tf2_ros::tf2_ros
   EXPORT_DEPENDENCIES
   message_filters
   pluginlib

@@ -28,10 +28,10 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "src/string_parameter_value_gui.cpp"
   "src/topic_name_parameter_value_gui.cpp"
   "src/unsupported_parameter_value_gui.cpp"
-  AMENT_DEPENDENCIES
-  rclcpp
-  sfg_rerun_bridge_gui
-  sfg_utils
+  DEPENDENCIES
+  rclcpp::rclcpp
+  sfg_rerun_bridge_gui::sfg_rerun_bridge_gui
+  sfg_utils::sfg_utils
 )
 pluginlib_export_plugin_description_file("sfg_rerun_bridge_gui" "plugins.xml")
 

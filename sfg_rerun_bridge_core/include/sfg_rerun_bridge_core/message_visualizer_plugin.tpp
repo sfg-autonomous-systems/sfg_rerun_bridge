@@ -1,6 +1,6 @@
 #include "sfg_rerun_bridge_core/message_visualizer_plugin.hpp"
 
-#include <message_filters/synchronizer.h>
+#include <message_filters/synchronizer.hpp>
 #include <regex>
 
 #include "sfg_rerun_bridge_core/constants.hpp"

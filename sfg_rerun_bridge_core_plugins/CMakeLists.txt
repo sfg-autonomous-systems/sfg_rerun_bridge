@@ -33,21 +33,17 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "src/robot_description_visualizer.cpp"
   "src/spatial_camera_visualizer.cpp"
   "src/tf_tree_visualizer.cpp"
-  AMENT_DEPENDENCIES
-  ament_index_cpp
-  assimp
-  cv_bridge
-  Eigen3
-  rclcpp
-  sensor_msgs
-  sfg_rerun_bridge_core
-  sfg_utils
-  std_msgs
-  urdf
-  SYSTEM_DEPENDENCIES
-  assimp
-  EXPORT_DEPENDENCIES
-  assimp
+  DEPENDENCIES
+  ament_index_cpp::ament_index_cpp
+  assimp::assimp
+  cv_bridge::cv_bridge
+  Eigen3::Eigen
+  rclcpp::rclcpp
+  ${sensor_msgs_TARGETS}
+  sfg_rerun_bridge_core::sfg_rerun_bridge_core
+  sfg_utils::sfg_utils
+  ${std_msgs_TARGETS}
+  urdf::urdf
 )
 pluginlib_export_plugin_description_file("sfg_rerun_bridge_core" "plugins.xml")
 

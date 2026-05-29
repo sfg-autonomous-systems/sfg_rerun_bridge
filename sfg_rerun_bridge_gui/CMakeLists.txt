@@ -27,16 +27,13 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "src/parameter_value_gui_factory.cpp"
   "src/visualizer_gui.cpp"
   "src/visualizer_manager_gui.cpp"
-  AMENT_DEPENDENCIES
-  pluginlib
-  rclcpp
-  sfg_imgui_vendor
-  sfg_rerun_bridge_core
-  sfg_utils
-  SYSTEM_DEPENDENCIES
-  PUBLIC
+  DEPENDENCIES
+  pluginlib::pluginlib
+  rclcpp::rclcpp
+  sfg_imgui_vendor::sfg_imgui_vendor
+  sfg_rerun_bridge_core::sfg_rerun_bridge_core
+  sfg_utils::sfg_utils
   magic_enum::magic_enum
-  PRIVATE
   EXPORT_DEPENDENCIES
   magic_enum
   sfg_imgui_vendor

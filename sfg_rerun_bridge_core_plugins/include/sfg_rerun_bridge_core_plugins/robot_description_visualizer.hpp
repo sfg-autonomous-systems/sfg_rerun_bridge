@@ -2,7 +2,7 @@
 
 #include <assimp/scene.h>
 #include <std_msgs/msg/string.hpp>
-#include <urdf/model.h>
+#include <urdf/model.hpp>
 
 #include "sfg_rerun_bridge_core/message_visualizer_plugin.hpp"
 #include "sfg_rerun_bridge_core/visualizer_plugin_parameter.hpp"

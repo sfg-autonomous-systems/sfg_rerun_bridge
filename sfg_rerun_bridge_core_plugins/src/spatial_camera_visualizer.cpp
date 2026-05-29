@@ -1,6 +1,6 @@
 #include "sfg_rerun_bridge_core_plugins/spatial_camera_visualizer.hpp"
 
-#include <cv_bridge/cv_bridge.h>
+#include <cv_bridge/cv_bridge.hpp>
 #include <eigen3/Eigen/Core>
 #include <opencv2/core/eigen.hpp>
 

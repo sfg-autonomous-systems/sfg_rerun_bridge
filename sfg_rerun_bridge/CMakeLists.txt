@@ -26,12 +26,12 @@ sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
   SOURCES
   "src/rerun_bridge_component.cpp"
   "src/rerun_bridge.cpp"
-  AMENT_DEPENDENCIES
-  rclcpp
-  rclcpp_components
-  sfg_rerun_bridge_gui
-  sfg_rerun_bridge_msgs
-  sfg_utils
+  DEPENDENCIES
+  rclcpp::rclcpp
+  rclcpp_components::component
+  sfg_rerun_bridge_gui::sfg_rerun_bridge_gui
+  ${sfg_rerun_bridge_msgs_TARGETS}
+  sfg_utils::sfg_utils
 )
 
 if(BUILD_TESTING)
