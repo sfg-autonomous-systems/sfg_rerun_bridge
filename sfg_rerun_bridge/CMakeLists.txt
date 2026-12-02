@@ -30,7 +30,7 @@ sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
   rclcpp::rclcpp
   rclcpp_components::component
   sfg_rerun_bridge_gui::sfg_rerun_bridge_gui
-  ${sfg_rerun_bridge_msgs_TARGETS}
+  sfg_rerun_bridge_msgs::sfg_rerun_bridge_msgs
   sfg_utils::sfg_utils
 )
 

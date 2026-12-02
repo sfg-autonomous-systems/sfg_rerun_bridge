@@ -39,10 +39,10 @@ sfg_utils__add_library("${PROJECT_NAME}"
   cv_bridge::cv_bridge
   Eigen3::Eigen
   rclcpp::rclcpp
-  ${sensor_msgs_TARGETS}
+  sensor_msgs::sensor_msgs
   sfg_rerun_bridge_core::sfg_rerun_bridge_core
   sfg_utils::sfg_utils
-  ${std_msgs_TARGETS}
+  std_msgs::std_msgs
   urdf::urdf
 )
 pluginlib_export_plugin_description_file("sfg_rerun_bridge_core" "plugins.xml")
