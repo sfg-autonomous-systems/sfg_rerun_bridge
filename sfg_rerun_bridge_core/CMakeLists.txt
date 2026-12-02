@@ -40,7 +40,7 @@ sfg_utils__add_library("${PROJECT_NAME}"
   rerun_sdk
   sfg_pluginlib::sfg_pluginlib
   sfg_utils::sfg_utils
-  ${tf2_geometry_msgs_TARGETS}
+  tf2_geometry_msgs::tf2_geometry_msgs
   tf2_ros::tf2_ros
   EXPORT_DEPENDENCIES
   message_filters
