@@ -1,6 +1,9 @@
 #pragma once
 
 #include <cctype>
+#if __has_include(<magic_enum/magic_enum_bitwise.hpp>)
+#include <magic_enum/magic_enum_bitwise.hpp>
+#endif
 #include <magic_enum/magic_enum_flags.hpp>
 
 namespace sfg_rerun_bridge_gui
