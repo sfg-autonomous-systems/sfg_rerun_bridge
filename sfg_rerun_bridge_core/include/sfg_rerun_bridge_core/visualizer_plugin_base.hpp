@@ -1,5 +1,12 @@
 #pragma once
 
+#include <chrono>
+#include <cstdint>
+#include <functional>
+#include <mutex>
+#include <string>
+#include <unordered_map>
+
 #include "sfg_rerun_bridge_core/visualizer_plugin_context.hpp"
 
 namespace sfg_rerun_bridge_core

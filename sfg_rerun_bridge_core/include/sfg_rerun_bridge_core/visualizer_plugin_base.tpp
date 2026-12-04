@@ -1,5 +1,7 @@
 #include "sfg_rerun_bridge_core/visualizer_plugin_base.hpp"
 
+#include <utility>
+
 #include "sfg_rerun_bridge_core/parameter_utils.hpp"
 
 namespace sfg_rerun_bridge_core
