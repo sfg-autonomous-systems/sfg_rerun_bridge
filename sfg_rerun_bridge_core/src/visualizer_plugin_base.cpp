@@ -52,14 +52,19 @@ namespace sfg_rerun_bridge_core
                 transform.rotation.z));
     }
 
+    void VisualizerPluginBase::log_timestamp(std::chrono::nanoseconds timestamp) const
+    {
+        m_context.m_recording_stream->set_time_timestamp("ros_time", std::chrono::time_point<std::chrono::nanoseconds>(timestamp));
+    }
+
     void VisualizerPluginBase::log_timestamp(std::int32_t seconds, std::uint32_t nanosecs) const
     {
-        m_context.m_recording_stream->set_time_timestamp("ros_time", std::chrono::time_point<std::chrono::nanoseconds>(std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanosecs)));
+        log_timestamp(std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanosecs));
     }
 
     void VisualizerPluginBase::log_timestamp() const
     {
-        log_timestamp(m_context.m_node->now().seconds(), m_context.m_node->now().nanoseconds());
+        log_timestamp(std::chrono::nanoseconds(m_context.m_node->now().nanoseconds()));
     }
 
     VisualizerPluginBase::PluginInitializationGuard::PluginInitializationGuard(bool &flag) : m_flag(flag)
