@@ -2,6 +2,9 @@
 
 #include <rcl_yaml_param_parser/parser.h>
 #include <regex>
+#include <stdexcept>
+#include <string>
+#include <vector>
 
 #include "sfg_rerun_bridge_core/constants.hpp"
 #include "sfg_rerun_bridge_msgs/msg/visualizer_info.hpp"
@@ -31,11 +34,55 @@ namespace sfg_rerun_bridge
             rcl_interfaces::msg::ParameterDescriptor()
                 .set__description("The listening port used by the Rerun viewer."));
 
+        auto connect = declare_parameter<std::string>(
+            "connect",
+            "",
+            rcl_interfaces::msg::ParameterDescriptor()
+                .set__description("gRPC URL of a running Rerun viewer to stream to, e.g. 'rerun+http://127.0.0.1:9876/proxy'. Disabled if empty."));
+
+        auto save = declare_parameter<std::string>(
+            "save",
+            "",
+            rcl_interfaces::msg::ParameterDescriptor()
+                .set__description("Path of an .rrd file to stream to. Disabled if empty."));
+
+        // The sinks only hold string views, so the strings they refer to must outlive set_sinks().
+        std::string viewer_url;
+        std::vector<rerun::LogSink> sinks;
+
         if (viewer)
         {
             rerun::SpawnOptions spawn_options;
             spawn_options.port = port > 0 ? port : spawn_options.port;
-            m_recording_stream.spawn(spawn_options).exit_on_failure();
+            rerun::spawn(spawn_options).throw_on_failure();
+            viewer_url = "rerun+http://127.0.0.1:" + std::to_string(spawn_options.port) + "/proxy";
+            sinks.push_back(rerun::GrpcSink{viewer_url});
+        }
+
+        if (!connect.empty())
+        {
+            sinks.push_back(rerun::GrpcSink{connect});
+        }
+
+        if (!save.empty())
+        {
+            sinks.push_back(rerun::FileSink{save});
+        }
+
+        switch (sinks.size())
+        {
+        case 0:
+            // Without a sink the recording stream buffers indefinitely, so at least one is required.
+            throw std::runtime_error("No Rerun sink configured. Enable 'viewer' or set 'connect' and/or 'save'.");
+        case 1:
+            m_recording_stream.set_sinks(sinks[0]).throw_on_failure();
+            break;
+        case 2:
+            m_recording_stream.set_sinks(sinks[0], sinks[1]).throw_on_failure();
+            break;
+        default:
+            m_recording_stream.set_sinks(sinks[0], sinks[1], sinks[2]).throw_on_failure();
+            break;
         }
 
         auto gui = declare_parameter(
