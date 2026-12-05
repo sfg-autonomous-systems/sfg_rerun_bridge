@@ -113,7 +113,8 @@ namespace sfg_rerun_bridge_core
                 m_entity_base_path = entity_base_path;
             }
 
-            // Sadly we cannot make this parameter read-only because ROS2 Humble doesn't support undeclaring read-only parameters.
+            // We cannot make this parameter read-only because rclcpp does not allow undeclaring
+            // read-only parameters, and we need to undeclare all plugin parameters in cleanup().
             m_plugin_name = declare_parameter(
                                 constants::plugin_name_parameter_suffix,
                                 m_plugin_name,
