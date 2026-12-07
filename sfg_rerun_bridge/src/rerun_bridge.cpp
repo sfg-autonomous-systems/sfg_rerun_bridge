@@ -1,12 +1,10 @@
 #include "sfg_rerun_bridge/rerun_bridge.hpp"
 
-#include <rcl_yaml_param_parser/parser.h>
 #include <regex>
 #include <stdexcept>
 #include <string>
 #include <vector>
 
-#include "sfg_rerun_bridge_core/constants.hpp"
 #include "sfg_rerun_bridge_msgs/msg/visualizer_info.hpp"
 #include "sfg_utils/cpp_utils.hpp"
 #include "sfg_utils/fqn/ros_fqn_builder.hpp"
@@ -71,18 +69,18 @@ namespace sfg_rerun_bridge
 
         switch (sinks.size())
         {
-        case 0:
-            // Without a sink the recording stream buffers indefinitely, so at least one is required.
-            throw std::runtime_error("No Rerun sink configured. Enable 'viewer' or set 'connect' and/or 'save'.");
-        case 1:
-            m_recording_stream.set_sinks(sinks[0]).throw_on_failure();
-            break;
-        case 2:
-            m_recording_stream.set_sinks(sinks[0], sinks[1]).throw_on_failure();
-            break;
-        default:
-            m_recording_stream.set_sinks(sinks[0], sinks[1], sinks[2]).throw_on_failure();
-            break;
+            case 0:
+                // Without a sink the recording stream buffers indefinitely, so at least one is required.
+                throw std::runtime_error("No Rerun sink configured. Enable 'viewer' or set 'connect' and/or 'save'.");
+            case 1:
+                m_recording_stream.set_sinks(sinks[0]).throw_on_failure();
+                break;
+            case 2:
+                m_recording_stream.set_sinks(sinks[0], sinks[1]).throw_on_failure();
+                break;
+            default:
+                m_recording_stream.set_sinks(sinks[0], sinks[1], sinks[2]).throw_on_failure();
+                break;
         }
 
         auto gui = declare_parameter(
