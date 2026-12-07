@@ -91,6 +91,7 @@ namespace sfg_rerun_bridge_core
         m_plugin_name = plugin_name;
         m_identifier = identifier;
         m_context = context;
+        m_subscription_options.callback_group = m_context.m_node->create_callback_group(rclcpp::CallbackGroupType::MutuallyExclusive);
         m_parameter_event_callback_handle = m_context.m_parameter_event_handler->add_parameter_event_callback(std::bind(&VisualizerPluginBase::parameter_event_callback, this, std::placeholders::_1));
         m_initial_parameters = initial_parameters;
 
@@ -139,8 +140,20 @@ namespace sfg_rerun_bridge_core
 
     void VisualizerPluginBase::cleanup()
     {
-        clear();
+        // Remove the parameter callbacks first, so they cannot create new subscriptions or timers
+        // during teardown. This waits for a running parameter callback to finish, because the
+        // ParameterEventHandler holds its mutex while it invokes callbacks.
         m_context.m_parameter_event_handler->remove_parameter_event_callback(m_parameter_event_callback_handle);
+
+        {
+            // Taking the guard waits for a running subscription/timer callback to finish. Once
+            // m_alive is false, callbacks that are still queued in the executor return without
+            // touching this plugin, so it is safe to destroy it afterwards.
+            std::lock_guard lock(m_callback_guard->m_mutex);
+            m_callback_guard->m_alive = false;
+            clear();
+        }
+
         std::lock_guard lock(m_base_mutex);
 
         for (const auto &[name, _] : m_declared_parameters)

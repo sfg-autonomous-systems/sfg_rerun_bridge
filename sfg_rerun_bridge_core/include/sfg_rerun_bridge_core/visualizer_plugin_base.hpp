@@ -3,6 +3,7 @@
 #include <chrono>
 #include <cstdint>
 #include <functional>
+#include <memory>
 #include <mutex>
 #include <string>
 #include <unordered_map>
@@ -72,6 +73,20 @@ namespace sfg_rerun_bridge_core
             bool &m_flag;
         };
 
+        // Shared between the plugin and every subscription/timer callback it creates. The callbacks
+        // hold a shared_ptr to it, so it outlives the plugin. A callback that runs after the plugin
+        // was torn down finds 'm_alive == false' and returns without touching the plugin.
+        struct CallbackGuard
+        {
+            std::mutex m_mutex;
+            bool m_alive = true;
+        };
+
+        // Wraps a subscription or timer callback so that it runs under the callback guard. Args is
+        // the exact signature of the callback, because rclcpp cannot deduce it from a generic lambda.
+        template <typename... Args, typename Function>
+        auto make_guarded_callback(Function &&function) const;
+
         void initialize_internal(
             const std::string &plugin_name,
             const std::string &identifier,
@@ -100,6 +115,11 @@ namespace sfg_rerun_bridge_core
         std::unordered_map<std::string, std::function<void(const rclcpp::Parameter &)>> m_declared_parameters;
         std::mutex m_base_mutex;
         bool m_initializing;
+
+        // Each plugin instance has its own mutually exclusive callback group, so callbacks of one
+        // instance run one at a time, while different instances still run in parallel.
+        rclcpp::SubscriptionOptions m_subscription_options;
+        std::shared_ptr<CallbackGuard> m_callback_guard = std::make_shared<CallbackGuard>();
     };
 }
 

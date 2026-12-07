@@ -18,6 +18,21 @@ namespace sfg_rerun_bridge_core
         m_context.m_recording_stream->log_static(std::forward<Args>(args)...);
     }
 
+    template <typename... Args, typename Function>
+    auto VisualizerPluginBase::make_guarded_callback(Function &&function) const
+    {
+        return [guard = m_callback_guard, function = std::forward<Function>(function)](Args... args)
+        {
+            std::lock_guard lock(guard->m_mutex);
+
+            if (!guard->m_alive)
+            {
+                return;
+            }
+            function(std::forward<Args>(args)...);
+        };
+    }
+
     template <typename DefaultValueType>
     rclcpp::Parameter VisualizerPluginBase::declare_parameter(
         const std::string &name,

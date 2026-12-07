@@ -50,11 +50,12 @@ namespace sfg_rerun_bridge_core
 
         m_timer = m_context.m_node->create_wall_timer(
             std::chrono::duration<double>(1.0 / m_frequency),
-            [this]()
-            {
-                invoke_callback();
-            },
-            m_context.m_subscription_options->callback_group);
+            make_guarded_callback<>(
+                [this]()
+                {
+                    invoke_callback();
+                }),
+            m_subscription_options.callback_group);
     }
 
     template <typename Derived>

@@ -139,38 +139,32 @@ namespace sfg_rerun_bridge_core
     template <size_t... Indices>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_subscribers(std::index_sequence<Indices...>)
     {
-        (initialize_subscriber<Indices>(), ...);
-
         if constexpr (!s_is_single_message)
         {
-            m_storage.m_synchronizer = std::apply(
-                [&](auto &...subscribers)
+            constexpr auto placeholders = std::make_tuple(
+                std::placeholders::_1, std::placeholders::_2, std::placeholders::_3,
+                std::placeholders::_4, std::placeholders::_5, std::placeholders::_6,
+                std::placeholders::_7, std::placeholders::_8, std::placeholders::_9);
+
+            auto synchronizer = std::make_unique<Synchronizer<>>(
+                Derived::create_sync_policy(m_context.m_node->get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()));
+            // The synchronizer invokes this from within a subscription callback, which already holds the callback guard.
+            synchronizer->registerCallback(std::bind(
+                [this](const typename MsgTypes::ConstSharedPtr &...msgs)
                 {
-                    constexpr auto placeholders = std::make_tuple(
-                        std::placeholders::_1, std::placeholders::_2, std::placeholders::_3,
-                        std::placeholders::_4, std::placeholders::_5, std::placeholders::_6,
-                        std::placeholders::_7, std::placeholders::_8, std::placeholders::_9);
-
-                    using Synchronizer = message_filters::Synchronizer<decltype(Derived::create_sync_policy(0))>;
-                    auto synchronizer = std::make_unique<Synchronizer>(
-                        Derived::create_sync_policy(m_context.m_node->get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()),
-                        subscribers...);
-                    synchronizer->registerCallback(std::bind(
-                        [this](const typename MsgTypes::ConstSharedPtr &...msgs)
-                        {
-                            invoke_callback(std::forward<decltype(msgs)>(msgs)...);
-                        },
-                        std::get<Indices>(placeholders)...));
-
-                    return typename MultiSubscriberStorage::TypeErasedUniquePtr(
-                        synchronizer.release(),
-                        [](void *ptr)
-                        {
-                            delete static_cast<Synchronizer *>(ptr);
-                        });
+                    invoke_callback(std::forward<decltype(msgs)>(msgs)...);
                 },
-                m_storage.m_subscribers);
+                std::get<Indices>(placeholders)...));
+
+            m_storage.m_synchronizer = typename MultiSubscriberStorage::TypeErasedUniquePtr(
+                synchronizer.release(),
+                [](void *ptr)
+                {
+                    delete static_cast<Synchronizer<> *>(ptr);
+                });
         }
+
+        (initialize_subscriber<Indices>(), ...);
     }
 
     template <typename Derived, typename... MsgTypes>
@@ -188,21 +182,24 @@ namespace sfg_rerun_bridge_core
 
         try
         {
-            if constexpr (s_is_single_message)
-            {
-                std::get<Index>(m_storage.m_subscribers) = m_context.m_node->template create_subscription<typename SingleSubscriberStorage::MsgType>(
-                    topic_name,
-                    qos,
-                    [this](const typename SingleSubscriberStorage::MsgType::ConstSharedPtr &msg)
+            using MsgType = std::tuple_element_t<Index, MsgTypesTuple>;
+
+            std::get<Index>(m_storage.m_subscribers) = m_context.m_node->template create_subscription<MsgType>(
+                topic_name,
+                qos,
+                make_guarded_callback<const typename MsgType::ConstSharedPtr &>(
+                    [this](const typename MsgType::ConstSharedPtr &msg)
                     {
-                        invoke_callback(std::forward<decltype(msg)>(msg));
-                    },
-                    *m_context.m_subscription_options);
-            }
-            else
-            {
-                std::get<Index>(m_storage.m_subscribers).subscribe(m_context.m_node, topic_name, qos.get_rmw_qos_profile(), *m_context.m_subscription_options);
-            }
+                        if constexpr (s_is_single_message)
+                        {
+                            invoke_callback(msg);
+                        }
+                        else
+                        {
+                            static_cast<Synchronizer<> *>(m_storage.m_synchronizer.get())->template add<Index>(msg);
+                        }
+                    }),
+                m_subscription_options);
         }
         catch (const std::exception &exception)
         {
