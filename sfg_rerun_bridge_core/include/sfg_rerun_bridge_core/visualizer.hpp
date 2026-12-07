@@ -21,8 +21,6 @@ namespace sfg_rerun_bridge_core
         Visualizer(Visualizer &&) = delete;
         Visualizer &operator=(Visualizer &&) = delete;
 
-        void clear();
-
     private:
         template <typename... Args>
         Visualizer(pluginlib::UniquePtr<VisualizerPluginBase> implementation, Args &&...args);
