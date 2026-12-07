@@ -10,9 +10,4 @@ namespace sfg_rerun_bridge_core
     {
         m_implementation->cleanup();
     }
-
-    void Visualizer::clear()
-    {
-        m_implementation->clear();
-    }
 }
