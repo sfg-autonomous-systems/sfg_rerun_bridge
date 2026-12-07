@@ -25,7 +25,7 @@ namespace sfg_rerun_bridge_core
         {
             std::lock_guard lock(guard->m_mutex);
 
-            if (!guard->m_alive)
+            if (guard->m_destroyed)
             {
                 return;
             }
