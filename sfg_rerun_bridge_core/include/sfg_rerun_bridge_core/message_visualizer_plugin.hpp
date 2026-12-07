@@ -1,6 +1,5 @@
 #pragma once
 
-#include <message_filters/subscriber.hpp>
 #include <message_filters/sync_policies/approximate_time.hpp>
 #include <message_filters/synchronizer.hpp>
 #include <rclcpp/rclcpp.hpp>
@@ -28,6 +27,10 @@ namespace sfg_rerun_bridge_core
 
     private:
         using MsgTypesTuple = typename std::tuple<MsgTypes...>;
+        // An alias template, so that it is only evaluated where it is used: 'Derived' is still
+        // incomplete when this class is instantiated, and single message plugins have no create_sync_policy().
+        template <typename DeferredDerived = Derived>
+        using Synchronizer = message_filters::Synchronizer<decltype(DeferredDerived::create_sync_policy(0))>;
 
         struct SingleSubscriberStorage
         {
@@ -35,10 +38,13 @@ namespace sfg_rerun_bridge_core
             std::tuple<typename rclcpp::Subscription<MsgType>::SharedPtr> m_subscribers;
         };
 
+        // We use plain rclcpp subscriptions that feed the synchronizer instead of
+        // message_filters::Subscriber, because message_filters::Subscriber internally
+        // captures a raw 'this' in its subscription callback, which we cannot guard.
         struct MultiSubscriberStorage
         {
             using TypeErasedUniquePtr = std::unique_ptr<void, std::function<void(void *)>>;
-            std::tuple<message_filters::Subscriber<MsgTypes>...> m_subscribers;
+            std::tuple<typename rclcpp::Subscription<MsgTypes>::SharedPtr...> m_subscribers;
             TypeErasedUniquePtr m_synchronizer;
         };
 

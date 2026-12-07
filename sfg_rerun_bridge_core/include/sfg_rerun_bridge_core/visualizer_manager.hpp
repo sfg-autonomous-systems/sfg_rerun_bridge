@@ -41,7 +41,6 @@ namespace sfg_rerun_bridge_core
 
     private:
         VisualizerPluginContext m_context;
-        rclcpp::SubscriptionOptions m_subscription_options;
         std::shared_ptr<pluginlib::ClassLoader<VisualizerPluginBase>> m_plugin_loader;
         std::unordered_map<std::string, std::unique_ptr<Visualizer>> m_visualizers;
         std::vector<IVisualizerManagerObserver *> m_observers;

@@ -12,7 +12,7 @@ namespace sfg_rerun_bridge_core
         rerun::RecordingStream *recording_stream,
         rclcpp::ParameterEventHandler *parameter_event_handler,
         tf2_ros::Buffer *tf_buffer)
-        : m_context{recording_stream, node, parameter_event_handler, tf_buffer, nullptr},
+        : m_context{recording_stream, node, parameter_event_handler, tf_buffer},
           m_plugin_loader(sfg_pluginlib::PluginLoader<VisualizerPluginBase>::get(STRINGIFY(sfg_rerun_bridge_core), STRINGIFY(sfg_rerun_bridge_core::VisualizerPluginBase)))
     {
         // Declare and retrieve ROS parameters.
@@ -42,10 +42,6 @@ namespace sfg_rerun_bridge_core
                 .set__integer_range({rcl_interfaces::msg::IntegerRange()
                                          .set__from_value(1)
                                          .set__to_value(20)}));
-
-        m_subscription_options = rclcpp::SubscriptionOptions();
-        m_subscription_options.callback_group = m_context.m_node->create_callback_group(rclcpp::CallbackGroupType::Reentrant);
-        m_context.m_subscription_options = &m_subscription_options;
     }
 
     VisualizerManager::~VisualizerManager()
