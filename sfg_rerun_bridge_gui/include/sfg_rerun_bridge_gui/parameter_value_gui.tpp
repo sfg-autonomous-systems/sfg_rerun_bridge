@@ -109,11 +109,10 @@ namespace sfg_rerun_bridge_gui
     template <typename ValueType>
     void ParameterValueGui<ValueType>::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
-        m_parameter = parameter;
-
         try
         {
             std::lock_guard lock(m_mutex);
+            m_parameter = parameter;
             m_display_value = m_parameter.get_value<ValueType>();
         }
         catch (const std::exception &exception)
