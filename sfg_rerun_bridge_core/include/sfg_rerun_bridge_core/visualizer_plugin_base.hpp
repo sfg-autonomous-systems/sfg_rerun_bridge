@@ -75,11 +75,11 @@ namespace sfg_rerun_bridge_core
 
         // Shared between the plugin and every subscription/timer callback it creates. The callbacks
         // hold a shared_ptr to it, so it outlives the plugin. A callback that runs after the plugin
-        // was torn down finds 'm_alive == false' and returns without touching the plugin.
+        // was torn down finds 'm_destroyed' set and returns without touching the plugin.
         struct CallbackGuard
         {
             std::mutex m_mutex;
-            bool m_alive = true;
+            bool m_destroyed = false;
         };
 
         // Wraps a subscription or timer callback so that it runs under the callback guard. Args is

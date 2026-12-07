@@ -147,10 +147,10 @@ namespace sfg_rerun_bridge_core
 
         {
             // Taking the guard waits for a running subscription/timer callback to finish. Once
-            // m_alive is false, callbacks that are still queued in the executor return without
+            // m_destroyed is true, callbacks that are still queued in the executor return without
             // touching this plugin, so it is safe to destroy it afterwards.
             std::lock_guard lock(m_callback_guard->m_mutex);
-            m_callback_guard->m_alive = false;
+            m_callback_guard->m_destroyed = true;
             clear();
         }
 
