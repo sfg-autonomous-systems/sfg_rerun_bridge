@@ -70,6 +70,13 @@ namespace sfg_rerun_bridge_core
             }
         }
 
+        // The synchronizer must exist before the parameters are declared. As soon as a topic parameter
+        // is declared, its change callback can create a subscription whose callback may use the synchronizer.
+        if constexpr (!s_is_single_message)
+        {
+            initialize_synchronizer(std::index_sequence_for<MsgTypes...>{});
+        }
+
         // Declare and retrieve ROS parameters.
         declare_parameters(std::index_sequence_for<MsgTypes...>{});
         initialize_subscribers(std::index_sequence_for<MsgTypes...>{});
@@ -137,33 +144,37 @@ namespace sfg_rerun_bridge_core
     // the synchronizer's callback to our class method for a variable number of topics.
     template <typename Derived, typename... MsgTypes>
     template <size_t... Indices>
+    void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_synchronizer(std::index_sequence<Indices...>)
+    {
+        static_assert(!s_is_single_message, "Only multi-message plugins use a synchronizer.");
+
+        constexpr auto placeholders = std::make_tuple(
+            std::placeholders::_1, std::placeholders::_2, std::placeholders::_3,
+            std::placeholders::_4, std::placeholders::_5, std::placeholders::_6,
+            std::placeholders::_7, std::placeholders::_8, std::placeholders::_9);
+
+        auto synchronizer = std::make_unique<Synchronizer<>>(
+            Derived::create_sync_policy(m_context.m_node->get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()));
+        // The synchronizer invokes this from within a subscription callback, which already holds the callback guard.
+        synchronizer->registerCallback(std::bind(
+            [this](const typename MsgTypes::ConstSharedPtr &...msgs)
+            {
+                invoke_callback(std::forward<decltype(msgs)>(msgs)...);
+            },
+            std::get<Indices>(placeholders)...));
+
+        m_storage.m_synchronizer = typename MultiSubscriberStorage::TypeErasedUniquePtr(
+            synchronizer.release(),
+            [](void *ptr)
+            {
+                delete static_cast<Synchronizer<> *>(ptr);
+            });
+    }
+
+    template <typename Derived, typename... MsgTypes>
+    template <size_t... Indices>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_subscribers(std::index_sequence<Indices...>)
     {
-        if constexpr (!s_is_single_message)
-        {
-            constexpr auto placeholders = std::make_tuple(
-                std::placeholders::_1, std::placeholders::_2, std::placeholders::_3,
-                std::placeholders::_4, std::placeholders::_5, std::placeholders::_6,
-                std::placeholders::_7, std::placeholders::_8, std::placeholders::_9);
-
-            auto synchronizer = std::make_unique<Synchronizer<>>(
-                Derived::create_sync_policy(m_context.m_node->get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()));
-            // The synchronizer invokes this from within a subscription callback, which already holds the callback guard.
-            synchronizer->registerCallback(std::bind(
-                [this](const typename MsgTypes::ConstSharedPtr &...msgs)
-                {
-                    invoke_callback(std::forward<decltype(msgs)>(msgs)...);
-                },
-                std::get<Indices>(placeholders)...));
-
-            m_storage.m_synchronizer = typename MultiSubscriberStorage::TypeErasedUniquePtr(
-                synchronizer.release(),
-                [](void *ptr)
-                {
-                    delete static_cast<Synchronizer<> *>(ptr);
-                });
-        }
-
         (initialize_subscriber<Indices>(), ...);
     }
 

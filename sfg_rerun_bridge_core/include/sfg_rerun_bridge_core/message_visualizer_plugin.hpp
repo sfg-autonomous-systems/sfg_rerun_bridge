@@ -60,6 +60,9 @@ namespace sfg_rerun_bridge_core
         void declare_parameters(std::index_sequence<Indices...>);
 
         template <size_t... Indices>
+        void initialize_synchronizer(std::index_sequence<Indices...>);
+
+        template <size_t... Indices>
         void initialize_subscribers(std::index_sequence<Indices...>);
 
         template <size_t Index>
