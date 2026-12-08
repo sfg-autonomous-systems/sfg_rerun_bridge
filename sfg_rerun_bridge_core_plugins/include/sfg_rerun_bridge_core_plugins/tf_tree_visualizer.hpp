@@ -1,5 +1,8 @@
 #pragma once
 
+#include <string>
+#include <unordered_set>
+
 #include "sfg_rerun_bridge_core/periodic_visualizer_plugin.hpp"
 #include "sfg_rerun_bridge_core/visualizer_plugin_parameter.hpp"
 
@@ -24,5 +27,6 @@ namespace sfg_rerun_bridge_core_plugins
         std::string m_old_reference_frame_id;
         std::vector<std::string> m_frame_ids;
         std::unordered_map<std::string, std::vector<std::string>> m_parent_to_children;
+        std::unordered_set<std::string> m_logged_entity_paths;
     };
 }

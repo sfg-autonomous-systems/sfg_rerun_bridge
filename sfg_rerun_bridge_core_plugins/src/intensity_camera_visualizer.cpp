@@ -20,7 +20,7 @@ namespace sfg_rerun_bridge_core_plugins
         log_timestamp(camera_info_msg->header.stamp.sec, camera_info_msg->header.stamp.nanosec);
         log(get_entity_base_path(),
             get_transform(camera_info_msg->header.stamp.sec, camera_info_msg->header.stamp.nanosec, camera_info_msg->header.frame_id),
-            rerun::Pinhole(rerun::datatypes::Mat3x3(camera_intrinsics.data()))
+            rerun::Pinhole(rerun::encodings::Mat3x3(camera_intrinsics.data()))
                 .with_resolution(static_cast<std::int32_t>(camera_info_msg->width), static_cast<std::int32_t>(camera_info_msg->height)),
             rerun::Image::from_rgb24(
                 rerun::Collection<std::uint8_t>::borrow(reinterpret_cast<std::uint8_t *>(intensity_image.data), intensity_image.total() * intensity_image.channels()),
