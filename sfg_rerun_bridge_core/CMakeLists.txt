@@ -19,7 +19,7 @@ find_package(tf2_ros REQUIRED)
 
 include(FetchContent)
 FetchContent_Declare(rerun_sdk
-  URL "https://github.com/rerun-io/rerun/releases/download/0.25.1/rerun_cpp_sdk.zip"
+  URL "https://github.com/rerun-io/rerun/releases/download/0.45.0/rerun_cpp_sdk.zip"
   DOWNLOAD_EXTRACT_TIMESTAMP TRUE
 )
 FetchContent_MakeAvailable(rerun_sdk)

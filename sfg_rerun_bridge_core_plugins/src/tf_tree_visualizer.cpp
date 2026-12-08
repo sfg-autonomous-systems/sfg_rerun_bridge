@@ -50,14 +50,21 @@ namespace sfg_rerun_bridge_core_plugins
     void TfTreeVisualizer::clear()
     {
         log_timestamp();
-        log(get_entity_base_path(), rerun::Clear::RECURSIVE);
+
+        for (const auto &entity_path : m_logged_entity_paths)
+        {
+            log(entity_path, rerun::Clear::FLAT);
+        }
+        m_logged_entity_paths.clear();
     }
 
     void TfTreeVisualizer::log_tree(std::string entity_path, const std::string &parent_frame_id, const std::string &child_frame_id)
     {
         entity_path += "/" + get_child_entity_name(parent_frame_id, child_frame_id);
-        auto transform = get_transform(0, 0, child_frame_id, parent_frame_id).with_axis_length(m_axis_length.get());
-        log(entity_path, transform);
+        log(entity_path,
+            get_transform(0, 0, child_frame_id, parent_frame_id),
+            rerun::TransformAxes3D(static_cast<float>(m_axis_length.get())));
+        m_logged_entity_paths.insert(entity_path);
 
         for (const auto &grand_child_frame_id : m_parent_to_children[child_frame_id])
         {

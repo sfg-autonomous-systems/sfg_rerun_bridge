@@ -2,6 +2,8 @@
 
 #include <assimp/scene.h>
 #include <std_msgs/msg/string.hpp>
+#include <string>
+#include <unordered_set>
 #include <urdf/model.hpp>
 
 #include "sfg_rerun_bridge_core/message_visualizer_plugin.hpp"
@@ -27,7 +29,6 @@ namespace sfg_rerun_bridge_core_plugins
         void log_mesh(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
         void log_assimp_node(const std::string &entity_path, std::uint32_t &mesh_id, const aiScene *scene, const aiNode *node, aiMatrix4x4 parent_transform);
 
-        void clear_robot_description(const std::string &entity_path, const urdf::LinkConstSharedPtr &link);
         std::string get_visuals_entity_path(const std::string &entity_path);
         rerun::archetypes::Transform3D to_transform(aiMatrix4x4 matrix);
 
@@ -35,5 +36,6 @@ namespace sfg_rerun_bridge_core_plugins
         sfg_rerun_bridge_core::VisualizerPluginParameter<std::string> m_frame_id_prefix;
 
         urdf::Model m_model;
+        std::unordered_set<std::string> m_logged_entity_paths;
     };
 }

@@ -31,16 +31,13 @@ namespace sfg_rerun_bridge_core_plugins
 
     void RobotDescriptionVisualizer::clear()
     {
-        if (m_model.getRoot() == nullptr)
-        {
-            m_model.clear();
-            return;
-        }
-
-        auto root = m_model.getRoot();
-        auto entity_root_path = get_entity_root_path(root->name);
         log_timestamp();
-        clear_robot_description(entity_root_path, root);
+
+        for (const auto &entity_path : m_logged_entity_paths)
+        {
+            log(entity_path, rerun::Clear::FLAT);
+        }
+        m_logged_entity_paths.clear();
         m_model.clear();
     }
 
@@ -85,6 +82,8 @@ namespace sfg_rerun_bridge_core_plugins
 
     void RobotDescriptionVisualizer::log_link_visual(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
     {
+        m_logged_entity_paths.insert(entity_path);
+
         if (visual->geometry->type == urdf::Geometry::MESH)
         {
             log_mesh(entity_path, visual);
@@ -97,7 +96,7 @@ namespace sfg_rerun_bridge_core_plugins
 
     void RobotDescriptionVisualizer::log_primitive(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
     {
-        auto position = rerun::components::PoseTranslation3D(
+        auto position = rerun::components::Translation3D(
             static_cast<float>(visual->origin.position.x),
             static_cast<float>(visual->origin.position.y),
             static_cast<float>(visual->origin.position.z));
@@ -285,7 +284,9 @@ namespace sfg_rerun_bridge_core_plugins
                     mesh->mFaces[face].mIndices[2]));
             }
 
-            log(entity_path + "/mesh_" + std::to_string(mesh_id++),
+            auto mesh_entity_path = entity_path + "/mesh_" + std::to_string(mesh_id++);
+            m_logged_entity_paths.insert(mesh_entity_path);
+            log(mesh_entity_path,
                 to_transform(transform),
                 rerun::archetypes::Mesh3D()
                     .with_vertex_positions(positions)
@@ -298,19 +299,6 @@ namespace sfg_rerun_bridge_core_plugins
         for (std::uint32_t child_index = 0; child_index < node->mNumChildren; child_index++)
         {
             log_assimp_node(entity_path, mesh_id, scene, node->mChildren[child_index], transform);
-        }
-    }
-
-    void RobotDescriptionVisualizer::clear_robot_description(const std::string &entity_path, const urdf::LinkConstSharedPtr &link)
-    {
-        if (link->visual)
-        {
-            log(get_visuals_entity_path(entity_path), rerun::Clear::RECURSIVE);
-        }
-
-        for (const auto &child : link->child_links)
-        {
-            clear_robot_description(entity_path + "/" + child->name, child);
         }
     }
 

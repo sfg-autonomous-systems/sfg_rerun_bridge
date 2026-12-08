@@ -71,7 +71,7 @@ namespace sfg_rerun_bridge_core_plugins
             get_transform(camera_info_msg->header.stamp.sec, camera_info_msg->header.stamp.nanosec, camera_info_msg->header.frame_id),
             rerun::Points3D(std::move(positions)).with_colors(std::move(colors)));
         log(get_pinhole_entity_path(),
-            rerun::Pinhole(rerun::datatypes::Mat3x3(camera_intrinsics.data()))
+            rerun::Pinhole(rerun::encodings::Mat3x3(camera_intrinsics.data()))
                 .with_resolution(static_cast<std::int32_t>(camera_info_msg->width), static_cast<std::int32_t>(camera_info_msg->height)));
     }
 
