@@ -6,17 +6,17 @@
 
 namespace sfg_rerun_bridge_core
 {
-    template <typename Derived>
-    void PeriodicVisualizerPlugin<Derived>::initialize_internal()
+    template <typename DerivedType>
+    void PeriodicVisualizerPlugin<DerivedType>::initialize_internal()
     {
         static_assert(
-            std::is_same_v<decltype(Derived::s_frequency), const double>,
-            STRINGIFY(Derived::s_frequency) " must be of type '" STRINGIFY(const double) "'.");
+            std::is_same_v<decltype(DerivedType::s_frequency), const double>,
+            STRINGIFY(DerivedType::s_frequency) " must be of type '" STRINGIFY(const double) "'.");
 
         // Declare and retrieve ROS parameters.
         auto frequency = declare_parameter(
                              constants::frequency_parameter_suffix,
-                             Derived::s_frequency,
+                             DerivedType::s_frequency,
                              rcl_interfaces::msg::ParameterDescriptor()
                                  .set__description("The frequency [Hz] to call the callback function.")
                                  .set__floating_point_range({rcl_interfaces::msg::FloatingPointRange()
@@ -38,8 +38,8 @@ namespace sfg_rerun_bridge_core
         initialize_timer();
     }
 
-    template <typename Derived>
-    void PeriodicVisualizerPlugin<Derived>::initialize_timer()
+    template <typename DerivedType>
+    void PeriodicVisualizerPlugin<DerivedType>::initialize_timer()
     {
         std::lock_guard lock(m_periodic_mutex);
 
@@ -58,14 +58,14 @@ namespace sfg_rerun_bridge_core
             m_subscription_options.callback_group);
     }
 
-    template <typename Derived>
-    void PeriodicVisualizerPlugin<Derived>::invoke_callback()
+    template <typename DerivedType>
+    void PeriodicVisualizerPlugin<DerivedType>::invoke_callback()
     {
         try
         {
             // We use CRTP to call the derived class's callback instead of a virtual function
             // because this way we save the overhead of a vtable lookup on every message.
-            static_cast<Derived *>(this)->callback();
+            static_cast<DerivedType *>(this)->callback();
         }
         catch (const std::exception &exception)
         {

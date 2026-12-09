@@ -84,8 +84,8 @@ namespace sfg_rerun_bridge_core
 
         // Wraps a subscription or timer callback so that it runs under the callback guard. Args is
         // the exact signature of the callback, because rclcpp cannot deduce it from a generic lambda.
-        template <typename... Args, typename Function>
-        auto make_guarded_callback(Function &&function) const;
+        template <typename... Args, typename FunctionType>
+        auto make_guarded_callback(FunctionType &&function) const;
 
         void initialize_internal(
             const std::string &plugin_name,

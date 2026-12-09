@@ -7,7 +7,7 @@
 
 namespace sfg_rerun_bridge_core
 {
-    template <typename Derived>
+    template <typename DerivedType>
     class PeriodicVisualizerPlugin : public VisualizerPluginBase
     {
     private:
