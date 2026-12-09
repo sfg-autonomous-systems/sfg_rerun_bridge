@@ -72,7 +72,7 @@ namespace sfg_rerun_bridge_core
 
         // The synchronizer must exist before the parameters are declared. As soon as a topic parameter
         // is declared, its change callback can create a subscription whose callback may use the synchronizer.
-        if constexpr (!s_is_single_message)
+        if constexpr (is_synchronized())
         {
             initialize_synchronizer(std::index_sequence_for<MsgTypes...>{});
         }
@@ -146,7 +146,7 @@ namespace sfg_rerun_bridge_core
     template <size_t... Indices>
     void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_synchronizer(std::index_sequence<Indices...>)
     {
-        static_assert(!s_is_single_message, "Only multi-message plugins use a synchronizer.");
+        static_assert(is_synchronized(), "Only multi-message plugins with a sync policy use a synchronizer.");
 
         constexpr auto placeholders = std::make_tuple(
             std::placeholders::_1, std::placeholders::_2, std::placeholders::_3,
@@ -159,7 +159,11 @@ namespace sfg_rerun_bridge_core
         synchronizer->registerCallback(std::bind(
             [this](const typename MsgTypes::ConstSharedPtr &...msgs)
             {
-                invoke_callback(std::forward<decltype(msgs)>(msgs)...);
+                invoke_callback(
+                    [&]
+                    {
+                        derived().callback(msgs...);
+                    });
             },
             std::get<Indices>(placeholders)...));
 
@@ -201,13 +205,26 @@ namespace sfg_rerun_bridge_core
                 make_guarded_callback<const typename MsgType::ConstSharedPtr &>(
                     [this](const typename MsgType::ConstSharedPtr &msg)
                     {
-                        if constexpr (s_is_single_message)
+                        if constexpr (is_single_message())
                         {
-                            invoke_callback(msg);
+                            invoke_callback(
+                                [&]
+                                {
+                                    derived().callback(msg);
+                                });
+                        }
+                        else if constexpr (is_synchronized())
+                        {
+                            static_cast<Synchronizer<> *>(m_storage.m_synchronizer.get())->template add<Index>(msg);
                         }
                         else
                         {
-                            static_cast<Synchronizer<> *>(m_storage.m_synchronizer.get())->template add<Index>(msg);
+                            // The topic index is passed as a template argument, because several topics can share a message type.
+                            invoke_callback(
+                                [&]
+                                {
+                                    derived().template callback<Index>(msg);
+                                });
                         }
                     }),
                 m_subscription_options);
@@ -225,14 +242,20 @@ namespace sfg_rerun_bridge_core
     }
 
     template <typename Derived, typename... MsgTypes>
-    template <typename... Args>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::invoke_callback(Args &&...args)
+    Derived &MessageVisualizerPlugin<Derived, MsgTypes...>::derived()
+    {
+        // We use CRTP to call the derived class's callback instead of a virtual function
+        // because this way we save the overhead of a vtable lookup on every message.
+        return static_cast<Derived &>(*this);
+    }
+
+    template <typename Derived, typename... MsgTypes>
+    template <typename Function>
+    void MessageVisualizerPlugin<Derived, MsgTypes...>::invoke_callback(Function &&function)
     {
         try
         {
-            // We use CRTP to call the derived class's callback instead of a virtual function
-            // because this way we save the overhead of a vtable lookup on every message.
-            static_cast<Derived *>(this)->callback(std::forward<decltype(args)>(args)...);
+            std::forward<Function>(function)();
         }
         catch (const std::exception &exception)
         {
