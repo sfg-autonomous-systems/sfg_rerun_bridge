@@ -1,6 +1,5 @@
 #include "sfg_rerun_bridge_core_plugins/point_cloud_visualizer.hpp"
 
-#include <rerun/archetypes/clear.hpp>
 #include <sensor_msgs/point_cloud2_iterator.hpp>
 
 namespace sfg_rerun_bridge_core_plugins
@@ -19,12 +18,6 @@ namespace sfg_rerun_bridge_core_plugins
 
         log_timestamp(msg->header.stamp.sec, msg->header.stamp.nanosec);
         log(get_entity_base_path(), get_transform(msg->header.stamp.sec, msg->header.stamp.nanosec, msg->header.frame_id), rerun::Points3D(std::move(positions)));
-    }
-
-    void PointCloudVisualizer::clear()
-    {
-        log_timestamp();
-        log(get_entity_base_path(), rerun::Clear::FLAT);
     }
 }
 

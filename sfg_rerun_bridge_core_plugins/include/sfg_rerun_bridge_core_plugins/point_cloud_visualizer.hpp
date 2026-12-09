@@ -13,6 +13,5 @@ namespace sfg_rerun_bridge_core_plugins
             {{"point_cloud", rclcpp::ReliabilityPolicy::BestEffort}}};
 
         void callback(const sensor_msgs::msg::PointCloud2::ConstSharedPtr &msg);
-        void clear() override;
     };
 }

@@ -20,7 +20,6 @@ namespace sfg_rerun_bridge_core_plugins
 
         void initialize() override;
         void callback(const sensor_msgs::msg::CameraInfo::ConstSharedPtr &camera_info_msg, const sensor_msgs::msg::Image::ConstSharedPtr &depth_image_msg);
-        void clear() override;
 
     private:
         // ROS parameters

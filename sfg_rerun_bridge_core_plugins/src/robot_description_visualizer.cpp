@@ -3,7 +3,6 @@
 #include <ament_index_cpp/get_package_share_directory.hpp>
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
-#include <rerun/archetypes/clear.hpp>
 
 namespace sfg_rerun_bridge_core_plugins
 {
@@ -27,18 +26,6 @@ namespace sfg_rerun_bridge_core_plugins
         auto entity_root_path = get_entity_root_path(root->name);
         log_timestamp();
         log_robot_description(entity_root_path, root);
-    }
-
-    void RobotDescriptionVisualizer::clear()
-    {
-        log_timestamp();
-
-        for (const auto &entity_path : m_logged_entity_paths)
-        {
-            log(entity_path, rerun::Clear::FLAT);
-        }
-        m_logged_entity_paths.clear();
-        m_model.clear();
     }
 
     std::string RobotDescriptionVisualizer::get_entity_root_path(const std::string &root)
@@ -82,8 +69,6 @@ namespace sfg_rerun_bridge_core_plugins
 
     void RobotDescriptionVisualizer::log_link_visual(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
     {
-        m_logged_entity_paths.insert(entity_path);
-
         if (visual->geometry->type == urdf::Geometry::MESH)
         {
             log_mesh(entity_path, visual);
@@ -284,9 +269,7 @@ namespace sfg_rerun_bridge_core_plugins
                     mesh->mFaces[face].mIndices[2]));
             }
 
-            auto mesh_entity_path = entity_path + "/mesh_" + std::to_string(mesh_id++);
-            m_logged_entity_paths.insert(mesh_entity_path);
-            log(mesh_entity_path,
+            log(entity_path + "/mesh_" + std::to_string(mesh_id++),
                 to_transform(transform),
                 rerun::archetypes::Mesh3D()
                     .with_vertex_positions(positions)
