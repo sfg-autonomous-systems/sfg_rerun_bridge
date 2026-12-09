@@ -7,6 +7,7 @@
 #include <mutex>
 #include <string>
 #include <unordered_map>
+#include <unordered_set>
 
 #include "sfg_rerun_bridge_core/visualizer_plugin_context.hpp"
 
@@ -44,9 +45,8 @@ namespace sfg_rerun_bridge_core
         VisualizerPluginBase &operator=(VisualizerPluginBase &&) = delete;
         virtual ~VisualizerPluginBase() = default;
 
-        virtual void clear() = 0;
-
     protected:
+        void clear();
         virtual void initialize();
         std::string get_entity_base_path();
         std::string get_reference_frame_id() const;
@@ -57,10 +57,10 @@ namespace sfg_rerun_bridge_core
         void log_timestamp() const;
 
         template <typename... Args>
-        void log(Args &&...args) const;
+        void log(const std::string &entity_path, Args &&...args);
 
         template <typename... Args>
-        void log_static(Args &&...args) const;
+        void log_static(const std::string &entity_path, Args &&...args);
 
     private:
         class PluginInitializationGuard
@@ -115,6 +115,7 @@ namespace sfg_rerun_bridge_core
         std::unordered_map<std::string, std::function<void(const rclcpp::Parameter &)>> m_declared_parameters;
         std::mutex m_base_mutex;
         bool m_initializing;
+        std::unordered_set<std::string> m_logged_entity_paths;
 
         // Each plugin instance has its own mutually exclusive callback group, so callbacks of one
         // instance run one at a time, while different instances still run in parallel.

@@ -7,15 +7,20 @@
 namespace sfg_rerun_bridge_core
 {
     template <typename... Args>
-    void VisualizerPluginBase::log(Args &&...args) const
+    void VisualizerPluginBase::log(const std::string &entity_path, Args &&...args)
     {
-        m_context.m_recording_stream->log(std::forward<Args>(args)...);
+        {
+            std::lock_guard lock(m_base_mutex);
+            m_logged_entity_paths.insert(entity_path);
+        }
+        m_context.m_recording_stream->log(entity_path, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
-    void VisualizerPluginBase::log_static(Args &&...args) const
+    void VisualizerPluginBase::log_static(const std::string &entity_path, Args &&...args)
     {
-        m_context.m_recording_stream->log_static(std::forward<Args>(args)...);
+        // We do not clear static paths therefore we do not need to keep track of them in 'm_logged_entity_paths'.
+        m_context.m_recording_stream->log_static(entity_path, std::forward<Args>(args)...);
     }
 
     template <typename... Args, typename Function>

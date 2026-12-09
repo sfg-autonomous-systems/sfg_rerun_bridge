@@ -1,11 +1,27 @@
 #include "sfg_rerun_bridge_core/visualizer_plugin_base.hpp"
 
 #include <regex>
+#include <rerun/archetypes/clear.hpp>
 
 #include "sfg_rerun_bridge_core/constants.hpp"
 
 namespace sfg_rerun_bridge_core
 {
+    void VisualizerPluginBase::clear()
+    {
+        log_timestamp();
+        {
+            std::lock_guard lock(m_base_mutex);
+
+            for (const auto &entity_path : m_logged_entity_paths)
+            {
+                // Do not use 'log()' here, because it would add back the entity path to 'm_logged_entity_paths'.
+                m_context.m_recording_stream->log(entity_path, rerun::Clear::FLAT);
+            }
+            m_logged_entity_paths.clear();
+        }
+    }
+
     void VisualizerPluginBase::initialize()
     {
     }

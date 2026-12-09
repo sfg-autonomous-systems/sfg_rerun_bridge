@@ -75,13 +75,6 @@ namespace sfg_rerun_bridge_core_plugins
                 .with_resolution(static_cast<std::int32_t>(camera_info_msg->width), static_cast<std::int32_t>(camera_info_msg->height)));
     }
 
-    void SpatialCameraVisualizer::clear()
-    {
-        log_timestamp();
-        log(get_entity_base_path(), rerun::Clear::FLAT);
-        log(get_pinhole_entity_path(), rerun::Clear::FLAT);
-    }
-
     std::string SpatialCameraVisualizer::get_pinhole_entity_path()
     {
         return get_entity_base_path() + "/_pinhole";

@@ -26,12 +26,6 @@ namespace sfg_rerun_bridge_core_plugins
                 rerun::Collection<std::uint8_t>::borrow(reinterpret_cast<std::uint8_t *>(intensity_image.data), intensity_image.total() * intensity_image.channels()),
                 rerun::WidthHeight(static_cast<std::uint32_t>(intensity_image.cols), static_cast<std::uint32_t>(intensity_image.rows))));
     }
-
-    void IntensityCameraVisualizer::clear()
-    {
-        log_timestamp();
-        log(get_entity_base_path(), rerun::Clear::FLAT);
-    }
 }
 
 #include <pluginlib/class_list_macros.hpp>

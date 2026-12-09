@@ -3,6 +3,7 @@
 #include <message_filters/sync_policies/exact_time.hpp>
 #include <sensor_msgs/msg/camera_info.hpp>
 #include <sensor_msgs/msg/image.hpp>
+#include <string>
 
 #include "sfg_rerun_bridge_core/message_visualizer_plugin.hpp"
 #include "sfg_rerun_bridge_core/visualizer_plugin_parameter.hpp"
@@ -21,7 +22,6 @@ namespace sfg_rerun_bridge_core_plugins
 
         void initialize() override;
         void callback(const sensor_msgs::msg::CameraInfo::ConstSharedPtr &camera_info_msg, const sensor_msgs::msg::Image::ConstSharedPtr &intensity_image_msg, const sensor_msgs::msg::Image::ConstSharedPtr &depth_image_msg);
-        void clear() override;
 
     private:
         std::string get_pinhole_entity_path();

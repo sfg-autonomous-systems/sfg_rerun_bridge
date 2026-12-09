@@ -3,7 +3,6 @@
 #include <assimp/scene.h>
 #include <std_msgs/msg/string.hpp>
 #include <string>
-#include <unordered_set>
 #include <urdf/model.hpp>
 
 #include "sfg_rerun_bridge_core/message_visualizer_plugin.hpp"
@@ -19,7 +18,6 @@ namespace sfg_rerun_bridge_core_plugins
 
         void initialize() override;
         void callback(const std_msgs::msg::String::ConstSharedPtr &msg);
-        void clear() override;
 
     private:
         std::string get_entity_root_path(const std::string &root);
@@ -36,6 +34,5 @@ namespace sfg_rerun_bridge_core_plugins
         sfg_rerun_bridge_core::VisualizerPluginParameter<std::string> m_frame_id_prefix;
 
         urdf::Model m_model;
-        std::unordered_set<std::string> m_logged_entity_paths;
     };
 }

@@ -41,12 +41,6 @@ namespace sfg_rerun_bridge_core_plugins
                 rerun::WidthHeight(static_cast<std::uint32_t>(depth_image.cols), static_cast<std::uint32_t>(depth_image.rows)))
                 .with_meter(static_cast<float>(m_depth_scale.get())));
     }
-
-    void DepthCameraVisualizer::clear()
-    {
-        log_timestamp();
-        log(get_entity_base_path(), rerun::Clear::FLAT);
-    }
 }
 
 #include <pluginlib/class_list_macros.hpp>
