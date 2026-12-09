@@ -102,52 +102,52 @@ namespace sfg_rerun_bridge_core_plugins
 
         switch (geometry->type)
         {
-        case urdf::Geometry::BOX:
-        {
-            auto box = std::dynamic_pointer_cast<urdf::Box>(geometry);
-            auto half_size = rerun::components::HalfSize3D(
-                static_cast<float>(box->dim.x / 2.0),
-                static_cast<float>(box->dim.y / 2.0),
-                static_cast<float>(box->dim.z / 2.0));
+            case urdf::Geometry::BOX:
+            {
+                auto box = std::dynamic_pointer_cast<urdf::Box>(geometry);
+                auto half_size = rerun::components::HalfSize3D(
+                    static_cast<float>(box->dim.x / 2.0),
+                    static_cast<float>(box->dim.y / 2.0),
+                    static_cast<float>(box->dim.z / 2.0));
 
-            log(entity_path, rerun::archetypes::Boxes3D()
-                                 .with_centers({position})
-                                 .with_half_sizes({half_size})
-                                 .with_quaternions({rotation})
-                                 .with_colors({color}));
-            break;
-        }
-        case urdf::Geometry::SPHERE:
-        {
-            auto sphere = std::dynamic_pointer_cast<urdf::Sphere>(geometry);
-            auto half_size = rerun::components::HalfSize3D(
-                static_cast<float>(sphere->radius),
-                static_cast<float>(sphere->radius),
-                static_cast<float>(sphere->radius));
+                log(entity_path, rerun::archetypes::Boxes3D()
+                                     .with_centers({position})
+                                     .with_half_sizes({half_size})
+                                     .with_quaternions({rotation})
+                                     .with_colors({color}));
+                break;
+            }
+            case urdf::Geometry::SPHERE:
+            {
+                auto sphere = std::dynamic_pointer_cast<urdf::Sphere>(geometry);
+                auto half_size = rerun::components::HalfSize3D(
+                    static_cast<float>(sphere->radius),
+                    static_cast<float>(sphere->radius),
+                    static_cast<float>(sphere->radius));
 
-            log(entity_path, rerun::archetypes::Ellipsoids3D()
-                                 .with_centers({position})
-                                 .with_half_sizes({half_size})
-                                 .with_quaternions({rotation})
-                                 .with_colors({color}));
-            break;
-        }
-        case urdf::Geometry::CYLINDER:
-        {
-            auto cylinder = std::dynamic_pointer_cast<urdf::Cylinder>(geometry);
-            auto radius = static_cast<float>(cylinder->radius);
-            auto length = static_cast<float>(cylinder->length);
+                log(entity_path, rerun::archetypes::Ellipsoids3D()
+                                     .with_centers({position})
+                                     .with_half_sizes({half_size})
+                                     .with_quaternions({rotation})
+                                     .with_colors({color}));
+                break;
+            }
+            case urdf::Geometry::CYLINDER:
+            {
+                auto cylinder = std::dynamic_pointer_cast<urdf::Cylinder>(geometry);
+                auto radius = static_cast<float>(cylinder->radius);
+                auto length = static_cast<float>(cylinder->length);
 
-            log(entity_path, rerun::archetypes::Cylinders3D()
-                                 .with_centers({position})
-                                 .with_radii({radius})
-                                 .with_lengths({length})
-                                 .with_quaternions({rotation})
-                                 .with_colors({color}));
-            break;
-        }
-        default:
-            break;
+                log(entity_path, rerun::archetypes::Cylinders3D()
+                                     .with_centers({position})
+                                     .with_radii({radius})
+                                     .with_lengths({length})
+                                     .with_quaternions({rotation})
+                                     .with_colors({color}));
+                break;
+            }
+            default:
+                break;
         }
     }
     void RobotDescriptionVisualizer::log_mesh(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
