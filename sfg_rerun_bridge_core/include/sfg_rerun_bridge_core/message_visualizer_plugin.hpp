@@ -10,7 +10,20 @@
 
 namespace sfg_rerun_bridge_core
 {
-    template <typename Derived, typename... MsgTypes>
+    namespace detail
+    {
+        template <typename DerivedType, typename = void>
+        struct HasSyncPolicy : std::false_type
+        {
+        };
+
+        template <typename DerivedType>
+        struct HasSyncPolicy<DerivedType, std::void_t<decltype(DerivedType::create_sync_policy(0))>> : std::true_type
+        {
+        };
+    }
+
+    template <typename DerivedType, typename... MsgTypes>
     class MessageVisualizerPlugin : public VisualizerPluginBase
     {
     public:
@@ -29,20 +42,10 @@ namespace sfg_rerun_bridge_core
     private:
         using MsgTypesTuple = typename std::tuple<MsgTypes...>;
 
-        // An alias template, so that it is only evaluated where it is used: 'Derived' is still
+        // An alias template, so that it is only evaluated where it is used: 'DerivedType' is still
         // incomplete when this class is instantiated, and not every plugin has a 'create_sync_policy()' method.
-        template <typename LazyDerived = Derived>
-        using Synchronizer = message_filters::Synchronizer<decltype(LazyDerived::create_sync_policy(0))>;
-
-        template <typename Type, typename = void>
-        struct HasSyncPolicy : std::false_type
-        {
-        };
-
-        template <typename Type>
-        struct HasSyncPolicy<Type, std::void_t<decltype(Type::create_sync_policy(0))>> : std::true_type
-        {
-        };
+        template <typename LazyDerivedType = DerivedType>
+        using Synchronizer = message_filters::Synchronizer<decltype(LazyDerivedType::create_sync_policy(0))>;
 
         struct SingleSubscriberStorage
         {
@@ -74,7 +77,7 @@ namespace sfg_rerun_bridge_core
 
         static constexpr bool is_synchronized()
         {
-            return sizeof...(MsgTypes) > 1 && HasSyncPolicy<Derived>::value;
+            return sizeof...(MsgTypes) > 1 && detail::HasSyncPolicy<DerivedType>::value;
         }
 
         void initialize_internal() override;
@@ -91,11 +94,9 @@ namespace sfg_rerun_bridge_core
         template <size_t Index>
         void initialize_subscriber();
 
-        Derived &derived();
-
         // Calls 'function', which invokes one of the derived class's callbacks, and logs any exception it throws.
-        template <typename Function>
-        void invoke_callback(Function &&function);
+        template <typename FunctionType>
+        void invoke_callback(FunctionType &&function);
 
         static constexpr auto s_max_supported_msg_types = 9;
         static const std::unordered_map<rclcpp::QosPolicyKind, QoSOverrideOptions> s_qos_override_options;

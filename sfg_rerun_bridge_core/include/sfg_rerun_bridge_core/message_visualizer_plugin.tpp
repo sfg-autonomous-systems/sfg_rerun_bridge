@@ -10,8 +10,8 @@
 
 namespace sfg_rerun_bridge_core
 {
-    template <typename Derived, typename... MsgTypes>
-    const std::unordered_map<rclcpp::QosPolicyKind, typename MessageVisualizerPlugin<Derived, MsgTypes...>::QoSOverrideOptions> MessageVisualizerPlugin<Derived, MsgTypes...>::s_qos_override_options = {
+    template <typename DerivedType, typename... MsgTypes>
+    const std::unordered_map<rclcpp::QosPolicyKind, typename MessageVisualizerPlugin<DerivedType, MsgTypes...>::QoSOverrideOptions> MessageVisualizerPlugin<DerivedType, MsgTypes...>::s_qos_override_options = {
         {rclcpp::QosPolicyKind::Reliability,
          {rcl_interfaces::msg::ParameterDescriptor()
               .set__description("The reliability policy to use for the subscription.")
@@ -46,23 +46,23 @@ namespace sfg_rerun_bridge_core
           }}},
     };
 
-    template <typename Derived, typename... MsgTypes>
-    MessageVisualizerPlugin<Derived, MsgTypes...>::MessageVisualizerPlugin() : m_qos{((void)sizeof(MsgTypes), rclcpp::SystemDefaultsQoS{})...}
+    template <typename DerivedType, typename... MsgTypes>
+    MessageVisualizerPlugin<DerivedType, MsgTypes...>::MessageVisualizerPlugin() : m_qos{((void)sizeof(MsgTypes), rclcpp::SystemDefaultsQoS{})...}
     {
     }
 
-    template <typename Derived, typename... MsgTypes>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_internal()
+    template <typename DerivedType, typename... MsgTypes>
+    void MessageVisualizerPlugin<DerivedType, MsgTypes...>::initialize_internal()
     {
         static_assert(
-            std::is_same_v<decltype(Derived::s_topic_infos), const std::array<TopicInfo, sizeof...(MsgTypes)>>,
-            STRINGIFY(Derived::s_topic_infos) " must be of type '" STRINGIFY(const std::array<TopicInfo, sizeof...(MsgTypes)>) "'.");
+            std::is_same_v<decltype(DerivedType::s_topic_infos), const std::array<TopicInfo, sizeof...(MsgTypes)>>,
+            STRINGIFY(DerivedType::s_topic_infos) " must be of type '" STRINGIFY(const std::array<TopicInfo, sizeof...(MsgTypes)>) "'.");
 
         static_assert(
             sizeof...(MsgTypes) <= s_max_supported_msg_types,
             "A maximum of " STRINGIFY(s_max_supported_msg_types) " message types is supported.");
 
-        for (const auto &topic_info : Derived::s_topic_infos)
+        for (const auto &topic_info : DerivedType::s_topic_infos)
         {
             if (!std::regex_match(topic_info.m_parameter_name, std::regex(constants::topic_parameter_name_regex)))
             {
@@ -82,14 +82,14 @@ namespace sfg_rerun_bridge_core
         initialize_subscribers(std::index_sequence_for<MsgTypes...>{});
     }
 
-    template <typename Derived, typename... MsgTypes>
+    template <typename DerivedType, typename... MsgTypes>
     template <size_t... Indices>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::declare_parameters(std::index_sequence<Indices...>)
+    void MessageVisualizerPlugin<DerivedType, MsgTypes...>::declare_parameters(std::index_sequence<Indices...>)
     {
         (
             [&]
             {
-                const auto &topic_info = Derived::s_topic_infos[Indices];
+                const auto &topic_info = DerivedType::s_topic_infos[Indices];
                 const auto topic_parameter_sub_namespace = constants::topic_parameters_sub_namespace + ("." + topic_info.m_parameter_name);
                 const auto topic_parameter_name = topic_parameter_sub_namespace + constants::topic_name_parameter_name_suffix;
                 const auto msg_type = std::string(rosidl_generator_traits::name<typename std::tuple_element<Indices, MsgTypesTuple>::type>());
@@ -117,7 +117,7 @@ namespace sfg_rerun_bridge_core
                     const auto parameter_name = topic_parameter_sub_namespace + constants::topic_qos_parameters_sub_namespace + "." + rclcpp::qos_policy_kind_to_cstr(policy);
                     auto parameter_value = declare_parameter(
                                                parameter_name,
-                                               qos_override_options.m_get_default_value(Derived::s_topic_infos[Indices]),
+                                               qos_override_options.m_get_default_value(DerivedType::s_topic_infos[Indices]),
                                                qos_override_options.m_parameter_descriptor,
                                                [this, policy](const rclcpp::Parameter &parameter)
                                                {
@@ -142,9 +142,9 @@ namespace sfg_rerun_bridge_core
     // We use std::index_sequence to unpack the parameter packs for both the subscribers
     // tuple and the placeholders tuple. This allows us to programmatically bind
     // the synchronizer's callback to our class method for a variable number of topics.
-    template <typename Derived, typename... MsgTypes>
+    template <typename DerivedType, typename... MsgTypes>
     template <size_t... Indices>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_synchronizer(std::index_sequence<Indices...>)
+    void MessageVisualizerPlugin<DerivedType, MsgTypes...>::initialize_synchronizer(std::index_sequence<Indices...>)
     {
         static_assert(is_synchronized(), "Only multi-message plugins with a sync policy use a synchronizer.");
 
@@ -154,7 +154,7 @@ namespace sfg_rerun_bridge_core
             std::placeholders::_7, std::placeholders::_8, std::placeholders::_9);
 
         auto synchronizer = std::make_unique<Synchronizer<>>(
-            Derived::create_sync_policy(m_context.m_node->get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()));
+            DerivedType::create_sync_policy(m_context.m_node->get_parameter(constants::sync_policy_queue_size_parameter_name).as_int()));
         // The synchronizer invokes this from within a subscription callback, which already holds the callback guard.
         synchronizer->registerCallback(std::bind(
             [this](const typename MsgTypes::ConstSharedPtr &...msgs)
@@ -162,7 +162,9 @@ namespace sfg_rerun_bridge_core
                 invoke_callback(
                     [&]
                     {
-                        derived().callback(msgs...);
+                        // We use CRTP to call the derived class's callback instead of a virtual function
+                        // because this way we save the overhead of a vtable lookup on every message.
+                        static_cast<DerivedType &>(*this).callback(msgs...);
                     });
             },
             std::get<Indices>(placeholders)...));
@@ -175,16 +177,16 @@ namespace sfg_rerun_bridge_core
             });
     }
 
-    template <typename Derived, typename... MsgTypes>
+    template <typename DerivedType, typename... MsgTypes>
     template <size_t... Indices>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_subscribers(std::index_sequence<Indices...>)
+    void MessageVisualizerPlugin<DerivedType, MsgTypes...>::initialize_subscribers(std::index_sequence<Indices...>)
     {
         (initialize_subscriber<Indices>(), ...);
     }
 
-    template <typename Derived, typename... MsgTypes>
+    template <typename DerivedType, typename... MsgTypes>
     template <size_t Index>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::initialize_subscriber()
+    void MessageVisualizerPlugin<DerivedType, MsgTypes...>::initialize_subscriber()
     {
         std::lock_guard lock(m_message_mutex);
         const auto &topic_name = m_topic_names[Index];
@@ -210,7 +212,7 @@ namespace sfg_rerun_bridge_core
                             invoke_callback(
                                 [&]
                                 {
-                                    derived().callback(msg);
+                                    static_cast<DerivedType &>(*this).callback(msg);
                                 });
                         }
                         else if constexpr (is_synchronized())
@@ -223,7 +225,7 @@ namespace sfg_rerun_bridge_core
                             invoke_callback(
                                 [&]
                                 {
-                                    derived().template callback<Index>(msg);
+                                    static_cast<DerivedType &>(*this).template callback<Index>(msg);
                                 });
                         }
                     }),
@@ -241,21 +243,13 @@ namespace sfg_rerun_bridge_core
         }
     }
 
-    template <typename Derived, typename... MsgTypes>
-    Derived &MessageVisualizerPlugin<Derived, MsgTypes...>::derived()
-    {
-        // We use CRTP to call the derived class's callback instead of a virtual function
-        // because this way we save the overhead of a vtable lookup on every message.
-        return static_cast<Derived &>(*this);
-    }
-
-    template <typename Derived, typename... MsgTypes>
-    template <typename Function>
-    void MessageVisualizerPlugin<Derived, MsgTypes...>::invoke_callback(Function &&function)
+    template <typename DerivedType, typename... MsgTypes>
+    template <typename FunctionType>
+    void MessageVisualizerPlugin<DerivedType, MsgTypes...>::invoke_callback(FunctionType &&function)
     {
         try
         {
-            std::forward<Function>(function)();
+            std::forward<FunctionType>(function)();
         }
         catch (const std::exception &exception)
         {
