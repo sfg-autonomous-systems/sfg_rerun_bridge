@@ -221,7 +221,7 @@ namespace sfg_rerun_bridge_core
                         }
                         else
                         {
-                            // The topic index is passed as a template argument, because several topics can share a message type.
+                            // The topic index is passed as a template argument, because several topics can share the same message type.
                             invoke_callback(
                                 [&]
                                 {
