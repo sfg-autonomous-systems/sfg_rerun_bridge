@@ -7,20 +7,22 @@
 namespace sfg_rerun_bridge_core
 {
     template <typename... Args>
-    void VisualizerPluginBase::log(const std::string &entity_path, Args &&...args)
+    void VisualizerPluginBase::log(const std::string &relative_entity_path, Args &&...args)
     {
+        auto absolute_entity_path = get_absolute_entity_path(relative_entity_path);
         {
-            std::lock_guard lock(m_base_mutex);
-            m_logged_entity_paths.insert(entity_path);
+            std::lock_guard lock(m_mutex);
+            m_logged_entity_paths.insert(absolute_entity_path);
         }
-        m_context.m_recording_stream->log(entity_path, std::forward<Args>(args)...);
+        m_context.m_recording_stream->log(absolute_entity_path, std::forward<Args>(args)...);
     }
 
     template <typename... Args>
-    void VisualizerPluginBase::log_static(const std::string &entity_path, Args &&...args)
+    void VisualizerPluginBase::log_static(const std::string &relative_entity_path, Args &&...args)
     {
-        // We do not clear static paths therefore we do not need to keep track of them in 'm_logged_entity_paths'.
-        m_context.m_recording_stream->log_static(entity_path, std::forward<Args>(args)...);
+        // Static data is not tracked in 'm_logged_entity_paths' because static cannot be cleared reliably.
+        auto absolute_entity_path = get_absolute_entity_path(relative_entity_path);
+        m_context.m_recording_stream->log_static(absolute_entity_path, std::forward<Args>(args)...);
     }
 
     template <typename... Args, typename FunctionType>
@@ -63,7 +65,7 @@ namespace sfg_rerun_bridge_core
                 parameter_default_value,
                 descriptor.set__dynamic_typing(true)));
         {
-            std::lock_guard lock(m_base_mutex);
+            std::lock_guard lock(m_mutex);
             m_declared_parameters.try_emplace(parameter_name, value_changed_callback);
         }
         return parameter;

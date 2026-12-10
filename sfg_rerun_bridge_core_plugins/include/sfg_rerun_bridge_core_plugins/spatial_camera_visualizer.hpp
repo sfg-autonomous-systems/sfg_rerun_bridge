@@ -24,8 +24,6 @@ namespace sfg_rerun_bridge_core_plugins
         void callback(const sensor_msgs::msg::CameraInfo::ConstSharedPtr &camera_info_msg, const sensor_msgs::msg::Image::ConstSharedPtr &intensity_image_msg, const sensor_msgs::msg::Image::ConstSharedPtr &depth_image_msg);
 
     private:
-        std::string get_pinhole_entity_path();
-
         // ROS parameters
         sfg_rerun_bridge_core::VisualizerPluginParameter<double> m_depth_scale;
     };

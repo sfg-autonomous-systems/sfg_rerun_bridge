@@ -104,7 +104,7 @@ namespace sfg_rerun_bridge_core
         std::conditional_t<is_single_message(), SingleSubscriberStorage, MultiSubscriberStorage> m_storage;
         std::array<std::string, sizeof...(MsgTypes)> m_topic_names;
         std::array<rclcpp::QoS, sizeof...(MsgTypes)> m_qos;
-        std::mutex m_message_mutex;
+        std::mutex m_mutex;
     };
 }
 

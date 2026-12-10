@@ -31,11 +31,11 @@ namespace sfg_rerun_bridge_core_plugins
         Eigen::Matrix3f camera_intrinsics = Eigen::Map<const Eigen::Matrix<double, 3, 3, Eigen::RowMajor>>(camera_info_msg->k.data()).cast<float>();
         auto depth_image = cv_bridge::toCvCopy(depth_image_msg, "32FC1")->image;
 
-        log_timestamp(camera_info_msg->header.stamp.sec, camera_info_msg->header.stamp.nanosec);
-        log(get_entity_base_path(),
-            get_transform(camera_info_msg->header.stamp.sec, camera_info_msg->header.stamp.nanosec, camera_info_msg->header.frame_id),
+        set_time(camera_info_msg->header.stamp.sec, camera_info_msg->header.stamp.nanosec);
+        log("",
             rerun::Pinhole(rerun::encodings::Mat3x3(camera_intrinsics.data()))
-                .with_resolution(static_cast<std::int32_t>(camera_info_msg->width), static_cast<std::int32_t>(camera_info_msg->height)),
+                .with_resolution(static_cast<std::int32_t>(camera_info_msg->width), static_cast<std::int32_t>(camera_info_msg->height))
+                .with_parent_frame(camera_info_msg->header.frame_id),
             rerun::DepthImage(
                 rerun::Collection<float>::borrow(reinterpret_cast<float *>(depth_image.data), depth_image.total() * depth_image.channels()),
                 rerun::WidthHeight(static_cast<std::uint32_t>(depth_image.cols), static_cast<std::uint32_t>(depth_image.rows)))
