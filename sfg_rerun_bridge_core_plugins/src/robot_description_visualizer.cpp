@@ -22,60 +22,46 @@ namespace sfg_rerun_bridge_core_plugins
             return;
         }
 
-        auto root = m_model.getRoot();
-        auto entity_root_path = get_entity_root_path(root->name);
-        log_timestamp();
-        log_robot_description(entity_root_path, root);
-    }
+        set_time();
 
-    std::string RobotDescriptionVisualizer::get_entity_root_path(const std::string &root)
-    {
-        std::string frame_id = m_frame_id_prefix.get() + root;
-        auto reference_frame_id = get_reference_frame_id();
-        auto &tf_buffer = get_tf_buffer();
-
-        if (!tf_buffer._frameExists(reference_frame_id) || !tf_buffer._frameExists(frame_id) || !tf_buffer.canTransform(reference_frame_id, frame_id, tf2::TimePointZero))
+        for (const auto &[name, link] : m_model.links_)
         {
-            throw std::runtime_error("No transform from reference frame '" + reference_frame_id + "' to robot description root frame '" + frame_id + "'.");
-        }
-
-        std::string entity_path = "";
-        std::string current_frame_id = frame_id;
-
-        while (current_frame_id != reference_frame_id)
-        {
-            entity_path = current_frame_id + (entity_path.empty() ? "" : "/" + entity_path);
-
-            if (!tf_buffer._getParent(current_frame_id, tf2::TimePointZero, current_frame_id))
-            {
-                throw std::runtime_error("The robot description root frame '" + m_frame_id_prefix.get() + root + "' is not a child of the reference frame '" + reference_frame_id + "'.");
-            }
-        }
-        return get_entity_base_path() + "/" + reference_frame_id + (entity_path.empty() ? "" : "/" + entity_path);
-    }
-
-    void RobotDescriptionVisualizer::log_robot_description(const std::string &entity_path, const urdf::LinkConstSharedPtr &link)
-    {
-        if (link->visual)
-        {
-            log_link_visual(get_visuals_entity_path(entity_path), link->visual);
-        }
-
-        for (const auto &child : link->child_links)
-        {
-            log_robot_description(entity_path + "/" + child->name, child);
+            log_link(rerun::escape_entity_path_part(name), link);
         }
     }
 
-    void RobotDescriptionVisualizer::log_link_visual(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
+    rerun::Transform3D RobotDescriptionVisualizer::to_transform(aiMatrix4x4 matrix)
     {
+        aiVector3D scaling;
+        aiQuaternion rotation;
+        aiVector3D position;
+        matrix.Decompose(scaling, rotation, position);
+
+        return rerun::Transform3D()
+            .with_translation({position.x, position.y, position.z})
+            .with_rotation(rerun::Rotation3D(rerun::Quaternion::from_xyzw(rotation.x, rotation.y, rotation.z, rotation.w)))
+            .with_scale({scaling.x, scaling.y, scaling.z});
+    }
+
+    void RobotDescriptionVisualizer::log_link(const std::string &entity_path, const urdf::LinkConstSharedPtr &link)
+    {
+        auto visual = link->visual;
+
+        if (!visual)
+        {
+            return;
+        }
+
+        log(entity_path, rerun::Transform3D().with_parent_frame(m_frame_id_prefix.get() + link->name));
+        auto visuals_entity_path = get_visuals_entity_path(entity_path);
+
         if (visual->geometry->type == urdf::Geometry::MESH)
         {
-            log_mesh(entity_path, visual);
+            log_mesh(visuals_entity_path, visual);
         }
         else
         {
-            log_primitive(entity_path, visual);
+            log_primitive(visuals_entity_path, visual);
         }
     }
 
@@ -110,11 +96,12 @@ namespace sfg_rerun_bridge_core_plugins
                     static_cast<float>(box->dim.y / 2.0),
                     static_cast<float>(box->dim.z / 2.0));
 
-                log(entity_path, rerun::archetypes::Boxes3D()
-                                     .with_centers({position})
-                                     .with_half_sizes({half_size})
-                                     .with_quaternions({rotation})
-                                     .with_colors({color}));
+                log(entity_path,
+                    rerun::Boxes3D()
+                        .with_centers({position})
+                        .with_half_sizes({half_size})
+                        .with_quaternions({rotation})
+                        .with_colors({color}));
                 break;
             }
             case urdf::Geometry::SPHERE:
@@ -125,11 +112,12 @@ namespace sfg_rerun_bridge_core_plugins
                     static_cast<float>(sphere->radius),
                     static_cast<float>(sphere->radius));
 
-                log(entity_path, rerun::archetypes::Ellipsoids3D()
-                                     .with_centers({position})
-                                     .with_half_sizes({half_size})
-                                     .with_quaternions({rotation})
-                                     .with_colors({color}));
+                log(entity_path,
+                    rerun::Ellipsoids3D()
+                        .with_centers({position})
+                        .with_half_sizes({half_size})
+                        .with_quaternions({rotation})
+                        .with_colors({color}));
                 break;
             }
             case urdf::Geometry::CYLINDER:
@@ -138,12 +126,13 @@ namespace sfg_rerun_bridge_core_plugins
                 auto radius = static_cast<float>(cylinder->radius);
                 auto length = static_cast<float>(cylinder->length);
 
-                log(entity_path, rerun::archetypes::Cylinders3D()
-                                     .with_centers({position})
-                                     .with_radii({radius})
-                                     .with_lengths({length})
-                                     .with_quaternions({rotation})
-                                     .with_colors({color}));
+                log(entity_path,
+                    rerun::Cylinders3D()
+                        .with_centers({position})
+                        .with_radii({radius})
+                        .with_lengths({length})
+                        .with_quaternions({rotation})
+                        .with_colors({color}));
                 break;
             }
             default:
@@ -199,7 +188,7 @@ namespace sfg_rerun_bridge_core_plugins
             static_cast<float>(mesh->scale.z));
 
         std::uint32_t mesh_id = 0;
-        log(entity_path, rerun::archetypes::Transform3D().with_translation(position).with_rotation(rotation).with_scale(scale));
+        log(entity_path, rerun::Transform3D().with_translation(position).with_rotation(rotation).with_scale(scale));
         log_assimp_node(entity_path, mesh_id, scene, scene->mRootNode, aiMatrix4x4());
     }
 
@@ -270,8 +259,8 @@ namespace sfg_rerun_bridge_core_plugins
             }
 
             log(entity_path + "/mesh_" + std::to_string(mesh_id++),
-                to_transform(transform),
-                rerun::archetypes::Mesh3D()
+                RobotDescriptionVisualizer::to_transform(transform),
+                rerun::Mesh3D()
                     .with_vertex_positions(positions)
                     .with_vertex_normals(normals)
                     .with_vertex_colors(colors)
@@ -287,25 +276,7 @@ namespace sfg_rerun_bridge_core_plugins
 
     std::string RobotDescriptionVisualizer::get_visuals_entity_path(const std::string &entity_path)
     {
-        return entity_path + "/_visuals";
-    }
-
-    rerun::archetypes::Transform3D RobotDescriptionVisualizer::to_transform(aiMatrix4x4 matrix)
-    {
-        // Convert from Y-up (Assimp) to Z-up (ROS/Rerun).
-        aiMatrix4x4 rotation_matrix;
-        aiMatrix4x4::RotationX(M_PI / 2.0f, rotation_matrix);
-        matrix = rotation_matrix * matrix;
-
-        aiVector3D scaling;
-        aiQuaternion rotation;
-        aiVector3D position;
-        matrix.Decompose(scaling, rotation, position);
-
-        return rerun::archetypes::Transform3D()
-            .with_translation({position.x, position.y, position.z})
-            .with_rotation(rerun::Rotation3D(rerun::Quaternion::from_xyzw(rotation.x, rotation.y, rotation.z, rotation.w)))
-            .with_scale({scaling.x, scaling.y, scaling.z});
+        return entity_path + "/visuals";
     }
 }
 

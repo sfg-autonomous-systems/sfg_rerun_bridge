@@ -15,9 +15,7 @@ namespace sfg_rerun_bridge
         : Node("rerun_bridge", options),
           m_recording_stream("rerun_bridge"),
           m_parameter_event_handler(this),
-          m_tf_buffer(this->get_clock()),
-          m_tf_listener(m_tf_buffer),
-          m_visualizer_manager(this, &m_recording_stream, &m_parameter_event_handler, &m_tf_buffer)
+          m_visualizer_manager(this, &m_recording_stream, &m_parameter_event_handler)
     {
         // Declare and retrieve ROS parameters.
         auto viewer = declare_parameter(

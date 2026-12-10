@@ -9,9 +9,9 @@ namespace sfg_rerun_bridge_core
 {
     void VisualizerPluginBase::clear()
     {
-        log_timestamp();
+        set_time();
         {
-            std::lock_guard lock(m_base_mutex);
+            std::lock_guard lock(m_mutex);
 
             for (const auto &entity_path : m_logged_entity_paths)
             {
@@ -26,61 +26,19 @@ namespace sfg_rerun_bridge_core
     {
     }
 
-    std::string VisualizerPluginBase::get_entity_base_path()
-    {
-        std::lock_guard lock(m_base_mutex);
-        return m_entity_base_path;
-    }
-
-    std::string VisualizerPluginBase::get_reference_frame_id() const
-    {
-        return m_context.m_node->get_parameter(constants::tf_reference_frame_id_parameter_name).as_string();
-    }
-
-    tf2_ros::Buffer &VisualizerPluginBase::get_tf_buffer() const
-    {
-        return *m_context.m_tf_buffer;
-    }
-
-    rerun::Transform3D VisualizerPluginBase::get_transform(std::int32_t seconds, std::uint32_t nanosecs, const std::string &frame_id, const std::string &reference_frame_id) const
-    {
-        auto tf_reference_frame_id = m_context.m_node->get_parameter(constants::tf_reference_frame_id_parameter_name).as_string();
-        auto tf_lookup_timeout = m_context.m_node->get_parameter(constants::tf_lookup_timeout_parameter_name).as_double();
-
-        if (reference_frame_id != "")
-        {
-            tf_reference_frame_id = reference_frame_id;
-        }
-
-        auto time_point = tf2::TimePoint(std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanosecs));
-        auto timeout = tf2::durationFromSec(tf_lookup_timeout);
-        auto transform = m_context.m_tf_buffer->lookupTransform(tf_reference_frame_id, frame_id, time_point, timeout).transform;
-
-        return rerun::Transform3D(
-            rerun::components::Translation3D(
-                transform.translation.x,
-                transform.translation.y,
-                transform.translation.z),
-            rerun::Quaternion::from_wxyz(
-                transform.rotation.w,
-                transform.rotation.x,
-                transform.rotation.y,
-                transform.rotation.z));
-    }
-
-    void VisualizerPluginBase::log_timestamp(std::chrono::nanoseconds timestamp) const
+    void VisualizerPluginBase::set_time(std::chrono::nanoseconds timestamp) const
     {
         m_context.m_recording_stream->set_time_timestamp("ros_time", std::chrono::time_point<std::chrono::nanoseconds>(timestamp));
     }
 
-    void VisualizerPluginBase::log_timestamp(std::int32_t seconds, std::uint32_t nanosecs) const
+    void VisualizerPluginBase::set_time(std::int32_t seconds, std::uint32_t nanosecs) const
     {
-        log_timestamp(std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanosecs));
+        set_time(std::chrono::seconds(seconds) + std::chrono::nanoseconds(nanosecs));
     }
 
-    void VisualizerPluginBase::log_timestamp() const
+    void VisualizerPluginBase::set_time() const
     {
-        log_timestamp(std::chrono::nanoseconds(m_context.m_node->now().nanoseconds()));
+        set_time(std::chrono::nanoseconds(m_context.m_node->now().nanoseconds()));
     }
 
     VisualizerPluginBase::PluginInitializationGuard::PluginInitializationGuard(bool &flag) : m_flag(flag)
@@ -114,22 +72,6 @@ namespace sfg_rerun_bridge_core
         try
         {
             // Declare and retrieve ROS parameters.
-            auto entity_base_path = declare_parameter(
-                                        constants::entity_base_path_parameter_suffix,
-                                        m_identifier,
-                                        rcl_interfaces::msg::ParameterDescriptor()
-                                            .set__description("The entity base path used for logging to Rerun."),
-                                        [this](const rclcpp::Parameter &parameter)
-                                        {
-                                            std::lock_guard lock(m_base_mutex);
-                                            m_entity_base_path = parameter.as_string();
-                                        })
-                                        .as_string();
-            {
-                std::lock_guard lock(m_base_mutex);
-                m_entity_base_path = entity_base_path;
-            }
-
             // We cannot make this parameter read-only because rclcpp does not allow undeclaring
             // read-only parameters, and we need to undeclare all plugin parameters in cleanup().
             m_plugin_name = declare_parameter(
@@ -170,7 +112,7 @@ namespace sfg_rerun_bridge_core
             clear();
         }
 
-        std::lock_guard lock(m_base_mutex);
+        std::lock_guard lock(m_mutex);
 
         for (const auto &[name, _] : m_declared_parameters)
         {
@@ -178,11 +120,30 @@ namespace sfg_rerun_bridge_core
         }
     }
 
+    std::string VisualizerPluginBase::get_entity_base_path() const
+    {
+        return rerun::escape_entity_path_part(m_identifier);
+    }
+
+    std::string VisualizerPluginBase::get_absolute_entity_path(const std::string &relative_entity_path) const
+    {
+        if (relative_entity_path.empty())
+        {
+            return get_entity_base_path();
+        }
+
+        if (relative_entity_path.front() == '/')
+        {
+            throw std::invalid_argument("The entity path '" + relative_entity_path + "' has to be relative to the plugin's root entity.");
+        }
+        return get_entity_base_path() + "/" + relative_entity_path;
+    }
+
     void VisualizerPluginBase::parameter_changed_callback(const rclcpp::Parameter &parameter)
     {
         std::function<void(const rclcpp::Parameter &)> callback;
         {
-            std::lock_guard lock(m_base_mutex);
+            std::lock_guard lock(m_mutex);
             auto iterator = m_declared_parameters.find(parameter.get_name());
 
             if (iterator == m_declared_parameters.end())

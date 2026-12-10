@@ -66,18 +66,14 @@ namespace sfg_rerun_bridge_core_plugins
             }
         }
 
-        log_timestamp(camera_info_msg->header.stamp.sec, camera_info_msg->header.stamp.nanosec);
-        log(get_entity_base_path(),
-            get_transform(camera_info_msg->header.stamp.sec, camera_info_msg->header.stamp.nanosec, camera_info_msg->header.frame_id),
+        set_time(camera_info_msg->header.stamp.sec, camera_info_msg->header.stamp.nanosec);
+        log("",
+            rerun::CoordinateFrame(camera_info_msg->header.frame_id),
             rerun::Points3D(std::move(positions)).with_colors(std::move(colors)));
-        log(get_pinhole_entity_path(),
+        log("pinhole",
             rerun::Pinhole(rerun::encodings::Mat3x3(camera_intrinsics.data()))
-                .with_resolution(static_cast<std::int32_t>(camera_info_msg->width), static_cast<std::int32_t>(camera_info_msg->height)));
-    }
-
-    std::string SpatialCameraVisualizer::get_pinhole_entity_path()
-    {
-        return get_entity_base_path() + "/_pinhole";
+                .with_resolution(static_cast<std::int32_t>(camera_info_msg->width), static_cast<std::int32_t>(camera_info_msg->height))
+                .with_parent_frame(camera_info_msg->header.frame_id));
     }
 }
 

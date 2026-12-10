@@ -20,15 +20,14 @@ namespace sfg_rerun_bridge_core_plugins
         void callback(const std_msgs::msg::String::ConstSharedPtr &msg);
 
     private:
-        std::string get_entity_root_path(const std::string &root);
-        void log_robot_description(const std::string &entity_path, const urdf::LinkConstSharedPtr &link);
-        void log_link_visual(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
+        static rerun::Transform3D to_transform(aiMatrix4x4 matrix);
+
+        void log_link(const std::string &entity_path, const urdf::LinkConstSharedPtr &link);
         void log_primitive(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
         void log_mesh(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
         void log_assimp_node(const std::string &entity_path, std::uint32_t &mesh_id, const aiScene *scene, const aiNode *node, aiMatrix4x4 parent_transform);
 
         std::string get_visuals_entity_path(const std::string &entity_path);
-        rerun::archetypes::Transform3D to_transform(aiMatrix4x4 matrix);
 
         // ROS parameters
         sfg_rerun_bridge_core::VisualizerPluginParameter<std::string> m_frame_id_prefix;

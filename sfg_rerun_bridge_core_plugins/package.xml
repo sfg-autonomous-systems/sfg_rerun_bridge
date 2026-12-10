@@ -17,6 +17,7 @@
   <depend>sfg_rerun_bridge_core</depend>
   <depend>sfg_utils</depend>
   <depend>std_msgs</depend>
+  <depend>tf2_msgs</depend>
   <depend>urdf</depend>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

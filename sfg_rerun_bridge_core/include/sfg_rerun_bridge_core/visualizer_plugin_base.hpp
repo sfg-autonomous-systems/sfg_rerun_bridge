@@ -48,19 +48,15 @@ namespace sfg_rerun_bridge_core
     protected:
         void clear();
         virtual void initialize();
-        std::string get_entity_base_path();
-        std::string get_reference_frame_id() const;
-        tf2_ros::Buffer &get_tf_buffer() const;
-        rerun::Transform3D get_transform(std::int32_t seconds, std::uint32_t nanosecs, const std::string &frame_id, const std::string &reference_frame_id = "") const;
-        void log_timestamp(std::chrono::nanoseconds timestamp) const;
-        void log_timestamp(std::int32_t seconds, std::uint32_t nanosecs) const;
-        void log_timestamp() const;
+        void set_time(std::chrono::nanoseconds timestamp) const;
+        void set_time(std::int32_t seconds, std::uint32_t nanosecs) const;
+        void set_time() const;
 
         template <typename... Args>
-        void log(const std::string &entity_path, Args &&...args);
+        void log(const std::string &relative_entity_path, Args &&...args);
 
         template <typename... Args>
-        void log_static(const std::string &entity_path, Args &&...args);
+        void log_static(const std::string &relative_entity_path, Args &&...args);
 
     private:
         class PluginInitializationGuard
@@ -74,18 +70,13 @@ namespace sfg_rerun_bridge_core
         };
 
         // Shared between the plugin and every subscription/timer callback it creates. The callbacks
-        // hold a shared_ptr to it, so it outlives the plugin. A callback that runs after the plugin
+        // hold a shared pointer to it, so it outlives the plugin. A callback that runs after the plugin
         // was torn down finds 'm_destroyed' set and returns without touching the plugin.
         struct CallbackGuard
         {
             std::mutex m_mutex;
             bool m_destroyed = false;
         };
-
-        // Wraps a subscription or timer callback so that it runs under the callback guard. Args is
-        // the exact signature of the callback, because rclcpp cannot deduce it from a generic lambda.
-        template <typename... Args, typename FunctionType>
-        auto make_guarded_callback(FunctionType &&function) const;
 
         void initialize_internal(
             const std::string &plugin_name,
@@ -94,9 +85,16 @@ namespace sfg_rerun_bridge_core
             const std::unordered_map<std::string, rclcpp::ParameterValue> &initial_parameters = {});
         virtual void initialize_internal() = 0;
         void cleanup();
+        std::string get_entity_base_path() const;
+        std::string get_absolute_entity_path(const std::string &relative_entity_path) const;
+
+        // Wraps a subscription or timer callback so that it runs under the callback guard. 'Args' is
+        // the exact signature of the callback, because rclcpp cannot deduce it from a generic lambda.
+        template <typename... Args, typename FunctionType>
+        auto make_guarded_callback(FunctionType &&function) const;
+
         void parameter_changed_callback(const rclcpp::Parameter &parameter);
         void parameter_event_callback(const rcl_interfaces::msg::ParameterEvent &event);
-
         template <typename DefaultValueType>
         rclcpp::Parameter declare_parameter(
             const std::string &name,
@@ -107,15 +105,14 @@ namespace sfg_rerun_bridge_core
         // ROS parameters
         std::string m_plugin_name;
         std::string m_identifier;
-        std::string m_entity_base_path;
 
         VisualizerPluginContext m_context;
         rclcpp::ParameterEventCallbackHandle::SharedPtr m_parameter_event_callback_handle;
         std::unordered_map<std::string, rclcpp::ParameterValue> m_initial_parameters;
         std::unordered_map<std::string, std::function<void(const rclcpp::Parameter &)>> m_declared_parameters;
-        std::mutex m_base_mutex;
         bool m_initializing;
         std::unordered_set<std::string> m_logged_entity_paths;
+        std::mutex m_mutex;
 
         // Each plugin instance has its own mutually exclusive callback group, so callbacks of one
         // instance run one at a time, while different instances still run in parallel.

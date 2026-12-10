@@ -102,14 +102,14 @@ namespace sfg_rerun_bridge_core
                                             [this](const rclcpp::Parameter &parameter)
                                             {
                                                 {
-                                                    std::lock_guard lock(m_message_mutex);
+                                                    std::lock_guard lock(m_mutex);
                                                     m_topic_names[Indices] = parameter.as_string();
                                                 }
                                                 initialize_subscriber<Indices>();
                                             })
                                             .template as_string();
                 {
-                    std::lock_guard lock(m_message_mutex);
+                    std::lock_guard lock(m_mutex);
                     m_topic_names[Indices] = topic_name;
                 }
                 for (const auto &[policy, qos_override_options] : s_qos_override_options)
@@ -122,14 +122,14 @@ namespace sfg_rerun_bridge_core
                                                [this, policy](const rclcpp::Parameter &parameter)
                                                {
                                                    {
-                                                       std::lock_guard lock(m_message_mutex);
+                                                       std::lock_guard lock(m_mutex);
                                                        rclcpp::detail::apply_qos_override(policy, parameter.get_parameter_value(), m_qos[Indices]);
                                                    }
                                                    initialize_subscriber<Indices>();
                                                })
                                                .get_parameter_value();
 
-                    std::lock_guard lock(m_message_mutex);
+                    std::lock_guard lock(m_mutex);
                     rclcpp::detail::apply_qos_override(
                         policy,
                         parameter_value,
@@ -188,7 +188,7 @@ namespace sfg_rerun_bridge_core
     template <size_t Index>
     void MessageVisualizerPlugin<DerivedType, MsgTypes...>::initialize_subscriber()
     {
-        std::lock_guard lock(m_message_mutex);
+        std::lock_guard lock(m_mutex);
         const auto &topic_name = m_topic_names[Index];
         const auto &qos = m_qos[Index];
 

@@ -20,6 +20,7 @@ find_package(sensor_msgs REQUIRED)
 find_package(sfg_rerun_bridge_core REQUIRED)
 find_package(sfg_utils REQUIRED)
 find_package(std_msgs REQUIRED)
+find_package(tf2_msgs REQUIRED)
 find_package(urdf REQUIRED)
 
 # ########################################################################################################
@@ -43,6 +44,7 @@ sfg_utils__add_library("${PROJECT_NAME}"
   sfg_rerun_bridge_core::sfg_rerun_bridge_core
   sfg_utils::sfg_utils
   std_msgs::std_msgs
+  tf2_msgs::tf2_msgs
   urdf::urdf
 )
 pluginlib_export_plugin_description_file("sfg_rerun_bridge_core" "plugins.xml")

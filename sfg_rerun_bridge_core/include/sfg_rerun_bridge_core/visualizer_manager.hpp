@@ -21,8 +21,7 @@ namespace sfg_rerun_bridge_core
         VisualizerManager(
             rclcpp::Node *node,
             rerun::RecordingStream *recording_stream,
-            rclcpp::ParameterEventHandler *parameter_event_handler,
-            tf2_ros::Buffer *tf_buffer);
+            rclcpp::ParameterEventHandler *parameter_event_handler);
         VisualizerManager(const VisualizerManager &) = delete;
         VisualizerManager &operator=(const VisualizerManager &) = delete;
         VisualizerManager(VisualizerManager &&) = delete;

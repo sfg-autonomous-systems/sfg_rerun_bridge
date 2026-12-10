@@ -10,29 +10,11 @@ namespace sfg_rerun_bridge_core
     VisualizerManager::VisualizerManager(
         rclcpp::Node *node,
         rerun::RecordingStream *recording_stream,
-        rclcpp::ParameterEventHandler *parameter_event_handler,
-        tf2_ros::Buffer *tf_buffer)
-        : m_context{recording_stream, node, parameter_event_handler, tf_buffer},
+        rclcpp::ParameterEventHandler *parameter_event_handler)
+        : m_context{recording_stream, node, parameter_event_handler},
           m_plugin_loader(sfg_pluginlib::PluginLoader<VisualizerPluginBase>::get(STRINGIFY(sfg_rerun_bridge_core), STRINGIFY(sfg_rerun_bridge_core::VisualizerPluginBase)))
     {
         // Declare and retrieve ROS parameters.
-        m_context.m_node->declare_parameter(
-            constants::tf_reference_frame_id_parameter_name,
-            "map",
-            rcl_interfaces::msg::ParameterDescriptor()
-                .set__dynamic_typing(true)
-                .set__description("The reference frame to use for logging. Sensor data will be transformed into this frame before being logged."));
-
-        m_context.m_node->declare_parameter(
-            constants::tf_lookup_timeout_parameter_name,
-            0.1,
-            rcl_interfaces::msg::ParameterDescriptor()
-                .set__dynamic_typing(true)
-                .set__description("The timeout duration for transform lookups.")
-                .set__floating_point_range({rcl_interfaces::msg::FloatingPointRange()
-                                                .set__from_value(0.0)
-                                                .set__to_value(1.0)}));
-
         m_context.m_node->declare_parameter(
             constants::sync_policy_queue_size_parameter_name,
             10,
@@ -46,8 +28,6 @@ namespace sfg_rerun_bridge_core
 
     VisualizerManager::~VisualizerManager()
     {
-        m_context.m_node->undeclare_parameter(constants::tf_reference_frame_id_parameter_name);
-        m_context.m_node->undeclare_parameter(constants::tf_lookup_timeout_parameter_name);
         m_context.m_node->undeclare_parameter(constants::sync_policy_queue_size_parameter_name);
     }
 

@@ -16,8 +16,11 @@ namespace sfg_rerun_bridge_core_plugins
             ++iter_x, ++iter_y, ++iter_z;
         }
 
-        log_timestamp(msg->header.stamp.sec, msg->header.stamp.nanosec);
-        log(get_entity_base_path(), get_transform(msg->header.stamp.sec, msg->header.stamp.nanosec, msg->header.frame_id), rerun::Points3D(std::move(positions)));
+        set_time(msg->header.stamp.sec, msg->header.stamp.nanosec);
+        log(
+            "",
+            rerun::CoordinateFrame(msg->header.frame_id),
+            rerun::Points3D(std::move(positions)));
     }
 }
 

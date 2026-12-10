@@ -14,8 +14,6 @@ find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sfg_pluginlib REQUIRED)
 find_package(sfg_utils REQUIRED)
-find_package(tf2_geometry_msgs REQUIRED)
-find_package(tf2_ros REQUIRED)
 
 include(FetchContent)
 FetchContent_Declare(rerun_sdk
@@ -40,14 +38,11 @@ sfg_utils__add_library("${PROJECT_NAME}"
   rerun_sdk
   sfg_pluginlib::sfg_pluginlib
   sfg_utils::sfg_utils
-  tf2_geometry_msgs::tf2_geometry_msgs
-  tf2_ros::tf2_ros
   EXPORT_DEPENDENCIES
   message_filters
   pluginlib
   rerun_sdk
   sfg_pluginlib
-  tf2_geometry_msgs
   ADDITIONAL_INSTALL_TARGETS
   rerun_sdk
 )
