@@ -24,5 +24,6 @@ namespace sfg_rerun_bridge_core_plugins
     private:
         // ROS parameters
         sfg_rerun_bridge_core::VisualizerPluginParameter<double> m_depth_scale;
+        sfg_rerun_bridge_core::VisualizerPluginParameter<double> m_image_plane_distance;
     };
 }

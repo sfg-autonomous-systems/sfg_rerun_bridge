@@ -19,6 +19,14 @@ namespace sfg_rerun_bridge_core_plugins
             1000.0,
             rcl_interfaces::msg::ParameterDescriptor()
                 .set__description("This measures how many depth map units are in a world unit. For instance, if a depth map uses millimeters and the world uses meters, this value would be 1000."));
+
+        m_image_plane_distance.initialize(
+            *this,
+            "image_plane_distance",
+            0.25,
+            rcl_interfaces::msg::ParameterDescriptor()
+                .set__description("The distance in world units from the camera origin to the image plane when the image is shown in a 3D view. This is only used for visualization.")
+                .set__floating_point_range({rcl_interfaces::msg::FloatingPointRange().set__from_value(0.0).set__to_value(10.0)}));
     }
 
     // Implementation based on https://github.com/rerun-io/cpp-example-ros2-bridge/blob/main/rerun_bridge/src/rerun_bridge/rerun_ros_interface.cpp.
@@ -73,7 +81,8 @@ namespace sfg_rerun_bridge_core_plugins
         log("pinhole",
             rerun::Pinhole(rerun::encodings::Mat3x3(camera_intrinsics.data()))
                 .with_resolution(static_cast<std::int32_t>(camera_info_msg->width), static_cast<std::int32_t>(camera_info_msg->height))
-                .with_parent_frame(camera_info_msg->header.frame_id));
+                .with_parent_frame(camera_info_msg->header.frame_id)
+                .with_image_plane_distance(static_cast<float>(m_image_plane_distance.get())));
     }
 }
 
