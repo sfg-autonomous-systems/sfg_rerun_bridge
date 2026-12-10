@@ -25,14 +25,14 @@ namespace sfg_rerun_bridge_core
                              [this](const rclcpp::Parameter &parameter)
                              {
                                  {
-                                     std::lock_guard lock(m_periodic_mutex);
+                                     std::lock_guard lock(m_mutex);
                                      m_frequency = parameter.as_double();
                                  }
                                  initialize_timer();
                              })
                              .as_double();
         {
-            std::lock_guard lock(m_periodic_mutex);
+            std::lock_guard lock(m_mutex);
             m_frequency = frequency;
         }
         initialize_timer();
@@ -41,7 +41,7 @@ namespace sfg_rerun_bridge_core
     template <typename DerivedType>
     void PeriodicVisualizerPlugin<DerivedType>::initialize_timer()
     {
-        std::lock_guard lock(m_periodic_mutex);
+        std::lock_guard lock(m_mutex);
 
         if (m_timer)
         {
