@@ -33,6 +33,7 @@ namespace sfg_rerun_bridge_core
         struct TopicInfo
         {
             std::string m_parameter_name;
+            std::string m_default_topic_name = "";
             rclcpp::ReliabilityPolicy m_reliability = rclcpp::ReliabilityPolicy::Reliable;
             rclcpp::DurabilityPolicy m_durability = rclcpp::DurabilityPolicy::Volatile;
             rclcpp::HistoryPolicy m_history = rclcpp::HistoryPolicy::KeepLast;

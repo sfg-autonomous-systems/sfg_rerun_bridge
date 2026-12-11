@@ -10,7 +10,7 @@ namespace sfg_rerun_bridge_core_plugins
     {
     public:
         static inline const std::array<TopicInfo, 1> s_topic_infos = {
-            {{"point_cloud", rclcpp::ReliabilityPolicy::BestEffort}}};
+            {{"point_cloud", "", rclcpp::ReliabilityPolicy::BestEffort}}};
 
         void callback(const sensor_msgs::msg::PointCloud2::ConstSharedPtr &msg);
     };

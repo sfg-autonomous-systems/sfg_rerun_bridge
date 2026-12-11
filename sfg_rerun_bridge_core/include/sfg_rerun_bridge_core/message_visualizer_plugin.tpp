@@ -95,7 +95,7 @@ namespace sfg_rerun_bridge_core
                 const auto msg_type = std::string(rosidl_generator_traits::name<typename std::tuple_element<Indices, MsgTypesTuple>::type>());
                 const auto topic_name = declare_parameter(
                                             topic_parameter_name,
-                                            "",
+                                            topic_info.m_default_topic_name,
                                             rcl_interfaces::msg::ParameterDescriptor()
                                                 .set__description("The name of the topic to subscribe to. An empty string disables the subscriber.")
                                                 .set__additional_constraints("plugin_name:=sfg_rerun_bridge_gui_plugins::TopicNameParameterValueGui msg_type:=" + msg_type),

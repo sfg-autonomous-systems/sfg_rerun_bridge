@@ -13,8 +13,8 @@ namespace sfg_rerun_bridge_core_plugins
     {
     public:
         static inline const std::array<TopicInfo, 2> s_topic_infos = {
-            {{"camera_info", rclcpp::ReliabilityPolicy::BestEffort},
-             {"intensity_image", rclcpp::ReliabilityPolicy::BestEffort}}};
+            {{"camera_info", "", rclcpp::ReliabilityPolicy::BestEffort},
+             {"intensity_image", "", rclcpp::ReliabilityPolicy::BestEffort}}};
 
         static message_filters::sync_policies::ExactTime<sensor_msgs::msg::CameraInfo, sensor_msgs::msg::Image> create_sync_policy(std::uint32_t queue_size);
 
