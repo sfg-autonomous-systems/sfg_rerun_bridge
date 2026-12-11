@@ -11,8 +11,8 @@ namespace sfg_rerun_bridge_core_plugins
     {
     public:
         static inline const std::array<TopicInfo, 2> s_topic_infos = {
-            {{"tf"},
-             {"tf_static", rclcpp::ReliabilityPolicy::Reliable, rclcpp::DurabilityPolicy::TransientLocal}}};
+            {{"tf", "/tf"},
+             {"tf_static", "/tf_static", rclcpp::ReliabilityPolicy::Reliable, rclcpp::DurabilityPolicy::TransientLocal}}};
 
         void initialize() override;
 
