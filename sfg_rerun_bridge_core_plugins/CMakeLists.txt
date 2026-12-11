@@ -14,6 +14,7 @@ find_package(assimp REQUIRED)
 find_package(cv_bridge REQUIRED)
 find_package(eigen3_cmake_module REQUIRED)
 find_package(Eigen3 REQUIRED)
+find_package(OpenCV REQUIRED COMPONENTS core imgcodecs imgproc)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sensor_msgs REQUIRED)
@@ -39,6 +40,9 @@ sfg_utils__add_library("${PROJECT_NAME}"
   assimp::assimp
   cv_bridge::cv_bridge
   Eigen3::Eigen
+  opencv_core
+  opencv_imgcodecs
+  opencv_imgproc
   rclcpp::rclcpp
   sensor_msgs::sensor_msgs
   sfg_rerun_bridge_core::sfg_rerun_bridge_core
