@@ -23,14 +23,15 @@ namespace sfg_rerun_bridge_core_plugins
     private:
         static rerun::Transform3D to_transform(aiMatrix4x4 matrix);
         static std::string resolve_mesh_path(const std::string &mesh_filename);
-        static std::optional<rerun::components::Color> to_urdf_material_color(const urdf::VisualConstSharedPtr &visual);
+        static std::optional<rerun::components::Color> to_color(const urdf::MaterialConstSharedPtr &material);
+        static std::optional<rerun::components::Color> to_color(const aiMaterial *material);
 
         void log_link(const std::string &entity_path, const urdf::LinkConstSharedPtr &link);
         void log_primitive(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
         void log_mesh(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
-        void log_glb_asset(const std::string &entity_path, const std::string &mesh_filepath, const urdf::VisualConstSharedPtr &visual);
-        void log_assimp_mesh(const std::string &entity_path, const std::string &mesh_filepath);
-        void log_assimp_node(const std::string &entity_path, std::uint32_t &mesh_id, const aiScene *scene, const aiNode *node, aiMatrix4x4 parent_transform);
+        void log_glb_asset(const std::string &entity_path, const std::string &mesh_filepath, const urdf::MaterialConstSharedPtr &material);
+        void log_assimp_mesh(const std::string &entity_path, const std::string &mesh_filepath, const urdf::MaterialConstSharedPtr &material);
+        void log_assimp_node(const std::string &entity_path, std::uint32_t &mesh_id, const aiScene *scene, const aiNode *node, aiMatrix4x4 parent_transform, const std::optional<rerun::components::Color> &override_color);
 
         std::string get_visuals_entity_path(const std::string &entity_path);
 
