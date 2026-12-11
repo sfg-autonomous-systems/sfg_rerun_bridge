@@ -3,6 +3,8 @@
 #include <ament_index_cpp/get_package_share_directory.hpp>
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
+#include <regex>
+#include <stdexcept>
 
 namespace sfg_rerun_bridge_core_plugins
 {
@@ -43,6 +45,43 @@ namespace sfg_rerun_bridge_core_plugins
             .with_scale({scaling.x, scaling.y, scaling.z});
     }
 
+    std::string RobotDescriptionVisualizer::resolve_mesh_path(const std::string &mesh_filename)
+    {
+        if (mesh_filename.rfind("package://", 0) != 0)
+        {
+            return mesh_filename;
+        }
+
+        static const std::regex mesh_filename_regex(R"(package://([^/]+)/(.*))");
+        std::smatch match;
+
+        if (!std::regex_match(mesh_filename, match, mesh_filename_regex))
+        {
+            throw std::runtime_error("Could not parse mesh filename '" + mesh_filename + "'.");
+        }
+
+        auto package_name = match[1].str();
+        auto package_relative_path = match[2].str();
+        auto package_share_directory = ament_index_cpp::get_package_share_directory(package_name);
+        return package_share_directory + "/" + package_relative_path;
+    }
+
+    std::optional<rerun::components::Color> RobotDescriptionVisualizer::to_urdf_material_color(const urdf::VisualConstSharedPtr &visual)
+    {
+        auto material = visual->material;
+
+        if (!material)
+        {
+            return std::nullopt;
+        }
+
+        return rerun::components::Color(
+            static_cast<std::uint8_t>(material->color.r * 255),
+            static_cast<std::uint8_t>(material->color.g * 255),
+            static_cast<std::uint8_t>(material->color.b * 255),
+            static_cast<std::uint8_t>(material->color.a * 255));
+    }
+
     void RobotDescriptionVisualizer::log_link(const std::string &entity_path, const urdf::LinkConstSharedPtr &link)
     {
         auto visual = link->visual;
@@ -78,13 +117,7 @@ namespace sfg_rerun_bridge_core_plugins
             static_cast<float>(visual->origin.rotation.w));
 
         auto geometry = visual->geometry;
-        auto material = visual->material;
-        auto color = material ? rerun::components::Color(
-                                    static_cast<std::uint8_t>(material->color.r * 255),
-                                    static_cast<std::uint8_t>(material->color.g * 255),
-                                    static_cast<std::uint8_t>(material->color.b * 255),
-                                    static_cast<std::uint8_t>(material->color.a * 255))
-                              : rerun::components::Color(200, 200, 200, 255);
+        auto color = to_urdf_material_color(visual).value_or(rerun::components::Color(200, 200, 200, 255));
 
         switch (geometry->type)
         {
@@ -139,39 +172,18 @@ namespace sfg_rerun_bridge_core_plugins
                 break;
         }
     }
+
     void RobotDescriptionVisualizer::log_mesh(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual)
     {
         auto geometry = visual->geometry;
         auto mesh = std::dynamic_pointer_cast<urdf::Mesh>(geometry);
-        std::string mesh_filepath = mesh->filename;
 
-        if (mesh_filepath.empty())
+        if (mesh->filename.empty())
         {
             return;
         }
 
-        if (mesh_filepath.rfind("package://", 0) == 0)
-        {
-            std::regex mesh_filename_regex(R"(package://([^/]+)/(.*))");
-            std::smatch match;
-
-            if (std::regex_search(mesh_filepath, match, mesh_filename_regex) && match.size() != 3)
-            {
-                throw std::runtime_error("Could not parse mesh filename '" + mesh_filepath + "'.");
-            }
-            auto package_name = match[1].str();
-            auto package_relative_path = match[2].str();
-            auto package_share_directory = ament_index_cpp::get_package_share_directory(package_name);
-            mesh_filepath = package_share_directory + "/" + package_relative_path;
-        }
-
-        Assimp::Importer importer;
-        const aiScene *scene = importer.ReadFile(mesh_filepath, aiProcess_Triangulate);
-
-        if (!scene)
-        {
-            throw std::runtime_error("Could not load mesh from file '" + mesh_filepath + "': " + importer.GetErrorString());
-        }
+        auto mesh_filepath = resolve_mesh_path(mesh->filename);
 
         auto position = rerun::components::Translation3D(
             static_cast<float>(visual->origin.position.x),
@@ -187,8 +199,21 @@ namespace sfg_rerun_bridge_core_plugins
             static_cast<float>(mesh->scale.y),
             static_cast<float>(mesh->scale.z));
 
-        std::uint32_t mesh_id = 0;
         log(entity_path, rerun::Transform3D().with_translation(position).with_rotation(rotation).with_scale(scale));
+        log_assimp_mesh(entity_path, mesh_filepath);
+    }
+
+    void RobotDescriptionVisualizer::log_assimp_mesh(const std::string &entity_path, const std::string &mesh_filepath)
+    {
+        Assimp::Importer importer;
+        const aiScene *scene = importer.ReadFile(mesh_filepath, aiProcess_Triangulate);
+
+        if (!scene)
+        {
+            throw std::runtime_error("Could not load mesh from file '" + mesh_filepath + "': " + importer.GetErrorString());
+        }
+
+        std::uint32_t mesh_id = 0;
         log_assimp_node(entity_path, mesh_id, scene, scene->mRootNode, aiMatrix4x4());
     }
 

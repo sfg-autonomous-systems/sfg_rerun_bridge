@@ -1,6 +1,7 @@
 #pragma once
 
 #include <assimp/scene.h>
+#include <optional>
 #include <std_msgs/msg/string.hpp>
 #include <string>
 #include <urdf/model.hpp>
@@ -21,10 +22,13 @@ namespace sfg_rerun_bridge_core_plugins
 
     private:
         static rerun::Transform3D to_transform(aiMatrix4x4 matrix);
+        static std::string resolve_mesh_path(const std::string &mesh_filename);
+        static std::optional<rerun::components::Color> to_urdf_material_color(const urdf::VisualConstSharedPtr &visual);
 
         void log_link(const std::string &entity_path, const urdf::LinkConstSharedPtr &link);
         void log_primitive(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
         void log_mesh(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
+        void log_assimp_mesh(const std::string &entity_path, const std::string &mesh_filepath);
         void log_assimp_node(const std::string &entity_path, std::uint32_t &mesh_id, const aiScene *scene, const aiNode *node, aiMatrix4x4 parent_transform);
 
         std::string get_visuals_entity_path(const std::string &entity_path);
