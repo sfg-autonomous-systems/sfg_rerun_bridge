@@ -7,13 +7,94 @@
 #include <cctype>
 #include <cmath>
 #include <filesystem>
+#include <opencv2/imgcodecs.hpp>
+#include <opencv2/imgproc.hpp>
+#include <rclcpp/logging.hpp>
 #include <regex>
 #include <stdexcept>
+
+#define STRINGIFY(x) #x
 
 namespace sfg_rerun_bridge_core_plugins
 {
     namespace detail
     {
+        // Loads the base color texture of an Assimp material, either embedded in the mesh file or from an
+        // external image file next to the mesh file.
+        std::optional<cv::Mat> load_texture(
+            const aiScene *scene,
+            const aiMaterial *material,
+            const std::filesystem::path &mesh_filepath)
+        {
+            auto texture_path = aiString();
+
+            if (material->GetTexture(aiTextureType_BASE_COLOR, 0, &texture_path) != AI_SUCCESS &&
+                material->GetTexture(aiTextureType_DIFFUSE, 0, &texture_path) != AI_SUCCESS)
+            {
+                return std::nullopt;
+            }
+
+            auto logger = rclcpp::get_logger(STRINGIFY(RobotDescriptionVisualizer));
+            auto image = cv::Mat();
+
+            if (const auto embedded_texture = scene->GetEmbeddedTexture(texture_path.C_Str()))
+            {
+                if (embedded_texture->mHeight == 0)
+                {
+                    // The image is compressed (e.g. PNG or JPEG) and 'mWidth' is its size in bytes.
+                    auto buffer = cv::Mat(1, static_cast<int>(embedded_texture->mWidth), CV_8UC1, embedded_texture->pcData);
+                    image = cv::imdecode(buffer, cv::IMREAD_UNCHANGED);
+                }
+                else
+                {
+                    // The image is uncompressed and consists of aiTexel, which are 8-bit BGRA.
+                    image = cv::Mat(
+                                static_cast<int>(embedded_texture->mHeight),
+                                static_cast<int>(embedded_texture->mWidth),
+                                CV_8UC4,
+                                embedded_texture->pcData)
+                                .clone();
+                }
+            }
+            else
+            {
+                image = cv::imread((mesh_filepath.parent_path() / texture_path.C_Str()).string(), cv::IMREAD_UNCHANGED);
+            }
+
+            if (image.empty())
+            {
+                RCLCPP_WARN(logger, "Could not load texture '%s' of mesh '%s'.", texture_path.C_Str(), mesh_filepath.c_str());
+                return std::nullopt;
+            }
+
+            if (image.depth() == CV_16U)
+            {
+                image.convertTo(image, CV_8U, 255.0 / 65535.0);
+            }
+            else if (image.depth() != CV_8U)
+            {
+                RCLCPP_WARN(logger, "Texture '%s' of mesh '%s' has an unsupported bit depth.", texture_path.C_Str(), mesh_filepath.c_str());
+                return std::nullopt;
+            }
+
+            switch (image.channels())
+            {
+                case 1:
+                    cv::cvtColor(image, image, cv::COLOR_GRAY2RGB);
+                    break;
+                case 3:
+                    cv::cvtColor(image, image, cv::COLOR_BGR2RGB);
+                    break;
+                case 4:
+                    cv::cvtColor(image, image, cv::COLOR_BGRA2RGBA);
+                    break;
+                default:
+                    RCLCPP_WARN(logger, "Texture '%s' of mesh '%s' has an unsupported number of channels.", texture_path.C_Str(), mesh_filepath.c_str());
+                    return std::nullopt;
+            }
+            return image;
+        }
+
         // Converts a linear color channel to sRGB using the sRGB transfer function defined in IEC 61966-2-1
         // (see https://en.wikipedia.org/wiki/SRGB#Transfer_function_(%22gamma%22)).
         float linear_to_srgb(float value)
@@ -22,6 +103,13 @@ namespace sfg_rerun_bridge_core_plugins
             return value <= 0.0031308f ? value * 12.92f : 1.055f * std::pow(value, 1.0f / 2.4f) - 0.055f;
         }
     }
+
+    struct RobotDescriptionVisualizer::Albedo
+    {
+    public:
+        std::optional<rerun::components::Color> m_color;
+        std::optional<cv::Mat> m_texture;
+    };
 
     void RobotDescriptionVisualizer::initialize()
     {
@@ -36,7 +124,7 @@ namespace sfg_rerun_bridge_core_plugins
             "override_mesh_materials",
             false,
             rcl_interfaces::msg::ParameterDescriptor()
-                .set__description("If true, the URDF <material> color replaces the base color of the mesh's own materials."));
+                .set__description("If true, the URDF material color replaces the base color of the mesh's own materials."));
     }
 
     void RobotDescriptionVisualizer::callback(const std_msgs::msg::String::ConstSharedPtr &msg)
@@ -74,7 +162,7 @@ namespace sfg_rerun_bridge_core_plugins
             return mesh_filename;
         }
 
-        static const std::regex mesh_filename_regex(R"(package://([^/]+)/(.*))");
+        static const auto mesh_filename_regex = std::regex(R"(package://([^/]+)/(.*))");
         std::smatch match;
 
         if (!std::regex_match(mesh_filename, match, mesh_filename_regex))
@@ -178,10 +266,9 @@ namespace sfg_rerun_bridge_core_plugins
             static_cast<float>(visual->origin.rotation.y),
             static_cast<float>(visual->origin.rotation.z),
             static_cast<float>(visual->origin.rotation.w));
-
-        auto geometry = visual->geometry;
         auto color = to_color(visual->material).value_or(rerun::components::Color(200, 200, 200, 255));
 
+        auto geometry = visual->geometry;
         switch (geometry->type)
         {
             case urdf::Geometry::BOX:
@@ -240,7 +327,6 @@ namespace sfg_rerun_bridge_core_plugins
     {
         auto geometry = visual->geometry;
         auto mesh = std::dynamic_pointer_cast<urdf::Mesh>(geometry);
-
         if (mesh->filename.empty())
         {
             return;
@@ -298,7 +384,9 @@ namespace sfg_rerun_bridge_core_plugins
     void RobotDescriptionVisualizer::log_assimp_mesh(const std::string &entity_path, const std::string &mesh_filepath, const urdf::MaterialConstSharedPtr &material)
     {
         Assimp::Importer importer;
-        const aiScene *scene = importer.ReadFile(mesh_filepath, aiProcess_Triangulate);
+        // Flip the texture coordinates because Rerun's texture coordinate origin is the top left corner,
+        // whereas Assimp's is the bottom left corner.
+        const auto scene = importer.ReadFile(mesh_filepath, aiProcess_Triangulate | aiProcess_FlipUVs);
 
         if (!scene)
         {
@@ -307,7 +395,16 @@ namespace sfg_rerun_bridge_core_plugins
 
         std::uint32_t mesh_id = 0;
         auto override_color = m_override_mesh_materials.get() ? to_color(material) : std::nullopt;
-        log_assimp_node(entity_path, mesh_id, scene, scene->mRootNode, aiMatrix4x4(), override_color);
+        // Resolve the albedo of each material once, since meshes may share materials.
+        auto albedos = std::vector<Albedo>();
+        albedos.reserve(scene->mNumMaterials);
+        for (std::uint32_t index = 0; index < scene->mNumMaterials; index++)
+        {
+            albedos.push_back(Albedo{
+                override_color ? override_color : to_color(scene->mMaterials[index]),
+                detail::load_texture(scene, scene->mMaterials[index], mesh_filepath)});
+        }
+        log_assimp_node(entity_path, mesh_id, scene, scene->mRootNode, aiMatrix4x4(), albedos);
     }
 
     void RobotDescriptionVisualizer::log_assimp_node(
@@ -316,13 +413,13 @@ namespace sfg_rerun_bridge_core_plugins
         const aiScene *scene,
         const aiNode *node,
         aiMatrix4x4 parent_transform,
-        const std::optional<rerun::components::Color> &override_color)
+        const std::vector<Albedo> &albedos)
     {
         auto transform = parent_transform * node->mTransformation;
 
-        for (std::uint32_t mesh_index = 0; mesh_index < node->mNumMeshes; mesh_index++)
+        for (std::uint32_t index = 0; index < node->mNumMeshes; index++)
         {
-            const aiMesh *mesh = scene->mMeshes[node->mMeshes[mesh_index]];
+            const auto *mesh = scene->mMeshes[node->mMeshes[index]];
             const auto num_vertices = mesh->mNumVertices;
             const auto num_faces = mesh->mNumFaces;
 
@@ -378,11 +475,26 @@ namespace sfg_rerun_bridge_core_plugins
                     mesh->mFaces[face].mIndices[2]));
             }
 
-            std::vector<rerun::components::AlbedoFactor> albedo_factors;
-            // Multiplies the vertex colors. Its alpha channel sets the transparency of the whole mesh.
-            if (auto color = override_color ? override_color : to_color(scene->mMaterials[mesh->mMaterialIndex]))
+            const auto &albedo = albedos[mesh->mMaterialIndex];
+
+            auto albedo_factors = std::vector<rerun::components::AlbedoFactor>();
+            // The albedo factor multiplies the vertex colors and the texture. Its alpha channel sets the transparency of the whole mesh.
+            if (albedo.m_color)
             {
-                albedo_factors.emplace_back(color->rgba);
+                albedo_factors.emplace_back(albedo.m_color->rgba);
+            }
+
+            auto albedo_texture_buffers = std::vector<rerun::components::ImageBuffer>();
+            auto albedo_texture_formats = std::vector<rerun::components::ImageFormat>();
+            if (albedo.m_texture && !texcoords.empty())
+            {
+                const auto &texture = *albedo.m_texture;
+                // Borrowing is safe because the texture outlives the log call below.
+                albedo_texture_buffers.emplace_back(rerun::Collection<std::uint8_t>::borrow(texture.data, texture.total() * texture.elemSize()));
+                albedo_texture_formats.emplace_back(
+                    rerun::WidthHeight(static_cast<std::uint32_t>(texture.cols), static_cast<std::uint32_t>(texture.rows)),
+                    texture.channels() == 4 ? rerun::ColorModel::RGBA : rerun::ColorModel::RGB,
+                    rerun::ChannelDatatype::U8);
             }
 
             log(entity_path + "/mesh_" + std::to_string(mesh_id++),
@@ -393,12 +505,14 @@ namespace sfg_rerun_bridge_core_plugins
                     .with_vertex_colors(colors)
                     .with_vertex_texcoords(texcoords)
                     .with_triangle_indices(triangle_indices)
-                    .with_many_albedo_factor(albedo_factors));
+                    .with_many_albedo_factor(albedo_factors)
+                    .with_many_albedo_texture_buffer(albedo_texture_buffers)
+                    .with_many_albedo_texture_format(albedo_texture_formats));
         }
 
-        for (std::uint32_t child_index = 0; child_index < node->mNumChildren; child_index++)
+        for (std::uint32_t index = 0; index < node->mNumChildren; index++)
         {
-            log_assimp_node(entity_path, mesh_id, scene, node->mChildren[child_index], transform, override_color);
+            log_assimp_node(entity_path, mesh_id, scene, node->mChildren[index], transform, albedos);
         }
     }
 
@@ -407,6 +521,8 @@ namespace sfg_rerun_bridge_core_plugins
         return entity_path + "/visuals";
     }
 }
+
+#undef STRINGIFY
 
 #include <pluginlib/class_list_macros.hpp>
 

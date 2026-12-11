@@ -11,6 +11,7 @@
   <depend>assimp</depend>
   <depend>cv_bridge</depend>
   <depend>eigen</depend>
+  <depend>libopencv-dev</depend>
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
   <depend>sensor_msgs</depend>
