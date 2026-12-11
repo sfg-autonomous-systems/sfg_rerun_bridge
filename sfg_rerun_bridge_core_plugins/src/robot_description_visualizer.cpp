@@ -134,6 +134,7 @@ namespace sfg_rerun_bridge_core_plugins
             return;
         }
 
+        clear();
         set_time();
 
         for (const auto &[name, link] : m_model.links_)
