@@ -28,6 +28,7 @@ namespace sfg_rerun_bridge_core_plugins
         void log_link(const std::string &entity_path, const urdf::LinkConstSharedPtr &link);
         void log_primitive(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
         void log_mesh(const std::string &entity_path, const urdf::VisualConstSharedPtr &visual);
+        void log_glb_asset(const std::string &entity_path, const std::string &mesh_filepath, const urdf::VisualConstSharedPtr &visual);
         void log_assimp_mesh(const std::string &entity_path, const std::string &mesh_filepath);
         void log_assimp_node(const std::string &entity_path, std::uint32_t &mesh_id, const aiScene *scene, const aiNode *node, aiMatrix4x4 parent_transform);
 
@@ -35,6 +36,7 @@ namespace sfg_rerun_bridge_core_plugins
 
         // ROS parameters
         sfg_rerun_bridge_core::VisualizerPluginParameter<std::string> m_frame_id_prefix;
+        sfg_rerun_bridge_core::VisualizerPluginParameter<bool> m_override_mesh_materials;
 
         urdf::Model m_model;
     };

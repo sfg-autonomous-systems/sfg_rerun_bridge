@@ -1,8 +1,11 @@
 #include "sfg_rerun_bridge_core_plugins/robot_description_visualizer.hpp"
 
+#include <algorithm>
 #include <ament_index_cpp/get_package_share_directory.hpp>
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
+#include <cctype>
+#include <filesystem>
 #include <regex>
 #include <stdexcept>
 
@@ -15,6 +18,13 @@ namespace sfg_rerun_bridge_core_plugins
             "frame_id_prefix",
             std::string(""),
             rcl_interfaces::msg::ParameterDescriptor());
+
+        m_override_mesh_materials.initialize(
+            *this,
+            "override_mesh_materials",
+            false,
+            rcl_interfaces::msg::ParameterDescriptor()
+                .set__description("If true, the URDF <material> color replaces the base color of the mesh's own materials."));
     }
 
     void RobotDescriptionVisualizer::callback(const std_msgs::msg::String::ConstSharedPtr &msg)
@@ -200,7 +210,39 @@ namespace sfg_rerun_bridge_core_plugins
             static_cast<float>(mesh->scale.z));
 
         log(entity_path, rerun::Transform3D().with_translation(position).with_rotation(rotation).with_scale(scale));
-        log_assimp_mesh(entity_path, mesh_filepath);
+
+        auto extension = std::filesystem::path(mesh_filepath).extension().string();
+        std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c)
+                       { return static_cast<char>(std::tolower(c)); });
+
+        if (extension == ".glb")
+        {
+            log_glb_asset(entity_path, mesh_filepath, visual);
+        }
+        else
+        {
+            log_assimp_mesh(entity_path, mesh_filepath);
+        }
+    }
+
+    void RobotDescriptionVisualizer::log_glb_asset(const std::string &entity_path, const std::string &mesh_filepath, const urdf::VisualConstSharedPtr &visual)
+    {
+        auto result = rerun::Asset3D::from_file_path(mesh_filepath);
+        if (result.is_err())
+        {
+            throw std::runtime_error("Could not load mesh from file '" + mesh_filepath + "': " + result.error.description);
+        }
+        auto asset = std::move(result.value);
+
+        if (m_override_mesh_materials.get())
+        {
+            if (auto color = to_urdf_material_color(visual))
+            {
+                // Replaces the base color factor of every material in the asset. Textures are multiplied by it.
+                asset = std::move(asset).with_albedo_factor(rerun::components::AlbedoFactor(color->rgba));
+            }
+        }
+        log(entity_path + "/asset", asset);
     }
 
     void RobotDescriptionVisualizer::log_assimp_mesh(const std::string &entity_path, const std::string &mesh_filepath)
