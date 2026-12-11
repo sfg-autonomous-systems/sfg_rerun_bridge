@@ -11,9 +11,9 @@
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
   <depend>sfg_imgui_vendor</depend>
+  <depend>sfg_pluginlib</depend>
   <depend>sfg_rerun_bridge_core</depend>
   <depend>sfg_utils</depend>
-  <depend>uuid</depend>
 
   <buildtool_depend>ament_cmake</buildtool_depend>
 

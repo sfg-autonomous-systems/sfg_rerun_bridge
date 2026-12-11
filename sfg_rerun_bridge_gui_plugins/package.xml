@@ -9,6 +9,7 @@
 
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
+  <depend>sfg_imgui_vendor</depend>
   <depend>sfg_rerun_bridge_gui</depend>
   <depend>sfg_utils</depend>
 
