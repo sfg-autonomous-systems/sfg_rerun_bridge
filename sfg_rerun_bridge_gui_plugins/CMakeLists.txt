@@ -13,6 +13,7 @@ cmake_policy(SET CMP0072 NEW)
 find_package(ament_cmake REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(sfg_imgui_vendor REQUIRED)
 find_package(sfg_rerun_bridge_gui REQUIRED)
 find_package(sfg_utils REQUIRED)
 
@@ -29,9 +30,16 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "src/topic_name_parameter_value_gui.cpp"
   "src/unsupported_parameter_value_gui.cpp"
   DEPENDENCIES
+  PUBLIC
   rclcpp::rclcpp
   sfg_rerun_bridge_gui::sfg_rerun_bridge_gui
+  PRIVATE
+  pluginlib::pluginlib
+  sfg_imgui_vendor::sfg_imgui_vendor
   sfg_utils::sfg_utils
+  EXPORT_DEPENDENCIES
+  rclcpp
+  sfg_rerun_bridge_gui
 )
 pluginlib_export_plugin_description_file("sfg_rerun_bridge_gui" "plugins.xml")
 

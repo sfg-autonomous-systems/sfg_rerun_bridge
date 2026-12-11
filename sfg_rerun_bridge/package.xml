@@ -9,6 +9,8 @@
 
   <depend>rclcpp</depend>
   <depend>rclcpp_components</depend>
+  <depend>sfg_imgui_vendor</depend>
+  <depend>sfg_rerun_bridge_core</depend>
   <depend>sfg_rerun_bridge_gui</depend>
   <depend>sfg_rerun_bridge_msgs</depend>
   <depend>sfg_utils</depend>

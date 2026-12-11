@@ -14,6 +14,7 @@ find_package(assimp REQUIRED)
 find_package(cv_bridge REQUIRED)
 find_package(eigen3_cmake_module REQUIRED)
 find_package(Eigen3 REQUIRED)
+find_package(message_filters REQUIRED)
 find_package(OpenCV REQUIRED COMPONENTS core imgcodecs imgproc)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
@@ -36,20 +37,32 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "src/spatial_camera_visualizer.cpp"
   "src/tf_tree_visualizer.cpp"
   DEPENDENCIES
-  ament_index_cpp::ament_index_cpp
+  PUBLIC
   assimp::assimp
+  message_filters::message_filters
+  rclcpp::rclcpp
+  sensor_msgs::sensor_msgs
+  sfg_rerun_bridge_core::sfg_rerun_bridge_core
+  std_msgs::std_msgs
+  tf2_msgs::tf2_msgs
+  urdf::urdf
+  PRIVATE
+  ament_index_cpp::ament_index_cpp
   cv_bridge::cv_bridge
   Eigen3::Eigen
   opencv_core
   opencv_imgcodecs
   opencv_imgproc
-  rclcpp::rclcpp
-  sensor_msgs::sensor_msgs
-  sfg_rerun_bridge_core::sfg_rerun_bridge_core
-  sfg_utils::sfg_utils
-  std_msgs::std_msgs
-  tf2_msgs::tf2_msgs
-  urdf::urdf
+  pluginlib::pluginlib
+  EXPORT_DEPENDENCIES
+  assimp
+  message_filters
+  rclcpp
+  sensor_msgs
+  sfg_rerun_bridge_core
+  std_msgs
+  tf2_msgs
+  urdf
 )
 pluginlib_export_plugin_description_file("sfg_rerun_bridge_core" "plugins.xml")
 

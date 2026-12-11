@@ -15,6 +15,7 @@ find_package(magic_enum CONFIG REQUIRED)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(sfg_imgui_vendor REQUIRED)
+find_package(sfg_pluginlib REQUIRED)
 find_package(sfg_rerun_bridge_core REQUIRED)
 find_package(sfg_utils REQUIRED)
 
@@ -28,14 +29,19 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "src/visualizer_gui.cpp"
   "src/visualizer_manager_gui.cpp"
   DEPENDENCIES
+  PUBLIC
+  magic_enum::magic_enum
   pluginlib::pluginlib
   rclcpp::rclcpp
   sfg_imgui_vendor::sfg_imgui_vendor
   sfg_rerun_bridge_core::sfg_rerun_bridge_core
+  PRIVATE
+  sfg_pluginlib::sfg_pluginlib
   sfg_utils::sfg_utils
-  magic_enum::magic_enum
   EXPORT_DEPENDENCIES
   magic_enum
+  pluginlib
+  rclcpp
   sfg_imgui_vendor
   sfg_rerun_bridge_core
 )

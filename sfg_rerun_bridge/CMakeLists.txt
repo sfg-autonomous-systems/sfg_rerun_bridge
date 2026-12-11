@@ -13,6 +13,8 @@ cmake_policy(SET CMP0072 NEW)
 find_package(ament_cmake REQUIRED)
 find_package(rclcpp REQUIRED)
 find_package(rclcpp_components REQUIRED)
+find_package(sfg_imgui_vendor REQUIRED)
+find_package(sfg_rerun_bridge_core REQUIRED)
 find_package(sfg_rerun_bridge_gui REQUIRED)
 find_package(sfg_rerun_bridge_msgs REQUIRED)
 find_package(sfg_utils REQUIRED)
@@ -27,11 +29,21 @@ sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
   "src/rerun_bridge_component.cpp"
   "src/rerun_bridge.cpp"
   DEPENDENCIES
+  PUBLIC
   rclcpp::rclcpp
-  rclcpp_components::component
+  sfg_imgui_vendor::sfg_imgui_vendor
+  sfg_rerun_bridge_core::sfg_rerun_bridge_core
   sfg_rerun_bridge_gui::sfg_rerun_bridge_gui
   sfg_rerun_bridge_msgs::sfg_rerun_bridge_msgs
+  PRIVATE
+  rclcpp_components::component
   sfg_utils::sfg_utils
+  EXPORT_DEPENDENCIES
+  rclcpp
+  sfg_imgui_vendor
+  sfg_rerun_bridge_core
+  sfg_rerun_bridge_gui
+  sfg_rerun_bridge_msgs
 )
 
 if(BUILD_TESTING)

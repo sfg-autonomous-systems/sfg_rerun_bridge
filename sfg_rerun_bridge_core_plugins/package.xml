@@ -12,6 +12,7 @@
   <depend>cv_bridge</depend>
   <depend>eigen</depend>
   <depend>libopencv-dev</depend>
+  <depend>message_filters</depend>
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
   <depend>sensor_msgs</depend>

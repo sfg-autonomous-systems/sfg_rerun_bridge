@@ -33,16 +33,20 @@ sfg_utils__add_library("${PROJECT_NAME}"
   "src/visualizer_plugin_base.cpp"
   "src/visualizer.cpp"
   DEPENDENCIES
+  PUBLIC
   message_filters::message_filters
   pluginlib::pluginlib
+  rclcpp::rclcpp
   rerun_sdk
-  sfg_pluginlib::sfg_pluginlib
   sfg_utils::sfg_utils
+  PRIVATE
+  sfg_pluginlib::sfg_pluginlib
   EXPORT_DEPENDENCIES
   message_filters
   pluginlib
+  rclcpp
   rerun_sdk
-  sfg_pluginlib
+  sfg_utils
   ADDITIONAL_INSTALL_TARGETS
   rerun_sdk
 )
