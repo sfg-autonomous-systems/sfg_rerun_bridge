@@ -19,7 +19,7 @@ namespace sfg_rerun_bridge_core_plugins
         static message_filters::sync_policies::ExactTime<sensor_msgs::msg::CameraInfo, sensor_msgs::msg::Image> create_sync_policy(std::uint32_t queue_size);
 
         void initialize() override;
-        void callback(const sensor_msgs::msg::CameraInfo::ConstSharedPtr &camera_info_msg, const sensor_msgs::msg::Image::ConstSharedPtr &intensity_image_msg);
+        void callback(const sensor_msgs::msg::CameraInfo::ConstSharedPtr &camera_info_msg, const sensor_msgs::msg::Image::ConstSharedPtr &image_msg);
 
     private:
         // ROS parameters

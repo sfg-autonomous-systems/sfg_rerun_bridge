@@ -18,6 +18,7 @@ find_package(message_filters REQUIRED)
 find_package(OpenCV REQUIRED COMPONENTS core imgcodecs imgproc)
 find_package(pluginlib REQUIRED)
 find_package(rclcpp REQUIRED)
+find_package(rcpputils REQUIRED)
 find_package(sensor_msgs REQUIRED)
 find_package(sfg_rerun_bridge_core REQUIRED)
 find_package(sfg_utils REQUIRED)
@@ -54,6 +55,7 @@ sfg_utils__add_library("${PROJECT_NAME}"
   opencv_imgcodecs
   opencv_imgproc
   pluginlib::pluginlib
+  rcpputils::rcpputils
   sfg_utils::sfg_utils
   EXPORT_DEPENDENCIES
   assimp

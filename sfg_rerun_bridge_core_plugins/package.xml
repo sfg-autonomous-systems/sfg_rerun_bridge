@@ -15,6 +15,7 @@
   <depend>message_filters</depend>
   <depend>pluginlib</depend>
   <depend>rclcpp</depend>
+  <depend>rcpputils</depend>
   <depend>sensor_msgs</depend>
   <depend>sfg_rerun_bridge_core</depend>
   <depend>sfg_utils</depend>
