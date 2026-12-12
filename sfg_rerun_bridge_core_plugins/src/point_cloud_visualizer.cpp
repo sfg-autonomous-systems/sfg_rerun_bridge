@@ -25,7 +25,6 @@ namespace sfg_rerun_bridge_core_plugins
         std::vector<rerun::Position3D> positions;
         positions.reserve(point_count);
         sensor_msgs::PointCloud2ConstIterator<float> iter_x(*msg, "x"), iter_y(*msg, "y"), iter_z(*msg, "z");
-
         while (iter_x != iter_x.end())
         {
             // Organized point clouds mark missing measurements with NaN, so we skip points that are not finite.
