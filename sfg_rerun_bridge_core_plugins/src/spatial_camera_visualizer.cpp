@@ -1,5 +1,6 @@
 #include "sfg_rerun_bridge_core_plugins/spatial_camera_visualizer.hpp"
 
+#include <cmath>
 #include <cv_bridge/cv_bridge.hpp>
 #include <eigen3/Eigen/Core>
 #include <opencv2/core/eigen.hpp>
@@ -47,7 +48,10 @@ namespace sfg_rerun_bridge_core_plugins
         }
 
         Eigen::Matrix3f camera_intrinsics = Eigen::Map<const Eigen::Matrix<double, 3, 3, Eigen::RowMajor>>(camera_info_msg->k.data()).cast<float>();
-        auto intensity_image = cv_bridge::toCvCopy(intensity_image_msg, "bgr8")->image;
+
+        // The color image is used without a conversion if it is already RGB or BGR, and converted to RGB otherwise.
+        const auto is_bgr = intensity_image_msg->encoding == sensor_msgs::image_encodings::BGR8;
+        const auto intensity_image = cv_bridge::toCvShare(intensity_image_msg, is_bgr ? "bgr8" : "rgb8");
         cv::Mat depth_image = cv_bridge::toCvCopy(depth_image_msg, "32FC1")->image / static_cast<float>(m_depth_scale.get());
 
         const float fx = camera_intrinsics(0, 0);
@@ -56,21 +60,28 @@ namespace sfg_rerun_bridge_core_plugins
         const float cy = camera_intrinsics(1, 2);
 
         std::vector<rerun::components::Position3D> positions;
-        positions.reserve(camera_info_msg->width * camera_info_msg->height);
+        positions.reserve(depth_image.total());
         std::vector<rerun::components::Color> colors;
-        colors.reserve(camera_info_msg->width * camera_info_msg->height);
+        colors.reserve(depth_image.total());
 
-        for (size_t v = 0; v < camera_info_msg->height; v++)
+        for (int v = 0; v < depth_image.rows; v++)
         {
-            for (size_t u = 0; u < camera_info_msg->width; u++)
+            for (int u = 0; u < depth_image.cols; u++)
             {
                 float z = depth_image.at<float>(v, u);
+
+                // Pixels with a depth of zero, a negative depth, NaN or infinity carry no measurement, so we skip them.
+                if (!(z > 0.0f) || std::isinf(z))
+                {
+                    continue;
+                }
+
                 float x = (static_cast<float>(u) - cx) / fx * z;
                 float y = (static_cast<float>(v) - cy) / fy * z;
                 positions.emplace_back(x, y, z);
 
-                const cv::Vec3b &color = intensity_image.at<cv::Vec3b>(v, u);
-                colors.emplace_back(color[2], color[1], color[0]);
+                const cv::Vec3b &color = intensity_image->image.at<cv::Vec3b>(v, u);
+                colors.emplace_back(color[is_bgr ? 2 : 0], color[1], color[is_bgr ? 0 : 2]);
             }
         }
 
