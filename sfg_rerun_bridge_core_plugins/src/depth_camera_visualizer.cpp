@@ -3,6 +3,8 @@
 #include <cv_bridge/cv_bridge.hpp>
 #include <eigen3/Eigen/Core>
 
+#include "sfg_rerun_bridge_core_plugins/image_utils.hpp"
+
 namespace sfg_rerun_bridge_core_plugins
 {
     message_filters::sync_policies::ExactTime<sensor_msgs::msg::CameraInfo, sensor_msgs::msg::Image> DepthCameraVisualizer::create_sync_policy(std::uint32_t queue_size)
@@ -28,16 +30,49 @@ namespace sfg_rerun_bridge_core_plugins
                 .set__floating_point_range({rcl_interfaces::msg::FloatingPointRange().set__from_value(0.0).set__to_value(10.0)}));
     }
 
-    // Implementation based on https://github.com/rerun-io/cpp-example-ros2-bridge/blob/main/rerun_bridge/src/rerun_bridge/rerun_ros_interface.cpp.
-    void DepthCameraVisualizer::callback(const sensor_msgs::msg::CameraInfo::ConstSharedPtr &camera_info_msg, const sensor_msgs::msg::Image::ConstSharedPtr &depth_image_msg)
+    void DepthCameraVisualizer::callback(const sensor_msgs::msg::CameraInfo::ConstSharedPtr &camera_info_msg, const sensor_msgs::msg::Image::ConstSharedPtr &image_msg)
     {
-        if (sensor_msgs::image_encodings::numChannels(depth_image_msg->encoding) != 1)
+        if (sensor_msgs::image_encodings::numChannels(image_msg->encoding) != 1)
         {
             throw std::runtime_error("Only single channel depth images are supported.");
         }
 
         Eigen::Matrix3f camera_intrinsics = Eigen::Map<const Eigen::Matrix<double, 3, 3, Eigen::RowMajor>>(camera_info_msg->k.data()).cast<float>();
-        auto depth_image = cv_bridge::toCvCopy(depth_image_msg, "32FC1")->image;
+
+        // Rerun supports 16-bit integer and 32-bit float depth images natively, so we pass the message's buffer through
+        // without copying. This also keeps 16-bit images at half the size of the float conversion. 'depth_scale' applies
+        // to the raw values in both cases, exactly as before. Other encodings are converted to float first.
+        std::optional<rerun::encodings::ChannelDatatype> datatype;
+        std::size_t bytes_per_pixel = 0;
+
+        if (image_msg->encoding == sensor_msgs::image_encodings::TYPE_16UC1 || image_msg->encoding == sensor_msgs::image_encodings::MONO16)
+        {
+            datatype = rerun::encodings::ChannelDatatype::U16;
+            bytes_per_pixel = 2;
+        }
+        else if (image_msg->encoding == sensor_msgs::image_encodings::TYPE_32FC1)
+        {
+            datatype = rerun::encodings::ChannelDatatype::F32;
+            bytes_per_pixel = 4;
+        }
+
+        rerun::DepthImage image;
+
+        if (datatype && image_utils::has_native_byte_order(*image_msg, bytes_per_pixel))
+        {
+            image = rerun::DepthImage(
+                image_utils::get_packed_pixels(*image_msg, bytes_per_pixel),
+                rerun::WidthHeight(image_msg->width, image_msg->height),
+                *datatype);
+        }
+        else
+        {
+            // Rerun copies the pixels when the image is constructed, so the converted image only has to live until then.
+            const auto converted_image = cv_bridge::toCvCopy(image_msg, sensor_msgs::image_encodings::TYPE_32FC1);
+            image = rerun::DepthImage(
+                rerun::Collection<float>::borrow(reinterpret_cast<const float *>(converted_image->image.data), converted_image->image.total() * converted_image->image.channels()),
+                rerun::WidthHeight(static_cast<std::uint32_t>(converted_image->image.cols), static_cast<std::uint32_t>(converted_image->image.rows)));
+        }
 
         set_time(camera_info_msg->header.stamp.sec, camera_info_msg->header.stamp.nanosec);
         log("",
@@ -45,10 +80,7 @@ namespace sfg_rerun_bridge_core_plugins
                 .with_resolution(static_cast<std::int32_t>(camera_info_msg->width), static_cast<std::int32_t>(camera_info_msg->height))
                 .with_parent_frame(camera_info_msg->header.frame_id)
                 .with_image_plane_distance(static_cast<float>(m_image_plane_distance.get())),
-            rerun::DepthImage(
-                rerun::Collection<float>::borrow(reinterpret_cast<float *>(depth_image.data), depth_image.total() * depth_image.channels()),
-                rerun::WidthHeight(static_cast<std::uint32_t>(depth_image.cols), static_cast<std::uint32_t>(depth_image.rows)))
-                .with_meter(static_cast<float>(m_depth_scale.get())));
+            std::move(image).with_meter(static_cast<float>(m_depth_scale.get())));
     }
 }
 
