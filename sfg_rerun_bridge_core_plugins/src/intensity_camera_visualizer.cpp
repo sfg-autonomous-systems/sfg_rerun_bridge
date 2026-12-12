@@ -25,7 +25,7 @@ namespace sfg_rerun_bridge_core_plugins
     void IntensityCameraVisualizer::callback(const sensor_msgs::msg::CameraInfo::ConstSharedPtr &camera_info_msg, const sensor_msgs::msg::Image::ConstSharedPtr &intensity_image_msg)
     {
         Eigen::Matrix3f camera_intrinsics = Eigen::Map<const Eigen::Matrix<double, 3, 3, Eigen::RowMajor>>(camera_info_msg->k.data()).cast<float>();
-        auto intensity_image = cv_bridge::toCvCopy(intensity_image_msg, "bgr8")->image;
+        auto intensity_image = cv_bridge::toCvCopy(intensity_image_msg, "rgb8")->image;
 
         set_time(camera_info_msg->header.stamp.sec, camera_info_msg->header.stamp.nanosec);
         log("",
