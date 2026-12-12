@@ -41,7 +41,7 @@ namespace sfg_rerun_bridge_core_plugins
 
         // Rerun supports 16-bit integer and 32-bit float depth images natively, so we pass the message's buffer through
         // without copying. This also keeps 16-bit images at half the size of the float conversion. 'depth_scale' applies
-        // to the raw values in both cases, exactly as before. Other encodings are converted to float first.
+        // to the raw values in both cases. Other encodings are converted to float first.
         std::optional<rerun::encodings::ChannelDatatype> datatype;
         std::size_t bytes_per_pixel = 0;
 
