@@ -4,7 +4,7 @@ namespace sfg_rerun_bridge_gui_plugins
 {
     BoolParameterValueGui::RenderValueAction BoolParameterValueGui::render_value()
     {
-        return ImGui::InputScalar("##value", ImGuiDataType_Bool, &m_display_value) ? RenderValueAction::ApplyDisplayValue : RenderValueAction::NoOp;
+        return ImGui::Checkbox("##value", &m_display_value) ? RenderValueAction::ApplyDisplayValue : RenderValueAction::NoOp;
     }
 }
 
