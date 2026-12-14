@@ -20,6 +20,7 @@ namespace sfg_rerun_bridge
 
         bool add_visualizer(
             std::string &out_error,
+            std::string &out_identifier,
             const std::string &plugin_name,
             const std::string &identifier,
             const std::vector<rcl_interfaces::msg::Parameter> &initial_parameters);
@@ -29,18 +30,16 @@ namespace sfg_rerun_bridge
         void add_visualizer_callback(
             const std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Request> request,
             std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Response> response);
+        void remove_visualizer_callback(
+            const std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Request> request,
+            std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Response> response);
 
         void get_active_visualizers_callback(
             const std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetActiveVisualizers::Request> request,
             std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetActiveVisualizers::Response> response);
-
         void get_available_visualizers_callback(
             const std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetAvailableVisualizers::Request> request,
             std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetAvailableVisualizers::Response> response);
-
-        void remove_visualizer_callback(
-            const std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Request> request,
-            std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Response> response);
 
         rerun::RecordingStream m_recording_stream;
         rclcpp::ParameterEventHandler m_parameter_event_handler;

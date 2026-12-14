@@ -136,12 +136,12 @@ namespace sfg_rerun_bridge_gui
         auto button_width = ImGui::CalcTextSize(add_button_text).x + 2.0f * style.FramePadding.x;
         auto input_text_width = ImGui::GetContentRegionAvail().x - button_width - style.ItemSpacing.x;
         ImGui::PushItemWidth(input_text_width);
-        m_add_pressed = ImGui::InputText("##new_visualizer_identifier", &m_new_visualizer_identifier, ImGuiInputTextFlags_EnterReturnsTrue);
+        m_add_visualizer_request_pending |= ImGui::InputTextWithHint("##new_visualizer_identifier", "Identifier (optional)", &m_new_visualizer_identifier, ImGuiInputTextFlags_EnterReturnsTrue);
         ImGui::PopItemWidth();
         ImGui::SameLine();
         {
-            sfg_imgui_vendor::DisabledGuard guard(!can_add());
-            m_add_pressed |= ImGui::Button(add_button_text);
+            sfg_imgui_vendor::DisabledGuard guard(!can_add_visualizer());
+            m_add_visualizer_request_pending |= ImGui::Button(add_button_text);
         }
         ImGui::InputTextMultiline(
             "##new_visualizer_initial_parameters",
@@ -198,43 +198,51 @@ namespace sfg_rerun_bridge_gui
         {
             ImGui::Indent();
 
-            if (ImGui::Selectable(name.c_str(), m_new_visualizer_plugin_name == node.m_value->plugin_name))
+            if (ImGui::Selectable(name.c_str(), m_new_visualizer_plugin_name == node.m_value->plugin_name, ImGuiSelectableFlags_AllowDoubleClick))
             {
                 m_new_visualizer_plugin_name = node.m_value->plugin_name;
+
+                // A double-click adds the plugin with a generated identifier and without initial
+                // parameters, so it clears the identifier and initial parameters fields first.
+                if (ImGui::IsMouseDoubleClicked(ImGuiMouseButton_Left))
+                {
+                    m_new_visualizer_identifier.clear();
+                    m_new_visualizer_initial_parameters.clear();
+                    m_add_visualizer_request_pending = true;
+                }
             }
 
             if (ImGui::IsItemHovered(ImGuiHoveredFlags_AllowWhenDisabled) && !node.m_value->plugin_description.empty())
             {
                 ImGui::SetTooltip("%s", node.m_value->plugin_description.c_str());
             }
-
             ImGui::Unindent();
         }
     }
 
     void VisualizerManagerGui::process_inputs()
     {
-        if (m_add_pressed && can_add())
+        if (m_add_visualizer_request_pending && can_add_visualizer())
         {
             try
             {
-                auto initial_parameters = sfg_utils::ros_utils::parse_parameters(m_new_visualizer_initial_parameters);
-                m_visualizer_manager->add(m_new_visualizer_plugin_name, m_new_visualizer_identifier, initial_parameters);
+                m_visualizer_manager->add(m_new_visualizer_plugin_name, m_new_visualizer_identifier, sfg_utils::ros_utils::parse_parameters(m_new_visualizer_initial_parameters));
+                m_new_visualizer_plugin_name.clear();
+                m_new_visualizer_identifier.clear();
+                m_new_visualizer_initial_parameters.clear();
             }
             catch (const std::exception &exception)
             {
+                const auto identifier_description = m_new_visualizer_identifier.empty() ? std::string() : " with identifier '" + m_new_visualizer_identifier + "'";
                 RCLCPP_ERROR(
                     m_node->get_logger(),
-                    "Could not add visualizer '%s' with identifier '%s': %s",
+                    "Could not add visualizer '%s'%s: %s",
                     m_new_visualizer_plugin_name.c_str(),
-                    m_new_visualizer_identifier.c_str(),
+                    identifier_description.c_str(),
                     exception.what());
             }
-            m_new_visualizer_plugin_name = "";
-            m_new_visualizer_identifier = "";
-            m_new_visualizer_initial_parameters = "";
         }
-        m_add_pressed = false;
+        m_add_visualizer_request_pending = false;
 
         for (const auto &identifier : m_visualizers_to_remove)
         {
@@ -243,8 +251,8 @@ namespace sfg_rerun_bridge_gui
         m_visualizers_to_remove.clear();
     }
 
-    bool VisualizerManagerGui::can_add() const
+    bool VisualizerManagerGui::can_add_visualizer() const
     {
-        return !m_new_visualizer_plugin_name.empty() && !m_new_visualizer_identifier.empty();
+        return !m_new_visualizer_plugin_name.empty();
     }
 }

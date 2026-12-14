@@ -16,6 +16,8 @@ namespace sfg_rerun_bridge_core::constants
     constexpr auto topic_qos_parameters_sub_namespace = ".qos";
 
     constexpr auto identifier_regex = "[a-z][a-z0-9_]*";
+    // The base of a generated identifier if the plugin class name does not yield one that matches 'identifier_regex'.
+    constexpr auto fallback_base_identifier = "visualizer";
     constexpr auto plugin_parameter_name_regex = "[a-z][a-z0-9_\\.]*";
     constexpr auto topic_parameter_name_regex = "[a-z][a-z0-9_]*";
 }

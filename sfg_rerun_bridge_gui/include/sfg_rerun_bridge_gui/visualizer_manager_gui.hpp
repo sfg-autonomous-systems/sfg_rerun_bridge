@@ -33,7 +33,7 @@ namespace sfg_rerun_bridge_gui
         void render_active_visualizers();
         void render_available_visualizers_tree(const std::string &name, TreeNode<sfg_rerun_bridge_core::VisualizerManager::VisualizerInfo> &node);
         void process_inputs();
-        bool can_add() const;
+        bool can_add_visualizer() const;
 
         rclcpp::Node *m_node;
         rclcpp::ParameterEventHandler *m_parameter_event_handler;
@@ -45,7 +45,7 @@ namespace sfg_rerun_bridge_gui
         std::string m_new_visualizer_plugin_name;
         std::string m_new_visualizer_identifier;
         std::string m_new_visualizer_initial_parameters;
-        bool m_add_pressed;
+        bool m_add_visualizer_request_pending = false;
 
         // Members related to the visualizer manager parameter values GUI.
         ParameterTreeGui m_visualizer_manager_parameter_values_tree;

@@ -1,7 +1,11 @@
 #include "sfg_rerun_bridge_core/visualizer_manager.hpp"
 
+#include <regex>
+#include <string_view>
+
 #include "sfg_pluginlib/plugin_loader.hpp"
 #include "sfg_rerun_bridge_core/constants.hpp"
+#include "sfg_utils/cpp_utils.hpp"
 
 #define STRINGIFY(x) #x
 
@@ -93,6 +97,38 @@ namespace sfg_rerun_bridge_core
         if (iterator != m_observers.end())
         {
             m_observers.erase(iterator, m_observers.end());
+        }
+    }
+
+    std::string VisualizerManager::generate_identifier(const std::string &plugin_name) const
+    {
+        // Plugin names are lookup names such as 'sfg_rerun_bridge_core_plugins::TfTreeVisualizer', of which
+        // we only use the class name: 'TfTreeVisualizer' becomes 'tf_tree_visualizer'.
+        auto class_name = std::string_view(plugin_name);
+        const auto class_name_start_index = class_name.find_last_of(":/");
+
+        if (class_name_start_index != std::string_view::npos)
+        {
+            class_name.remove_prefix(class_name_start_index + 1);
+        }
+
+        auto base_identifier = sfg_utils::cpp_utils::camel_case_to_snake_case(class_name);
+
+        if (!std::regex_match(base_identifier, std::regex(constants::identifier_regex)))
+        {
+            base_identifier = constants::fallback_base_identifier;
+        }
+
+        // We pick the first identifier that no active visualizer has, such as 'tf_tree_visualizer_1',
+        // 'tf_tree_visualizer_2', and so on.
+        for (std::size_t suffix = 1;; suffix++)
+        {
+            auto candidate = base_identifier + "_" + std::to_string(suffix);
+
+            if (m_visualizers.count(candidate) == 0)
+            {
+                return candidate;
+            }
         }
     }
 }
