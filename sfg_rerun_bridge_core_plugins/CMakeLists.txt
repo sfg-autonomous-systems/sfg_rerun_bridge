@@ -54,6 +54,7 @@ sfg_utils__add_library("${PROJECT_NAME}"
   opencv_imgcodecs
   opencv_imgproc
   pluginlib::pluginlib
+  sfg_utils::sfg_utils
   EXPORT_DEPENDENCIES
   assimp
   message_filters

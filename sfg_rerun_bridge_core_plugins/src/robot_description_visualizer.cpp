@@ -4,7 +4,6 @@
 #include <ament_index_cpp/get_package_share_directory.hpp>
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
-#include <cctype>
 #include <cmath>
 #include <filesystem>
 #include <opencv2/imgcodecs.hpp>
@@ -12,6 +11,8 @@
 #include <rclcpp/logging.hpp>
 #include <regex>
 #include <stdexcept>
+
+#include "sfg_utils/cpp_utils.hpp"
 
 #define STRINGIFY(x) #x
 
@@ -349,9 +350,7 @@ namespace sfg_rerun_bridge_core_plugins
         log(entity_path, rerun::Transform3D().with_translation(position).with_rotation(rotation).with_scale(scale));
 
         auto mesh_filepath = resolve_mesh_path(mesh->filename);
-        auto extension = std::filesystem::path(mesh_filepath).extension().string();
-        std::transform(extension.begin(), extension.end(), extension.begin(), [](unsigned char c)
-                       { return static_cast<char>(std::tolower(c)); });
+        auto extension = sfg_utils::cpp_utils::to_lower(std::filesystem::path(mesh_filepath).extension().string());
         if (extension == ".glb")
         {
             log_glb_asset(entity_path, mesh_filepath, visual->material);
