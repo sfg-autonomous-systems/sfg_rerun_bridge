@@ -1,6 +1,9 @@
 string plugin_name
+# Leave empty to generate an identifier automatically.
 string identifier
 rcl_interfaces/Parameter[] initial_parameters
 ---
 bool success
 string message
+# The identifier of the added visualizer, which is the generated one if 'identifier' was empty.
+string identifier

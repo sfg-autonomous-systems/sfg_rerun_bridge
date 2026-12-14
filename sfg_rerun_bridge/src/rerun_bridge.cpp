@@ -122,12 +122,11 @@ namespace sfg_rerun_bridge
 
     bool RerunBridge::add_visualizer(
         std::string &out_error,
+        std::string &out_identifier,
         const std::string &plugin_name,
         const std::string &identifier,
         const std::vector<rcl_interfaces::msg::Parameter> &initial_parameters)
     {
-        RCLCPP_INFO(this->get_logger(), "Request to add visualizer '%s' using plugin '%s'.", identifier.c_str(), plugin_name.c_str());
-
         std::unordered_map<std::string, rclcpp::ParameterValue> parsed_parameters;
 
         for (const auto &parameter : initial_parameters)
@@ -137,7 +136,8 @@ namespace sfg_rerun_bridge
 
         try
         {
-            m_visualizer_manager.add(plugin_name, identifier, parsed_parameters);
+            out_identifier = m_visualizer_manager.add(plugin_name, identifier, parsed_parameters);
+            RCLCPP_INFO(this->get_logger(), "Added visualizer '%s' using plugin '%s'.", out_identifier.c_str(), plugin_name.c_str());
         }
         catch (const std::exception &exception)
         {
@@ -150,11 +150,10 @@ namespace sfg_rerun_bridge
 
     bool RerunBridge::remove_visualizer(std::string &out_error, const std::string &identifier)
     {
-        RCLCPP_INFO(this->get_logger(), "Request to remove visualizer '%s'", identifier.c_str());
-
         try
         {
             m_visualizer_manager.remove(identifier);
+            RCLCPP_INFO(this->get_logger(), "Removed visualizer '%s'.", identifier.c_str());
         }
         catch (const std::exception &exception)
         {
@@ -169,13 +168,28 @@ namespace sfg_rerun_bridge
         const std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Request> request,
         std::shared_ptr<sfg_rerun_bridge_msgs::srv::AddVisualizer::Response> response)
     {
+        RCLCPP_INFO(this->get_logger(), "Received request to add visualizer.");
         std::string error;
 
         if (!(response->success = add_visualizer(
                   error,
+                  response->identifier,
                   request->plugin_name,
                   request->identifier,
                   request->initial_parameters)))
+        {
+            response->message = error;
+        }
+    }
+
+    void RerunBridge::remove_visualizer_callback(
+        const std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Request> request,
+        std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Response> response)
+    {
+        RCLCPP_INFO(this->get_logger(), "Received request to remove visualizer.");
+        std::string error;
+
+        if (!(response->success = remove_visualizer(error, request->identifier)))
         {
             response->message = error;
         }
@@ -185,7 +199,7 @@ namespace sfg_rerun_bridge
         const std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetActiveVisualizers::Request>,
         std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetActiveVisualizers::Response> response)
     {
-        RCLCPP_INFO(this->get_logger(), "Request to get active visualizers");
+        RCLCPP_INFO(this->get_logger(), "Received request to get active visualizers.");
         response->identifiers = m_visualizer_manager.get_active();
         response->success = true;
     }
@@ -194,7 +208,7 @@ namespace sfg_rerun_bridge
         const std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetAvailableVisualizers::Request>,
         std::shared_ptr<sfg_rerun_bridge_msgs::srv::GetAvailableVisualizers::Response> response)
     {
-        RCLCPP_INFO(this->get_logger(), "Request to get available visualizers");
+        RCLCPP_INFO(this->get_logger(), "Received request to get available visualizers.");
 
         for (const auto &available : m_visualizer_manager.get_available())
         {
@@ -204,17 +218,5 @@ namespace sfg_rerun_bridge
             response->visualizers.push_back(msg);
         }
         response->success = true;
-    }
-
-    void RerunBridge::remove_visualizer_callback(
-        const std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Request> request,
-        std::shared_ptr<sfg_rerun_bridge_msgs::srv::RemoveVisualizer::Response> response)
-    {
-        std::string error;
-
-        if (!(response->success = remove_visualizer(error, request->identifier)))
-        {
-            response->message = error;
-        }
     }
 }

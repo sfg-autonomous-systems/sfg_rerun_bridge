@@ -3,13 +3,14 @@
 namespace sfg_rerun_bridge_core
 {
     template <typename... Args>
-    Visualizer *VisualizerManager::add(const std::string &plugin_name, const std::string &identifier, Args &&...args)
+    std::string VisualizerManager::add(const std::string &plugin_name, const std::string &identifier, Args &&...args)
     {
         std::lock_guard lock(m_mutex);
+        const auto final_identifier = identifier.empty() ? generate_identifier(plugin_name) : identifier;
 
-        if (m_visualizers.find(identifier) != m_visualizers.end())
+        if (m_visualizers.find(final_identifier) != m_visualizers.end())
         {
-            throw std::runtime_error("A visualizer with identifier '" + identifier + "' already exists.");
+            throw std::runtime_error("A visualizer with identifier '" + final_identifier + "' already exists.");
         }
 
         auto plugin = m_plugin_loader->createUniqueInstance(plugin_name);
@@ -19,17 +20,19 @@ namespace sfg_rerun_bridge_core
             throw std::runtime_error("Failed to create instance of plugin '" + plugin_name + "'.");
         }
 
-        m_visualizers.emplace(identifier, std::unique_ptr<Visualizer>(new Visualizer(
-                                              std::move(plugin),
-                                              plugin_name,
-                                              identifier,
-                                              m_context,
-                                              std::forward<Args>(args)...)));
+        m_visualizers.emplace(
+            final_identifier,
+            std::unique_ptr<Visualizer>(new Visualizer(
+                std::move(plugin),
+                plugin_name,
+                final_identifier,
+                m_context,
+                std::forward<Args>(args)...)));
 
         for (auto *observer : m_observers)
         {
-            observer->add_visualizer_callback(identifier);
+            observer->add_visualizer_callback(final_identifier);
         }
-        return m_visualizers[identifier].get();
+        return final_identifier;
     }
 }
