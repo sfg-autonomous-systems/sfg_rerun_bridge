@@ -54,21 +54,21 @@ namespace sfg_rerun_bridge_core_plugins
         const auto intensity_image = cv_bridge::toCvShare(intensity_image_msg, is_bgr ? "bgr8" : "rgb8");
         cv::Mat depth_image = cv_bridge::toCvCopy(depth_image_msg, "32FC1")->image / static_cast<float>(m_depth_scale.get());
 
-        const float fx = camera_intrinsics(0, 0);
-        const float fy = camera_intrinsics(1, 1);
-        const float cx = camera_intrinsics(0, 2);
-        const float cy = camera_intrinsics(1, 2);
+        const auto fx = camera_intrinsics(0, 0);
+        const auto fy = camera_intrinsics(1, 1);
+        const auto cx = camera_intrinsics(0, 2);
+        const auto cy = camera_intrinsics(1, 2);
 
         std::vector<rerun::components::Position3D> positions;
         positions.reserve(depth_image.total());
         std::vector<rerun::components::Color> colors;
         colors.reserve(depth_image.total());
 
-        for (int v = 0; v < depth_image.rows; v++)
+        for (auto v = 0; v < depth_image.rows; v++)
         {
-            for (int u = 0; u < depth_image.cols; u++)
+            for (auto u = 0; u < depth_image.cols; u++)
             {
-                float z = depth_image.at<float>(v, u);
+                auto z = depth_image.at<float>(v, u);
 
                 // Pixels with a depth of zero, a negative depth, NaN or infinity carry no measurement, so we skip them.
                 if (!(z > 0.0f) || std::isinf(z))
@@ -76,11 +76,11 @@ namespace sfg_rerun_bridge_core_plugins
                     continue;
                 }
 
-                float x = (static_cast<float>(u) - cx) / fx * z;
-                float y = (static_cast<float>(v) - cy) / fy * z;
+                auto x = (static_cast<float>(u) - cx) / fx * z;
+                auto y = (static_cast<float>(v) - cy) / fy * z;
                 positions.emplace_back(x, y, z);
 
-                const cv::Vec3b &color = intensity_image->image.at<cv::Vec3b>(v, u);
+                const auto &color = intensity_image->image.at<cv::Vec3b>(v, u);
                 colors.emplace_back(color[is_bgr ? 2 : 0], color[1], color[is_bgr ? 0 : 2]);
             }
         }
