@@ -1,7 +1,7 @@
 #include "sfg_rerun_bridge_core_plugins/robot_description_visualizer.hpp"
 
 #include <algorithm>
-#include <ament_index_cpp/get_package_share_directory.hpp>
+#include <ament_index_cpp/get_package_share_path.hpp>
 #include <assimp/Importer.hpp>
 #include <assimp/postprocess.h>
 #include <cmath>
@@ -174,8 +174,8 @@ namespace sfg_rerun_bridge_core_plugins
 
         auto package_name = match[1].str();
         auto package_relative_path = match[2].str();
-        auto package_share_directory = ament_index_cpp::get_package_share_directory(package_name);
-        return package_share_directory + "/" + package_relative_path;
+        auto package_share_directory = ament_index_cpp::get_package_share_path(package_name);
+        return package_share_directory / package_relative_path;
     }
 
     std::optional<rerun::components::Color> RobotDescriptionVisualizer::to_color(const urdf::MaterialConstSharedPtr &material)
