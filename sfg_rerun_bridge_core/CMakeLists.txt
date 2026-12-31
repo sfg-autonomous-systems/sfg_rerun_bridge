@@ -41,12 +41,6 @@ sfg_utils__add_library("${PROJECT_NAME}"
   sfg_utils::sfg_utils
   PRIVATE
   sfg_pluginlib::sfg_pluginlib
-  EXPORT_DEPENDENCIES
-  message_filters
-  pluginlib
-  rclcpp
-  rerun_sdk
-  sfg_utils
   ADDITIONAL_INSTALL_TARGETS
   rerun_sdk
 )

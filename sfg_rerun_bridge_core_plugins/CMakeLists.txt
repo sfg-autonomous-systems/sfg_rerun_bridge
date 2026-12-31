@@ -57,15 +57,6 @@ sfg_utils__add_library("${PROJECT_NAME}"
   pluginlib::pluginlib
   rcpputils::rcpputils
   sfg_utils::sfg_utils
-  EXPORT_DEPENDENCIES
-  assimp
-  message_filters
-  rclcpp
-  sensor_msgs
-  sfg_rerun_bridge_core
-  std_msgs
-  tf2_msgs
-  urdf
 )
 pluginlib_export_plugin_description_file("sfg_rerun_bridge_core" "plugins.xml")
 

@@ -36,12 +36,6 @@ sfg_utils__add_library("${PROJECT_NAME}"
   PRIVATE
   sfg_pluginlib::sfg_pluginlib
   sfg_utils::sfg_utils
-  EXPORT_DEPENDENCIES
-  magic_enum
-  pluginlib
-  rclcpp
-  sfg_imgui_vendor
-  sfg_rerun_bridge_core
 )
 
 if(BUILD_TESTING)
