@@ -36,12 +36,6 @@ sfg_utils__add_component("rerun_bridge" "${PROJECT_NAME}::RerunBridge"
   PRIVATE
   rclcpp_components::component
   sfg_utils::sfg_utils
-  EXPORT_DEPENDENCIES
-  rclcpp
-  sfg_imgui_vendor
-  sfg_rerun_bridge_core
-  sfg_rerun_bridge_gui
-  sfg_rerun_bridge_msgs
 )
 
 if(BUILD_TESTING)

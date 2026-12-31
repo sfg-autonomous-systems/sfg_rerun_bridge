@@ -35,9 +35,6 @@ sfg_utils__add_library("${PROJECT_NAME}"
   pluginlib::pluginlib
   sfg_imgui_vendor::sfg_imgui_vendor
   sfg_utils::sfg_utils
-  EXPORT_DEPENDENCIES
-  rclcpp
-  sfg_rerun_bridge_gui
 )
 pluginlib_export_plugin_description_file("sfg_rerun_bridge_gui" "plugins.xml")
 
